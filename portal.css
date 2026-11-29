@@ -35,3 +35,16 @@ img{width:80%;max-width:80%;height:auto;animation:cw-image-float 6s ease-in-out 
 .service-check{display:flex!important;grid-template-columns:auto 1fr;align-items:flex-start;gap:8px!important;padding:9px 10px;border:1px solid #e6ebe7;background:#fff;font-size:11px!important;font-weight:500!important;cursor:pointer}
 .service-check:has(input:checked){border-color:#3989a5;background:#f0f8fa}
 @media(max-width:620px){.choice-grid,.service-check-grid{grid-template-columns:1fr}}
+
+/* Client overview dashboard and testimonials */
+.client-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.client-overview article{background:#153b4d;color:#fff;padding:20px 22px;min-height:116px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px #123d5b12}
+.client-overview article:nth-child(even){background:#1f657b}
+.client-overview article span{font-size:9px;letter-spacing:1.3px;font-weight:800;color:#c9e1e8}
+.client-overview article strong{font-size:30px;line-height:1;color:#fff}
+.client-overview article small{font-size:11px;color:#e0edf0}
+.testimonial-panel{grid-column:1/-1}
+.testimonial-panel .panel-heading p{max-width:720px;margin-top:10px}
+.testimonial-help{font-size:11px;color:#78847c;margin-top:14px}
+@media(max-width:850px){.client-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.client-overview{grid-template-columns:1fr 1fr}.client-overview article{padding:15px;min-height:105px}.client-overview article strong{font-size:25px}}
