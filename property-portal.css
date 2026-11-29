@@ -230,3 +230,16 @@ img{width:80%;max-width:80%;height:auto;animation:cw-image-float 6s ease-in-out 
 @media(prefers-reduced-motion:reduce){
   .search-hero.video-hero .hero-video.hero-slide{transition:none;transform:none}
 }
+
+
+/* Farming dropdown navigation */
+.nav-links .farm-nav{position:relative;font-size:13px;font-weight:800;letter-spacing:1px}
+.nav-links .farm-nav summary{list-style:none;cursor:pointer}
+.nav-links .farm-nav summary::-webkit-details-marker{display:none}
+.nav-links .farm-nav summary:after{content:" ▾";font-size:10px;color:#238fc7}
+.nav-links .farm-nav[open] summary{color:#238fc7}
+.farm-dropdown{position:absolute;top:calc(100% + 15px);left:-15px;min-width:225px;padding:8px;background:#fff;box-shadow:0 12px 28px rgba(10,40,55,.18);border:1px solid #e2e8e4;display:grid;gap:0;z-index:60}
+.farm-dropdown a{padding:12px 13px;font-size:12px;font-weight:700;letter-spacing:0;color:#23414c;border-bottom:1px solid #edf1ef}
+.farm-dropdown a:last-child{border-bottom:0}
+.farm-dropdown a:hover{background:#edf8fd;color:#17658c}
+@media(max-width:780px){.nav-links .farm-nav{width:100%}.farm-dropdown{position:static;box-shadow:none;border:0;border-left:2px solid #55b9e9;margin:10px 0 0 5px;padding:0 0 0 8px;min-width:0}.farm-dropdown a{padding:10px 8px}.nav-links .farm-nav summary{width:fit-content}}
