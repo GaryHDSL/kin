@@ -48,7 +48,10 @@ async function loadJobs(){
   const desc=document.createElement('p');desc.className='job-description';desc.textContent=job.description;
   const actions=document.createElement('div');actions.className='job-actions';
   if(job.owner_id!==user.id){const apply=document.createElement('button');apply.type='button';apply.className='btn btn-accent';apply.textContent='Apply for this job';apply.addEventListener('click',()=>applyForJob(job));actions.append(apply);}
-  const msg=document.createElement('button');msg.type='button';msg.className='text-action';msg.textContent=job.owner_id===user.id?'View applications & messages':'Message about this job';msg.addEventListener('click',()=>openConversation(job.owner_id,job.id,job.title));actions.append(msg);
+  const msg=document.createElement('button');msg.type='button';msg.className='text-action';
+  if(job.owner_id===user.id){const related=conversations.find(c=>c.job_id===job.id);msg.textContent=related?'Open applicant conversation':'No applicant messages yet';msg.disabled=!related;msg.addEventListener('click',()=>related&&openConversation(related.other,job.id,job.title));}
+  else{msg.textContent='Message about this job';msg.addEventListener('click',()=>openConversation(job.owner_id,job.id,job.title));}
+  actions.append(msg);
   el.append(head,meta,desc,actions);$('jobsList').append(el);
  });
 }
@@ -93,7 +96,9 @@ function renderConversations(){
 }
 async function openConversation(contact,jobId,title){
  selectedContact=contact;selectedJob=jobId;$('threadTitle').textContent=title||'Conversation';messageForm.elements.body.disabled=false;messageForm.querySelector('button').disabled=false;
- const {data,error}=await supabase.from('job_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+user.id+',recipient_id.eq.'+contact+'),and(sender_id.eq.'+contact+',recipient_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(100);
+ let query=supabase.from('job_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+user.id+',recipient_id.eq.'+contact+'),and(sender_id.eq.'+contact+',recipient_id.eq.'+user.id+')');
+ if(jobId)query=query.eq('job_id',jobId);else query=query.is('job_id',null);
+ const {data,error}=await query.order('created_at',{ascending:true}).limit(100);
  if(error){$('messageThread').textContent='Could not load conversation: '+error.message;return;}
  $('messageThread').innerHTML='';
  (data||[]).filter(m=>!jobId||true).forEach(m=>{const bubble=document.createElement('div');bubble.className='message-bubble '+(m.sender_id===user.id?'sent':'received');const body=document.createElement('p');body.textContent=m.body;const time=document.createElement('small');time.textContent=new Date(m.created_at).toLocaleString();bubble.append(body,time);$('messageThread').append(bubble);});
