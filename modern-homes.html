@@ -25,6 +25,19 @@
     .design-card-copy span{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#238fc7}
     .design-card h3{font:700 16px Manrope,Arial,sans-serif;margin:7px 0}
     .design-card p{font-size:12px;line-height:1.6;color:#6c7973;margin:0}
+
+    .cost-estimator{max-width:1180px;margin:0 auto 75px;padding:36px 30px;background:#f3f7f5;border:1px solid #dce7e1}
+    .cost-estimator h2{font:800 clamp(26px,4vw,40px) Manrope,Arial,sans-serif;margin:0 0 10px;color:#153b32}
+    .cost-estimator>p{color:#64736b;line-height:1.7;max-width:780px}
+    .cost-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:25px 0}
+    .cost-field label{display:block;font-size:13px;font-weight:800;margin-bottom:8px;color:#153b32}
+    .cost-field input,.cost-field select{width:100%;padding:14px;border:1px solid #cbd8d0;border-radius:4px;background:#fff;font:inherit;color:#24352d}
+    .cost-result{background:#153b32;color:#fff;padding:24px;border-radius:4px}
+    .cost-result small{color:#c8e3d6;font-weight:700;letter-spacing:1px}
+    .cost-result strong{display:block;font-size:clamp(30px,5vw,46px);margin:8px 0}
+    .cost-result p{color:#e0eee7;line-height:1.6;margin:0}
+    .cost-note{font-size:12px;color:#64736b;line-height:1.7;margin-top:16px}
+    @media(max-width:650px){.cost-estimator{padding:25px 18px;margin:0 18px 55px}.cost-form{grid-template-columns:1fr}}
     .design-cta{background:#123d5b;color:#fff;padding:55px max(7%,calc((100% - 1190px)/2));display:flex;justify-content:space-between;align-items:center;gap:25px}
     .design-cta h2{font:800 clamp(25px,3vw,36px) Manrope,Arial,sans-serif;margin:0 0 8px}
     .design-cta p{color:#d6e8f0;line-height:1.7;font-size:13px;max-width:620px}
@@ -69,11 +82,49 @@
     <article class="design-card"><img src="https://images.unsplash.com/photo-1792269257398-e99a6d998ec7?auto=format&fit=crop&w=1200&q=90" alt="Complete modern house exterior design 19, showing the building facade" loading="lazy" decoding="async"><div class="design-card-copy"><span>19 · HOUSE EXTERIOR</span><h3>Modern House Exterior 19</h3><p>Clear view of the house building, facade, roofline, windows and overall exterior structure.</p></div></article>
     <article class="design-card"><img src="https://images.unsplash.com/photo-1628744448840-55bdb2497bd4?auto=format&fit=crop&w=1200&q=90" alt="Complete modern house exterior design 20, showing the building facade" loading="lazy" decoding="async"><div class="design-card-copy"><span>20 · HOUSE EXTERIOR</span><h3>Modern House Exterior 20</h3><p>Clear view of the house building, facade, roofline, windows and overall exterior structure.</p></div></article>
   </section>
+
+  <section class="cost-estimator" id="building-cost-estimator">
+    <p class="eyebrow dark">PLAN YOUR BUILD</p>
+    <h2>Building Cost Estimator</h2>
+    <p>Estimate the construction budget for your house in US dollars. Enter the total floor area and choose a finish level to see an indicative cost range.</p>
+    <div class="cost-form">
+      <div class="cost-field"><label for="house-area">House floor area (m²)</label><input id="house-area" type="number" min="20" max="5000" step="1" value="150" inputmode="numeric"></div>
+      <div class="cost-field"><label for="finish-level">Building finish</label><select id="finish-level"><option value="560,650">Economy — practical finishes</option><option value="700,870" selected>Standard — quality family home</option><option value="900,1050">Premium — upgraded materials and fittings</option><option value="1150,1270">Luxury — high-end finishes</option></select></div>
+    </div>
+    <div class="cost-result" aria-live="polite">
+      <small>ESTIMATED BUILDING COST (USD)</small>
+      <strong id="cost-range">$105,000 – $130,500</strong>
+      <p id="cost-summary">150 m² · Standard finish · Estimated construction only</p>
+    </div>
+    <p class="cost-note">Indicative South African / Gauteng planning rates converted to USD using an approximate reference exchange rate of R17.36 per US$1 (29 November 2026). The calculator is for early budgeting only, not a quotation. It excludes land, architectural and engineering fees, approvals, site preparation, service connections, boundary walls, paving, landscaping and other project-specific costs. Actual costs depend on location, design, soil conditions, materials, labour and exchange rates. Confirm the budget with a registered quantity surveyor or contractor.</p>
+  </section>
   <section class="design-cta"><div><h2>Have a modern home in mind?</h2><p>Tell Core Webber about your preferred design, land or property. We can help you discuss the next steps for a design or construction enquiry.</p></div><a class="light-button" href="contact.html">DISCUSS YOUR HOME IDEA ↗</a></section>
 </main>
 <footer class="footer"><span class="domain-notice">Private domain for Core Webber Pty Ltd.</span><a class="brand" href="index.html"><img class="site-logo" src="assets/logo.png" alt="KIN property logo"></a><span>© 2026 KIN Property Showcase</span><div><a href="about.html">About</a><a href="contact.html">Contact</a><a href="client-login.html">Client login</a><a href="agent-register.html">Join as an agent</a></div></footer>
 <script>
 (() => { const button=document.querySelector('.mobile-menu'); const nav=document.querySelector('.nav-links'); if(button&&nav){button.addEventListener('click',()=>{const open=nav.classList.toggle('open');button.setAttribute('aria-expanded',String(open));});}})();
 </script>
+
+<script>
+(() => {
+  const area = document.getElementById('house-area');
+  const finish = document.getElementById('finish-level');
+  const range = document.getElementById('cost-range');
+  const summary = document.getElementById('cost-summary');
+  if (!area || !finish || !range || !summary) return;
+  const usd = value => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(value);
+  function calculate(){
+    const sqm = Math.max(0,Math.min(5000,Number(area.value)||0));
+    const rates = finish.value.split(',').map(Number);
+    const low = sqm * rates[0], high = sqm * rates[1];
+    range.textContent = sqm >= 20 ? usd(low) + ' – ' + usd(high) : 'Enter at least 20 m²';
+    summary.textContent = sqm >= 20 ? sqm.toLocaleString('en-US') + ' m² · ' + finish.options[finish.selectedIndex].text.split(' — ')[0] + ' finish · Estimated construction only' : 'Enter a floor area between 20 m² and 5,000 m².';
+  }
+  area.addEventListener('input',calculate);
+  finish.addEventListener('change',calculate);
+  calculate();
+})();
+</script>
+
 </body>
 </html>
