@@ -8,7 +8,7 @@ else{
  if(!session){location.replace('client-login.html');}
  else{
   user=session.user;$('accountEmail').textContent=user.email;
-  await loadProfile();await loadJobs();await loadLeads();await loadConversations();
+  await loadProfile();await loadConversations();await loadJobs();await loadLeads();
  }
 }
 function disableForms(){[profileForm,jobForm,messageForm].forEach(f=>f.querySelectorAll('input,select,textarea,button').forEach(x=>x.disabled=true));$('jobsList').textContent='Database setup required.';$('leadsList').textContent='Database setup required.';}
