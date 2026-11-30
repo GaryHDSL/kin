@@ -95,24 +95,31 @@
   <section class="cost-estimator" id="building-cost-estimator">
     <p class="eyebrow dark">PLAN YOUR BUILD</p>
     <h2>Building Cost Estimator</h2>
-    <p>Estimate your house construction budget in US dollars (USD), with a South African rand reference. Enter the floor area, room counts, garage spaces and finish level to see an indicative range based on 2026 South African building rates.</p>
+    <p>Estimate a house, an individual flat or a multi-storey apartment development. For flats and complexes, enter the number of floors, total apartments, average unit size, shared-space allowance and parking provision to calculate an indicative total development building cost.</p>
     <div class="cost-form">
-      <div class="cost-field"><label for="house-area">House floor area (m²), excluding garage</label><input id="house-area" type="number" min="20" max="5000" step="1" value="150" inputmode="numeric"></div>
-      <div class="cost-field"><label for="finish-level">Building finish</label><select id="finish-level"><option value="6500,9100">Economy — practical finishes</option><option value="9800,15000" selected>Standard — quality family home</option><option value="16350,25000">Premium — upgraded materials and fittings</option><option value="24800,37200">Luxury — high-end finishes</option></select></div>
-      <div class="cost-field"><label for="bedrooms">Number of bedrooms</label><select id="bedrooms"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
-      <div class="cost-field"><label for="bathrooms">Number of bathrooms</label><select id="bathrooms"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-      <div class="cost-field"><label for="living-rooms">Living / family rooms</label><select id="living-rooms"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
-      <div class="cost-field"><label for="kitchens">Kitchens</label><select id="kitchens"><option selected>1</option><option>2</option><option>3</option></select></div>
-      <div class="cost-field"><label for="other-rooms">Additional rooms (study, dining, laundry, etc.)</label><select id="other-rooms"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-      <div class="cost-field"><label for="garage-bays">Garage spaces</label><select id="garage-bays"><option value="0">No garage</option><option value="1">1-car garage</option><option value="2" selected>2-car garage</option><option value="3">3-car garage</option><option value="4">4-car garage</option></select></div>
+      <div class="cost-field"><label for="project-type">What are you planning to build?</label><select id="project-type"><option value="house" selected>Individual house</option><option value="flat">Flat / apartment unit or block</option><option value="complex">Apartment complex / residential development</option></select></div>
+      <div class="cost-field"><label for="finish-level">Building finish</label><select id="finish-level"><option value="6500,9100">Economy — practical finishes</option><option value="9800,15000" selected>Standard — quality residential finish</option><option value="16350,25000">Premium — upgraded materials and fittings</option><option value="24800,37200">Luxury — high-end finishes</option></select></div>
+      <div class="cost-field house-only"><label for="house-area">House floor area (m²), excluding garage</label><input id="house-area" type="number" min="20" max="5000" step="1" value="150" inputmode="numeric"></div>
+      <div class="cost-field house-only"><label for="bedrooms">Number of bedrooms</label><select id="bedrooms"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+      <div class="cost-field house-only"><label for="bathrooms">Number of bathrooms</label><select id="bathrooms"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div class="cost-field house-only"><label for="living-rooms">Living / family rooms</label><select id="living-rooms"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+      <div class="cost-field house-only"><label for="kitchens">Kitchens</label><select id="kitchens"><option selected>1</option><option>2</option><option>3</option></select></div>
+      <div class="cost-field house-only"><label for="other-rooms">Additional rooms (study, dining, laundry, etc.)</label><select id="other-rooms"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div class="cost-field house-only"><label for="garage-bays">House garage spaces</label><select id="garage-bays"><option value="0">No garage</option><option value="1">1-car garage</option><option value="2" selected>2-car garage</option><option value="3">3-car garage</option><option value="4">4-car garage</option></select></div>
+      <div class="cost-field apartment-only" hidden><label for="building-floors">Number of building floors</label><input id="building-floors" type="number" min="1" max="60" step="1" value="4" inputmode="numeric"></div>
+      <div class="cost-field apartment-only" hidden><label for="unit-count">Total number of flats / apartments</label><input id="unit-count" type="number" min="1" max="2000" step="1" value="40" inputmode="numeric"></div>
+      <div class="cost-field apartment-only" hidden><label for="unit-area">Average floor area per flat (m²)</label><input id="unit-area" type="number" min="20" max="500" step="1" value="65" inputmode="numeric"></div>
+      <div class="cost-field apartment-only" hidden><label for="common-area">Shared areas allowance (%)</label><input id="common-area" type="number" min="5" max="60" step="1" value="20" inputmode="numeric"></div>
+      <div class="cost-field apartment-only" hidden><label for="parking-bays">Parking bays per flat</label><input id="parking-bays" type="number" min="0" max="3" step="0.25" value="1" inputmode="decimal"></div>
+      <div class="cost-field apartment-only" hidden><label for="parking-area">Area per parking bay including circulation (m²)</label><input id="parking-area" type="number" min="18" max="40" step="1" value="25" inputmode="numeric"></div>
     </div>
     <div class="cost-result" aria-live="polite">
-      <small>ESTIMATED BUILDING COST (USD)</small>
+      <small id="cost-result-label">ESTIMATED HOUSE BUILDING COST (USD)</small>
       <strong id="cost-range">Calculating estimate…</strong>
       <p id="cost-summary">150 m² · 3 bedrooms · 2 bathrooms · 2-car garage</p>
       <p id="cost-zar" style="margin-top:8px;color:#c8e3d6;font-size:14px"></p>
     </div>
-    <p class="cost-note">The estimate uses indicative 2026 South African building rates per square metre. Garage area is added separately at an assumed 18 m² per garage space. Room counts help describe the selected layout; the house floor area remains the main cost basis, so room counts are not charged twice. USD conversion uses a live USD/ZAR reference rate when available. This is a planning estimate, not a quotation. Excludes land, professional fees, approvals, site preparation, service connections, boundary walls, paving and landscaping. Actual costs depend on design, location, soil, materials, labour and contractor. Confirm with a registered quantity surveyor or contractor.</p>
+    <p class="cost-note">Planning estimate only, not a contractor quotation or quantity-surveyor cost plan. For apartment developments, the calculation uses total flat area plus the shared-area percentage and parking area, then applies an indicative building-height allowance: 1–4 floors (base rate), 5–10 floors (10% allowance), and 11+ floors (20% allowance). Parking circulation is estimated using the area per bay you enter. Actual rates vary substantially by country, city, site, soil, structure, lifts, fire systems, utilities, labour, materials and specifications. This estimator uses indicative South African rand rates as a preliminary reference; it is not a DRC-specific cost plan. Excludes land, professional fees, approvals, finance costs, taxes, major off-site infrastructure and abnormal ground conditions. Obtain a local quantity-surveyor estimate and professional feasibility studies before making decisions. USD conversion uses a live USD/ZAR reference rate when available.</p>
   </section>
   <section class="design-cta"><div><h2>Have a modern home in mind?</h2><p>Tell Core Webber about your preferred design, land or property. We can help you discuss the next steps for a design or construction enquiry.</p></div><a class="light-button" href="contact.html">DISCUSS YOUR HOME IDEA ↗</a></section>
 </main>
@@ -123,45 +130,67 @@
 
 <script>
 (() => {
-  const ids = ['house-area','finish-level','bedrooms','bathrooms','living-rooms','kitchens','other-rooms','garage-bays'];
+  const ids = ['project-type','finish-level','house-area','bedrooms','bathrooms','living-rooms','kitchens','other-rooms','garage-bays','building-floors','unit-count','unit-area','common-area','parking-bays','parking-area'];
   const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
   const range = document.getElementById('cost-range');
   const summary = document.getElementById('cost-summary');
   const zarLine = document.getElementById('cost-zar');
-  if (ids.some(id => !els[id]) || !range || !summary || !zarLine) return;
+  const resultLabel = document.getElementById('cost-result-label');
+  if (ids.some(id => !els[id]) || !range || !summary || !zarLine || !resultLabel) return;
   let zarPerUsd = null;
   const money = (value, currency, locale) => new Intl.NumberFormat(locale,{style:'currency',currency,maximumFractionDigits:0}).format(value);
-  function calculate(){
-    const sqm = Math.max(0,Math.min(5000,Number(els['house-area'].value)||0));
-    const garages = Number(els['garage-bays'].value)||0;
-    const garageArea = garages * 18;
-    const rates = els['finish-level'].value.split(',').map(Number);
-    const totalArea = sqm + garageArea;
-    const lowZar = totalArea * rates[0], highZar = totalArea * rates[1];
-    if (sqm < 20) {
-      range.textContent = 'Enter at least 20 m²';
-      zarLine.textContent = '';
-      summary.textContent = 'Enter a house floor area between 20 m² and 5,000 m².';
-      return;
-    }
-    summary.textContent = sqm.toLocaleString('en-US') + ' m² house + ' + garageArea + ' m² garage · ' +
-      els.bedrooms.value + ' bedrooms · ' + els.bathrooms.value + ' bathrooms · ' +
-      els['living-rooms'].value + ' living rooms · ' + garages + ' garage spaces · ' +
-      els['finish-level'].options[els['finish-level'].selectedIndex].text.split(' — ')[0] + ' finish';
-    zarLine.textContent = 'South African rand reference: ' + money(lowZar,'ZAR','en-ZA') + ' – ' + money(highZar,'ZAR','en-ZA');
-    range.textContent = zarPerUsd ? money(lowZar/zarPerUsd,'USD','en-US') + ' – ' + money(highZar/zarPerUsd,'USD','en-US') : 'USD rate loading…';
+  function updateMode(){
+    const apartment = els['project-type'].value !== 'house';
+    document.querySelectorAll('.house-only').forEach(el => { el.hidden = apartment; });
+    document.querySelectorAll('.apartment-only').forEach(el => { el.hidden = !apartment; });
+    calculate();
   }
-  ids.forEach(id => els[id].addEventListener('input',calculate));
-  ids.forEach(id => els[id].addEventListener('change',calculate));
-  calculate();
+  function calculate(){
+    const type = els['project-type'].value;
+    const rates = els['finish-level'].value.split(',').map(Number);
+    let lowZar=0, highZar=0, description='';
+    if(type === 'house'){
+      const sqm = Math.max(0,Math.min(5000,Number(els['house-area'].value)||0));
+      const garages = Number(els['garage-bays'].value)||0;
+      const totalArea = sqm + garages*18;
+      if(sqm < 20){ range.textContent='Enter at least 20 m²';zarLine.textContent='';summary.textContent='Enter a house floor area between 20 m² and 5,000 m².';return; }
+      lowZar=totalArea*rates[0]; highZar=totalArea*rates[1];
+      description=sqm.toLocaleString('en-US')+' m² house + '+(garages*18)+' m² garage · '+els.bedrooms.value+' bedrooms · '+els.bathrooms.value+' bathrooms · '+garages+' garage spaces';
+      resultLabel.textContent='ESTIMATED HOUSE BUILDING COST (USD)';
+    } else {
+      const floors=Math.max(1,Math.min(60,Number(els['building-floors'].value)||0));
+      const units=Math.max(1,Math.min(2000,Number(els['unit-count'].value)||0));
+      const unitArea=Math.max(0,Math.min(500,Number(els['unit-area'].value)||0));
+      const commonPct=Math.max(0,Math.min(60,Number(els['common-area'].value)||0));
+      const baysPerUnit=Math.max(0,Math.min(3,Number(els['parking-bays'].value)||0));
+      const bayArea=Math.max(18,Math.min(40,Number(els['parking-area'].value)||25));
+      if(floors<1||units<1||unitArea<20){range.textContent='Check floors, apartment count and unit size';zarLine.textContent='';summary.textContent='Enter at least 1 floor, 1 apartment and a unit size of 20 m² or more.';return;}
+      const flatArea=units*unitArea;
+      const sharedArea=flatArea*commonPct/100;
+      const parkingArea=units*baysPerUnit*bayArea;
+      const totalArea=flatArea+sharedArea+parkingArea;
+      const heightFactor=floors>=11?1.20:(floors>=5?1.10:1.00);
+      const developmentFactor=type==='complex'?1.05:1.00;
+      lowZar=totalArea*rates[0]*heightFactor*developmentFactor;
+      highZar=totalArea*rates[1]*heightFactor*developmentFactor;
+      description=units.toLocaleString('en-US')+' flats · '+floors+' floors · '+unitArea+' m² average unit · '+Math.round(flatArea).toLocaleString('en-US')+' m² private area · '+Math.round(sharedArea).toLocaleString('en-US')+' m² shared area · '+Math.round(parkingArea).toLocaleString('en-US')+' m² parking';
+      resultLabel.textContent=type==='complex'?'ESTIMATED APARTMENT COMPLEX DEVELOPMENT COST (USD)':'ESTIMATED FLAT / APARTMENT BUILDING COST (USD)';
+    }
+    summary.textContent=description+' · '+els['finish-level'].options[els['finish-level'].selectedIndex].text.split(' — ')[0]+' finish';
+    zarLine.textContent='South African rand reference: '+money(lowZar,'ZAR','en-ZA')+' – '+money(highZar,'ZAR','en-ZA');
+    range.textContent=zarPerUsd?money(lowZar/zarPerUsd,'USD','en-US')+' – '+money(highZar/zarPerUsd,'USD','en-US'):'USD rate loading…';
+  }
+  ids.forEach(id=>{if(els[id]){els[id].addEventListener('input',calculate);els[id].addEventListener('change',calculate);}});
+  els['project-type'].addEventListener('change',updateMode);
+  updateMode();
   fetch('https://open.er-api.com/v6/latest/USD')
-    .then(response => { if (!response.ok) throw new Error('Exchange rate unavailable'); return response.json(); })
-    .then(data => { if (data && data.rates && Number(data.rates.ZAR) > 0) { zarPerUsd = Number(data.rates.ZAR); calculate(); } })
-    .catch(() => { range.textContent = 'USD conversion temporarily unavailable'; });
+    .then(response=>{if(!response.ok)throw new Error('Exchange rate unavailable');return response.json();})
+    .then(data=>{if(data&&data.rates&&Number(data.rates.ZAR)>0){zarPerUsd=Number(data.rates.ZAR);calculate();}})
+    .catch(()=>{range.textContent='USD conversion temporarily unavailable';});
 })();
 </script>
 
-<script>(()=>{document.querySelectorAll('.use-home-design').forEach(button=>button.addEventListener('click',()=>{const fields={'house-area':'area','bedrooms':'beds','bathrooms':'baths','living-rooms':'living','kitchens':'kitchen','other-rooms':'other','garage-bays':'garage'};Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=button.dataset[key];});const estimator=document.getElementById('building-cost-estimator');if(estimator)estimator.scrollIntoView({behavior:'smooth',block:'start'});const area=document.getElementById('house-area');if(area)area.dispatchEvent(new Event('input',{bubbles:true}));}));})();</script>
+<script>(()=>{document.querySelectorAll('.use-home-design').forEach(button=>button.addEventListener('click',()=>{const mode=document.getElementById('project-type');if(mode){mode.value='house';mode.dispatchEvent(new Event('change',{bubbles:true}));}const fields={'house-area':'area','bedrooms':'beds','bathrooms':'baths','living-rooms':'living','kitchens':'kitchen','other-rooms':'other','garage-bays':'garage'};Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=button.dataset[key];});const estimator=document.getElementById('building-cost-estimator');if(estimator)estimator.scrollIntoView({behavior:'smooth',block:'start'});const area=document.getElementById('house-area');if(area)area.dispatchEvent(new Event('input',{bubbles:true}));}));})();</script>
 <script src="js/kin-language.js" defer></script>
 </body>
 </html>
