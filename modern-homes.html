@@ -88,15 +88,22 @@
     <h2>Building Cost Estimator</h2>
     <p>Estimate your house construction budget in South African rand (ZAR). Enter the total floor area and choose a finish level to see an indicative cost range based on 2026 South African building rates.</p>
     <div class="cost-form">
-      <div class="cost-field"><label for="house-area">House floor area (m²)</label><input id="house-area" type="number" min="20" max="5000" step="1" value="150" inputmode="numeric"></div>
+      <div class="cost-field"><label for="house-area">House floor area (m²), excluding garage</label><input id="house-area" type="number" min="20" max="5000" step="1" value="150" inputmode="numeric"></div>
       <div class="cost-field"><label for="finish-level">Building finish</label><select id="finish-level"><option value="6500,9100">Economy — practical finishes</option><option value="9800,15000" selected>Standard — quality family home</option><option value="16350,25000">Premium — upgraded materials and fittings</option><option value="24800,37200">Luxury — high-end finishes</option></select></div>
+      <div class="cost-field"><label for="bedrooms">Number of bedrooms</label><select id="bedrooms"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+      <div class="cost-field"><label for="bathrooms">Number of bathrooms</label><select id="bathrooms"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div class="cost-field"><label for="living-rooms">Living / family rooms</label><select id="living-rooms"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+      <div class="cost-field"><label for="kitchens">Kitchens</label><select id="kitchens"><option selected>1</option><option>2</option><option>3</option></select></div>
+      <div class="cost-field"><label for="other-rooms">Additional rooms (study, dining, laundry, etc.)</label><select id="other-rooms"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div class="cost-field"><label for="garage-bays">Garage spaces</label><select id="garage-bays"><option value="0">No garage</option><option value="1">1-car garage</option><option value="2" selected>2-car garage</option><option value="3">3-car garage</option><option value="4">4-car garage</option></select></div>
     </div>
     <div class="cost-result" aria-live="polite">
-      <small>ESTIMATED BUILDING COST (ZAR)</small>
-      <strong id="cost-range">R1,470,000 – R2,250,000</strong>
-      <p id="cost-summary">150 m² · Standard finish · Estimated construction only</p>
+      <small>ESTIMATED BUILDING COST (USD)</small>
+      <strong id="cost-range">Calculating estimate…</strong>
+      <p id="cost-summary">150 m² · 3 bedrooms · 2 bathrooms · 2-car garage</p>
+      <p id="cost-zar" style="margin-top:8px;color:#c8e3d6;font-size:14px"></p>
     </div>
-    <p class="cost-note">Indicative 2026 South African construction rates per square metre, shown in rand. These are planning ranges, not quotations. The calculator estimates construction only and excludes land, architectural and engineering fees, approvals, site preparation, service connections, boundary walls, paving, landscaping and other project-specific costs. Actual costs vary by province, design, soil conditions, materials, labour and contractor. Confirm the budget with a registered quantity surveyor or contractor.</p>
+    <p class="cost-note">The estimate uses indicative 2026 South African building rates per square metre. Garage area is added separately at an assumed 18 m² per garage space. Room counts help describe the selected layout; the house floor area remains the main cost basis, so room counts are not charged twice. USD conversion uses a live USD/ZAR reference rate when available. This is a planning estimate, not a quotation. Excludes land, professional fees, approvals, site preparation, service connections, boundary walls, paving and landscaping. Actual costs depend on design, location, soil, materials, labour and contractor. Confirm with a registered quantity surveyor or contractor.</p>
   </section>
   <section class="design-cta"><div><h2>Have a modern home in mind?</h2><p>Tell Core Webber about your preferred design, land or property. We can help you discuss the next steps for a design or construction enquiry.</p></div><a class="light-button" href="contact.html">DISCUSS YOUR HOME IDEA ↗</a></section>
 </main>
@@ -107,22 +114,41 @@
 
 <script>
 (() => {
-  const area = document.getElementById('house-area');
-  const finish = document.getElementById('finish-level');
+  const ids = ['house-area','finish-level','bedrooms','bathrooms','living-rooms','kitchens','other-rooms','garage-bays'];
+  const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
   const range = document.getElementById('cost-range');
   const summary = document.getElementById('cost-summary');
-  if (!area || !finish || !range || !summary) return;
-  const zar = value => new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR',maximumFractionDigits:0}).format(value);
+  const zarLine = document.getElementById('cost-zar');
+  if (ids.some(id => !els[id]) || !range || !summary || !zarLine) return;
+  let zarPerUsd = null;
+  const money = (value, currency, locale) => new Intl.NumberFormat(locale,{style:'currency',currency,maximumFractionDigits:0}).format(value);
   function calculate(){
-    const sqm = Math.max(0,Math.min(5000,Number(area.value)||0));
-    const rates = finish.value.split(',').map(Number);
-    const low = sqm * rates[0], high = sqm * rates[1];
-    range.textContent = sqm >= 20 ? zar(low) + ' – ' + zar(high) : 'Enter at least 20 m²';
-    summary.textContent = sqm >= 20 ? sqm.toLocaleString('en-US') + ' m² · ' + finish.options[finish.selectedIndex].text.split(' — ')[0] + ' finish · Estimated construction only' : 'Enter a floor area between 20 m² and 5,000 m².';
+    const sqm = Math.max(0,Math.min(5000,Number(els['house-area'].value)||0));
+    const garages = Number(els['garage-bays'].value)||0;
+    const garageArea = garages * 18;
+    const rates = els['finish-level'].value.split(',').map(Number);
+    const totalArea = sqm + garageArea;
+    const lowZar = totalArea * rates[0], highZar = totalArea * rates[1];
+    if (sqm < 20) {
+      range.textContent = 'Enter at least 20 m²';
+      zarLine.textContent = '';
+      summary.textContent = 'Enter a house floor area between 20 m² and 5,000 m².';
+      return;
+    }
+    summary.textContent = sqm.toLocaleString('en-US') + ' m² house + ' + garageArea + ' m² garage · ' +
+      els.bedrooms.value + ' bedrooms · ' + els.bathrooms.value + ' bathrooms · ' +
+      els['living-rooms'].value + ' living rooms · ' + garages + ' garage spaces · ' +
+      els['finish-level'].options[els['finish-level'].selectedIndex].text.split(' — ')[0] + ' finish';
+    zarLine.textContent = 'South African rand reference: ' + money(lowZar,'ZAR','en-ZA') + ' – ' + money(highZar,'ZAR','en-ZA');
+    range.textContent = zarPerUsd ? money(lowZar/zarPerUsd,'USD','en-US') + ' – ' + money(highZar/zarPerUsd,'USD','en-US') : 'USD rate loading…';
   }
-  area.addEventListener('input',calculate);
-  finish.addEventListener('change',calculate);
+  ids.forEach(id => els[id].addEventListener('input',calculate));
+  ids.forEach(id => els[id].addEventListener('change',calculate));
   calculate();
+  fetch('https://open.er-api.com/v6/latest/USD')
+    .then(response => { if (!response.ok) throw new Error('Exchange rate unavailable'); return response.json(); })
+    .then(data => { if (data && data.rates && Number(data.rates.ZAR) > 0) { zarPerUsd = Number(data.rates.ZAR); calculate(); } })
+    .catch(() => { range.textContent = 'USD conversion temporarily unavailable'; });
 })();
 </script>
 
