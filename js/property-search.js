@@ -5,9 +5,9 @@ const nav = document.querySelector('.nav-links');
 menu?.addEventListener('click', () => {
   const open = nav.classList.toggle('open');
   menu.setAttribute('aria-expanded', String(open));
+  menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 });
 nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => nav.classList.remove('open')));
-document.getElementById('year').textContent = new Date().getFullYear();
 
 let listingType = 'sale';
 let cards = [...document.querySelectorAll('.property-card')];
@@ -32,7 +32,7 @@ function createPropertyCard(property) {
   card.dataset.bedrooms = property.bedrooms || 0;
   card.dataset.garden = (property.features || []).some(item => String(item).toLowerCase().includes('garden')) ? 'yes' : 'no';
   card.innerHTML = `
-    <div class="property-photo" style="${photo ? `background-image:url('${safe(photo)}')` : ''}">
+    <div class="property-photo" ${photo ? `style="background-image:url('${safe(photo)}')"` : ''}>
       <span class="listing-label">CORE WEBBER LISTING</span>
       <button class="save-property" type="button" aria-label="Sign in to save property">♡</button>
     </div>
@@ -56,12 +56,13 @@ async function loadPublishedProperties() {
       cards.forEach(card => card.remove());
       cards = data.map(createPropertyCard);
       cards.forEach(card => grid.appendChild(card));
-      document.querySelector('.demo-note').hidden = true;
+      const note = document.querySelector('.demo-note');
+      if (note) note.hidden = true;
       filterProperties();
     }
   } catch (error) {
     console.error('Could not load published Core Webber properties:', error);
-    count.textContent = 'Property listings are temporarily unavailable';
+    if (count) count.textContent = 'Property listings are temporarily unavailable';
   }
 }
 
@@ -78,6 +79,7 @@ document.querySelectorAll('.search-tab').forEach(tab => {
 });
 
 function filterProperties() {
+  if (!form || !grid || !empty || !count) return;
   const location = document.getElementById('locationFilter').value.trim().toLowerCase();
   const type = document.getElementById('typeFilter').value;
   const min = Number(document.getElementById('minPrice').value || 0);
@@ -101,13 +103,18 @@ function filterProperties() {
   empty.hidden = visible.length !== 0;
   count.textContent = visible.length ? visible.length + (isSupabaseConfigured ? ' properties found' : ' illustrative demo properties') : 'No matching properties';
 }
-form.addEventListener('submit', event => { event.preventDefault(); filterProperties(); document.getElementById('listings').scrollIntoView({behavior:'smooth'}); });
-['locationFilter','typeFilter','minPrice','maxPrice','bedroomFilter','gardenFilter','sortListings'].forEach(id => {
-  document.getElementById(id).addEventListener('change', filterProperties);
-});
-document.getElementById('clearFilters').addEventListener('click', event => {
+
+form?.addEventListener('submit', event => {
   event.preventDefault();
-  form.reset();
+  filterProperties();
+  document.getElementById('listings')?.scrollIntoView({behavior:'smooth'});
+});
+['locationFilter','typeFilter','minPrice','maxPrice','bedroomFilter','gardenFilter','sortListings'].forEach(id => {
+  document.getElementById(id)?.addEventListener(id === 'locationFilter' ? 'input' : 'change', filterProperties);
+});
+document.getElementById('clearFilters')?.addEventListener('click', event => {
+  event.preventDefault();
+  form?.reset();
   document.getElementById('sortListings').value = 'featured';
   listingType = 'sale';
   document.querySelectorAll('.search-tab').forEach(tab => {
@@ -117,7 +124,7 @@ document.getElementById('clearFilters').addEventListener('click', event => {
   });
   filterProperties();
 });
-grid.addEventListener('click', event => {
+grid?.addEventListener('click', event => {
   if (event.target.closest('.save-property')) window.location.href = 'client-login.html';
 });
 filterProperties();
