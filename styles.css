@@ -27,3 +27,8 @@ img{width:80%;max-width:80%;height:auto;animation:cw-image-float 6s ease-in-out 
 .main-nav .nav-cta{display:inline-flex;align-items:center;justify-content:center;min-height:0;padding:6px 11px;border:1px solid #238fc7;border-radius:2px;background:#238fc7;color:#fff;font-size:9px;letter-spacing:1px;line-height:1}
 .main-nav .nav-cta:hover{background:#123d5b;border-color:#123d5b;color:#fff}
 @media(max-width:800px){.main-nav .login-link,.main-nav .nav-cta{width:fit-content;min-height:0;padding:7px 10px;align-self:flex-start}}
+
+
+/* Readability update: larger, clearer typography across KIN pages */
+html{font-size:16px}body{font-size:16px;line-height:1.65}p{font-size:16px;line-height:1.75} .main-nav{font-size:14px}.eyebrow,.section-label{font-size:14px;letter-spacing:1.6px}.hero-copy,.intro-copy p,.section-heading>p,.property-copy>p,.contact-copy>p{font-size:16px;line-height:1.8}.service-body p,.service-cta p,.process-grid p,.contact-form>p,.contact-points p,.contact-points small{font-size:14px;line-height:1.7}.service-body>a,.text-link{font-size:14px}.service-no,.hero-caption{font-size:11px}.btn{font-size:13px;padding:16px 24px}.contact-form label,.contact-form input,.contact-form textarea,.contact-form select{font-size:15px}.form-feedback{font-size:12px;line-height:1.65}footer{font-size:14px}.kin-marquee-track{font-size:12px}.main-nav .login-link,.main-nav .nav-cta{font-size:11px}
+@media(max-width:520px){body{font-size:16px}.hero-copy,.intro-copy p,.section-heading>p,.property-copy>p,.contact-copy>p{font-size:16px}.service-body p,.service-cta p,.process-grid p{font-size:14px}}
