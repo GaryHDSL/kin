@@ -36,6 +36,24 @@
 @media(max-width:850px){.home-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.home-showcase{padding:52px 6%}.home-showcase-grid{grid-template-columns:1fr;gap:17px}.home-showcase-card img{height:230px}.home-photo-gallery{padding:18px 6% 5px;gap:9px}.home-photo-gallery figure{min-height:140px}.home-photo-gallery img{height:150px}}
 @media(prefers-reduced-motion:reduce){.home-photo-gallery img,.home-showcase-card,.home-showcase-card img{transition:none!important}}
+
+/* Modern homes feature band */
+.modern-home-feature{max-width:1240px;margin:18px auto 30px;padding:0 28px}
+.modern-home-feature-inner{position:relative;min-height:330px;overflow:hidden;display:grid;grid-template-columns:1.05fr .95fr;background:#123c50;color:#fff}
+.modern-home-feature-copy{padding:48px clamp(24px,5vw,64px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.modern-home-feature-copy .eyebrow{color:#9fe0ef}
+.modern-home-feature-copy h2{font:800 clamp(30px,4vw,48px)/1.08 Manrope,Arial,sans-serif;margin:0 0 14px;max-width:620px}
+.modern-home-feature-copy p{color:#e2edf0;line-height:1.8;max-width:570px;margin:0 0 22px}
+.modern-home-feature-actions{display:flex;flex-wrap:wrap;gap:11px}
+.modern-home-feature-actions a{display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;font-size:11px;font-weight:800;letter-spacing:.7px;text-decoration:none}
+.modern-home-feature-actions .primary{background:#fff;color:#123c50}
+.modern-home-feature-actions .secondary{border:1px solid #9ebbc5;color:#fff}
+.modern-home-feature-image{min-height:330px;position:relative}
+.modern-home-feature-image img{width:100%;height:100%;min-height:330px;object-fit:cover;display:block}
+.modern-home-feature-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,60,80,.22),transparent 45%)}
+.modern-home-feature-note{max-width:1240px;margin:0 auto;padding:0 28px;color:#75838a;font-size:11px;line-height:1.6}
+@media(max-width:700px){.modern-home-feature{padding:0 6%;margin:12px auto 22px}.modern-home-feature-inner{grid-template-columns:1fr}.modern-home-feature-copy{padding:34px 25px}.modern-home-feature-image,.modern-home-feature-image img{min-height:220px}.modern-home-feature-note{padding:0 6%}}
+
 </style></head>
 <body>
 <header class="topbar">
@@ -68,9 +86,9 @@
     </div>
     <div class="hero-overlay"></div>
     <div class="hero-inner">
-      <p class="eyebrow">FIND YOUR NEXT PLACE WITH CORE WEBBER</p>
-      <h1>Find a property<br><span>to call your own.</span></h1>
-      <p class="hero-intro">Explore homes, apartments and land for sale or rent — then get help improving, renovating or building your property.</p>
+      <p class="eyebrow">PLACE TO FIND PROPERTIES · POWERED BY CORE WEBBER</p>
+      <h1>Discover a home<br><span>built around your future.</span></h1>
+      <p class="hero-intro">Explore property opportunities, modern home designs and building services across the DRC and Southern Africa. Buy, sell, improve or plan your next home.</p>
       <div class="search-panel">
         <div class="search-tabs" role="tablist" aria-label="Property listing type">
           <button class="search-tab active" type="button" data-listing="sale" role="tab" aria-selected="true">FOR SALE</button>
@@ -87,7 +105,7 @@
       </div>
     </div>
     
-    <div class="hero-foot"><span>PROPERTY SEARCH · SOUTH AFRICA</span><span>BUY · RENT · SELL · IMPROVE</span></div>
+    <div class="hero-foot"><span>PROPERTY SEARCH · DRC &amp; SOUTHERN AFRICA</span><span>BUY · RENT · SELL · IMPROVE</span></div>
   </section>
 
   
@@ -98,6 +116,24 @@
     <figure><img src="https://images.unsplash.com/photo-1516467508483-a7212fcel?auto=format&fit=crop&w=1000&q=85" alt="Agricultural landscape and livestock farming" loading="lazy"><figcaption>FARMING PROJECTS</figcaption></figure>
     <figure><img src="https://bignutrition.com.au/cdn/shop/files/dji_fly_20240828_091042_945_1724806907410_photo_3024x.jpg?v=1767159062" alt="Large-scale fish farming ponds" loading="lazy"><figcaption>FISH FARMING</figcaption></figure>
   </section>
+
+  <section class="modern-home-feature" aria-labelledby="modern-home-title">
+    <div class="modern-home-feature-inner">
+      <div class="modern-home-feature-copy">
+        <p class="eyebrow">MODERN LIVING · DRC &amp; SOUTHERN AFRICA</p>
+        <h2 id="modern-home-title">A modern home. A better way to live.</h2>
+        <p>Explore contemporary house concepts, compare practical layouts and speak with Core Webber about building, buying or improving a home. Property sale and finance arrangements are subject to verified listings and partner approval.</p>
+        <div class="modern-home-feature-actions">
+          <a class="primary" href="modern-homes.html">EXPLORE MODERN HOMES ↗</a>
+          <a class="secondary" href="construction.html">PLAN A BUILD ↗</a>
+        </div>
+      </div>
+      <div class="modern-home-feature-image">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&amp;fit=crop&amp;w=1400&amp;q=88" alt="Contemporary modern family home with landscaped garden" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </section>
+  <p class="modern-home-feature-note">Illustrative home design imagery. Availability, specifications, pricing, land ownership and financing must be confirmed for each project before publication.</p>
 
   <section class="content-section listing-section" id="listings">
     <div class="section-head">
