@@ -116,6 +116,48 @@
 .modern-home-feature-note{max-width:1240px;margin:0 auto;padding:0 28px;color:#75838a;font-size:11px;line-height:1.6}
 @media(max-width:700px){.modern-home-feature{padding:0 6%;margin:12px auto 22px}.modern-home-feature-inner{grid-template-columns:1fr}.modern-home-feature-copy{padding:34px 25px}.modern-home-feature-image,.modern-home-feature-image img{min-height:220px}.modern-home-feature-note{padding:0 6%}}
 
+
+/* KIN Bing-inspired search homepage */
+body{background:#f6f6f6}
+.topbar{position:absolute;z-index:30;top:0;left:0;right:0;background:transparent!important;border:0!important;box-shadow:none!important;max-width:none;padding:20px 4.5%;display:flex;align-items:center;justify-content:space-between}
+.topbar .site-logo{max-height:42px;width:auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.28))}
+.topbar .nav-links{display:flex;align-items:center;gap:24px}
+.topbar .nav-links a{color:#fff!important;font-size:12px;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.55);border:0!important;background:transparent!important}
+.topbar .nav-links .nav-button{padding:11px 17px;border:1px solid rgba(255,255,255,.75)!important;border-radius:3px}
+.topbar .mobile-menu{color:#fff}
+.kin-marquee{display:none!important}
+.search-hero.video-hero{position:relative;min-height:690px;height:100vh;max-height:920px;display:flex;align-items:center;justify-content:center;padding:110px 24px 75px;background:#183a4a;overflow:hidden}
+.search-hero .hero-carousel,.search-hero .hero-carousel:after{position:absolute;inset:0}
+.search-hero .hero-carousel:after{content:"";background:linear-gradient(180deg,rgba(0,20,35,.28),rgba(0,25,43,.18) 40%,rgba(0,20,35,.48));z-index:1}
+.search-hero .hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.search-hero .hero-slide.is-active{opacity:1}
+.search-hero .hero-carousel-controls{z-index:4;bottom:28px}
+.search-hero .hero-overlay{display:none}
+.search-hero .hero-inner{position:relative;z-index:3;width:min(100%,900px);max-width:900px;margin:0 auto;text-align:center;padding:0}
+.search-hero .hero-inner>.eyebrow{font-size:13px;letter-spacing:3px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);margin-bottom:22px}
+.search-hero .hero-inner h1{font:700 clamp(42px,6.5vw,76px)/1.05 "DM Sans",Arial,sans-serif;letter-spacing:-2.5px;color:#fff;margin:0 auto 16px;text-shadow:0 2px 14px rgba(0,0,0,.32)}
+.search-hero .hero-inner h1 span{color:#fff}
+.search-hero .hero-intro{max-width:640px;margin:0 auto 32px;color:#fff;font-size:16px;line-height:1.65;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.search-hero .search-panel{max-width:790px;margin:0 auto;padding:0;background:transparent;border:0;box-shadow:none}
+.search-hero .search-tabs{justify-content:center;margin-bottom:0;gap:22px}
+.search-hero .search-tab{color:#fff;background:transparent;border:0;border-bottom:2px solid transparent;padding:12px 8px;font-size:12px;font-weight:800;letter-spacing:1px}
+.search-hero .search-tab.active{color:#fff;border-bottom-color:#fff;background:transparent}
+.search-hero .property-search{display:flex;align-items:stretch;gap:0;padding:7px;background:#fff;border-radius:4px;box-shadow:0 12px 38px rgba(0,0,0,.25)}
+.search-hero .property-search label{display:none}
+.search-hero .property-search .location-field{display:flex;flex:1;min-width:0;padding:0 17px;align-items:center}
+.search-hero .location-field span{display:none}
+.search-hero .property-search input#locationFilter{width:100%;height:54px;border:0!important;outline:0!important;background:transparent!important;color:#263b46;font:16px "DM Sans",Arial,sans-serif;box-shadow:none!important}
+.search-hero .property-search input#locationFilter::placeholder{color:#687b84;opacity:1}
+.search-hero .property-search .search-submit{min-width:145px;border:0;border-radius:3px;background:#0878bd;color:#fff;font-weight:800;letter-spacing:.6px;font-size:12px;cursor:pointer}
+.search-hero .property-search .search-submit:hover{background:#05649f}
+.search-hero .property-search .search-submit span{font-size:18px;margin-right:7px}
+.search-hero .advanced-row{display:flex;justify-content:center;gap:22px;margin:15px 0 0;color:#fff}
+.search-hero .advanced-row label{display:none}
+.search-hero .advanced-row a{color:#fff;font-size:12px;text-decoration:underline;text-underline-offset:4px}
+.search-hero .hero-foot{position:absolute;z-index:4;bottom:24px;left:4.5%;right:4.5%;display:flex;justify-content:space-between;color:#fff;font-size:10px;letter-spacing:1.4px;text-shadow:0 1px 5px rgba(0,0,0,.6)}
+@media(max-width:850px){.topbar{padding:16px 5%}.topbar .nav-links{gap:12px}.topbar .nav-links a{font-size:10px}.search-hero.video-hero{min-height:650px}.search-hero .hero-inner h1{letter-spacing:-1.5px}}
+@media(max-width:650px){.topbar{position:absolute;align-items:flex-start}.topbar .nav-links{display:none}.topbar .mobile-menu{display:block}.search-hero.video-hero{height:88vh;min-height:610px;padding:100px 6% 70px}.search-hero .hero-inner>.eyebrow{font-size:10px;letter-spacing:2px}.search-hero .hero-intro{font-size:14px;margin-bottom:25px}.search-hero .property-search{padding:6px}.search-hero .property-search .location-field{padding:0 10px}.search-hero .property-search input#locationFilter{font-size:14px;height:50px}.search-hero .property-search .search-submit{min-width:105px;font-size:10px}.search-hero .hero-foot{font-size:8px;letter-spacing:.8px}.search-hero .hero-carousel-controls{bottom:14px}}
+
 </style></head>
 <body>
 <header class="topbar">
@@ -149,8 +191,8 @@
     <div class="hero-overlay"></div>
     <div class="hero-inner">
       <p class="eyebrow">PLACE TO FIND PROPERTIES · POWERED BY CORE WEBBER</p>
-      <h1>Discover a home<br><span>built around your future.</span></h1>
-      <p class="hero-intro">Explore property opportunities, modern home designs and building services across the DRC and Southern Africa. Buy, sell, improve or plan your next home.</p>
+      <h1>Find a place<br><span>to call your own.</span></h1>
+      <p class="hero-intro">Search homes, apartments, land and property opportunities across the DRC and Southern Africa.</p>
       <div class="search-panel">
         <div class="search-tabs" role="tablist" aria-label="Property listing type">
           <button class="search-tab active" type="button" data-listing="sale" role="tab" aria-selected="true">FOR SALE</button>
