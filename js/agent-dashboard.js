@@ -1,16 +1,1 @@
-// Account services are disabled while KIN has no connected backend.
-document.querySelectorAll('form').forEach(form => { form.hidden = true; });
-const message = document.getElementById('message') || document.getElementById('requestMessage') || document.getElementById('listingMessage');
-if (message) {
-  message.textContent = 'Online accounts are temporarily unavailable. Please use the Contact page to reach Core Webber.';
-  message.className = 'form-message';
-}
-const main = document.querySelector('main');
-if (main && !main.querySelector('.backend-notice')) {
-  const notice = document.createElement('section');
-  notice.className = 'backend-notice';
-  notice.setAttribute('role', 'status');
-  notice.innerHTML = '<h2>Account services temporarily unavailable</h2><p>KIN is currently operating without an online account system. Please contact Core Webber for assistance.</p><p><a href="contact.html">Contact Core Webber</a></p>';
-  main.prepend(notice);
-}
-document.getElementById('signOutBtn')?.remove();
+async function startAgentDashboard(){try{const r=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw new Error("Please sign in to continue.");const {user}=await r.json();if(user.role!=="agent"&&user.role!=="admin")throw new Error("This page is for approved agent accounts.");document.getElementById("welcome").textContent="Welcome, "+user.full_name;document.getElementById("accountEmail").textContent=user.email;document.getElementById("signOutBtn")?.addEventListener("click",async()=>{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"});location.href="client-login.html";});}catch(e){location.replace("client-login.html");}}startAgentDashboard();
