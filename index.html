@@ -158,6 +158,23 @@ body{background:#f6f6f6}
 @media(max-width:850px){.topbar{padding:16px 5%}.topbar .nav-links{gap:12px}.topbar .nav-links a{font-size:10px}.search-hero.video-hero{min-height:650px}.search-hero .hero-inner h1{letter-spacing:-1.5px}}
 @media(max-width:650px){.topbar{position:absolute;align-items:flex-start}.topbar .nav-links{display:none}.topbar .mobile-menu{display:block}.search-hero.video-hero{height:88vh;min-height:610px;padding:100px 6% 70px}.search-hero .hero-inner>.eyebrow{font-size:10px;letter-spacing:2px}.search-hero .hero-intro{font-size:14px;margin-bottom:25px}.search-hero .property-search{padding:6px}.search-hero .property-search .location-field{padding:0 10px}.search-hero .property-search input#locationFilter{font-size:14px;height:50px}.search-hero .property-search .search-submit{min-width:105px;font-size:10px}.search-hero .hero-foot{font-size:8px;letter-spacing:.8px}.search-hero .hero-carousel-controls{bottom:14px}}
 
+
+/* KIN footer — responsive sky-blue and navy brand treatment */
+.kin-site-footer{width:100%;margin:0;background:#87CEEB;color:#123D5B;border-top:1px solid rgba(18,61,91,.16)}
+.kin-footer-main{max-width:1320px;margin:0 auto;padding:54px 5.5% 42px;display:grid;grid-template-columns:minmax(230px,1.5fr) repeat(3,minmax(145px,1fr));gap:34px}
+.kin-footer-brand{display:flex;align-items:flex-start;gap:15px;min-width:0;color:#123D5B;text-decoration:none}
+.kin-footer-brand img{width:66px;height:66px;object-fit:contain;flex:0 0 auto}
+.kin-footer-brand span{display:flex;flex-direction:column;gap:7px;padding-top:7px}
+.kin-footer-brand strong{font:800 13px/1.35 Manrope,Arial,sans-serif;letter-spacing:1.1px}
+.kin-footer-brand small{font-size:12px;line-height:1.6;color:#234f69}
+.kin-footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.kin-footer-column h2{margin:0 0 7px;color:#123D5B;font:800 12px/1.3 Manrope,Arial,sans-serif;letter-spacing:1.2px;text-transform:uppercase}
+.kin-footer-column a,.kin-footer-bottom a{color:#123D5B;text-decoration:none;font-size:13px;line-height:1.55}
+.kin-footer-column a:hover,.kin-footer-bottom a:hover{text-decoration:underline;color:#082b43}
+.kin-footer-bottom{max-width:1320px;margin:0 auto;padding:17px 5.5%;border-top:1px solid rgba(18,61,91,.2);display:flex;align-items:center;justify-content:space-between;gap:15px;color:#123D5B;font-size:12px}
+@media(max-width:900px){.kin-footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}.kin-footer-brand{grid-column:1/-1}}
+@media(max-width:520px){.kin-footer-main{padding:38px 6% 30px;grid-template-columns:1fr 1fr;gap:25px 18px}.kin-footer-brand{grid-column:1/-1}.kin-footer-brand img{width:56px;height:56px}.kin-footer-column h2{font-size:11px}.kin-footer-column a{font-size:12px}.kin-footer-bottom{padding:15px 6%;align-items:flex-start;flex-direction:column;gap:7px}}
+
 </style>  <link rel="stylesheet" href="kin-footer.css">\n</head>
 <body>
 <header class="topbar">
@@ -351,9 +368,38 @@ body{background:#f6f6f6}
 <script type="module" src="js/property-search.js"></script>
 
 <footer class="kin-site-footer">
-  <a class="kin-footer-brand" href="index.html"><img src="assets/logo.png" alt="KIN Place to Find Properties"><span><strong>PLACE TO FIND PROPERTIES</strong><small>Property · Homes · Farming · Development</small></span></a>
-  <div class="kin-footer-right"><nav class="kin-footer-links" aria-label="Footer navigation">
-  <a href="index.html">Home</a><a href="properties-sale.html">Properties for sale</a><a href="properties-rent.html">Properties to rent</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="client-login.html">Client login</a><a href="client-register.html">Create account</a><a href="agent-register.html">Join as an agent</a>
-  <details class="kin-footer-farming"><summary>Farming</summary><div class="kin-footer-farming-menu"><a href="chicken-nesting-houses.html">Chicken nesting houses</a><a href="livestock-farming.html">Livestock farming</a><a href="fishing-dams.html">Fishing dams &amp; fish farming</a><a href="agricultural-machinery.html">Agricultural machinery</a><a href="modern-house.html">Modern house designs</a></div></details>
-  </nav><div class="kin-footer-note">Private domain for Core Webber Pty Ltd.</div></div></footer>\n</body>
+  <div class="kin-footer-main">
+    <a class="kin-footer-brand" href="index.html" aria-label="KIN Place to Find Properties home">
+      <img src="assets/logo.png" alt="KIN Place to Find Properties">
+      <span><strong>PLACE TO FIND PROPERTIES</strong><small>Property · Homes · Farming · Development</small></span>
+    </a>
+    <div class="kin-footer-column">
+      <h2>Explore</h2>
+      <a href="index.html">Home</a>
+      <a href="properties-sale.html">Properties for sale</a>
+      <a href="properties-rent.html">Properties to rent</a>
+      <a href="modern-house.html">Modern house designs</a>
+      <a href="about.html">About KIN</a>
+    </div>
+    <div class="kin-footer-column">
+      <h2>Accounts</h2>
+      <a href="client-login.html">Client login</a>
+      <a href="client-register.html">Create account</a>
+      <a href="agent-register.html">Join as an agent</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="kin-footer-column kin-footer-farming-column">
+      <h2>Farming</h2>
+      <a href="chicken-nesting-houses.html">Chicken nesting houses</a>
+      <a href="livestock-farming.html">Livestock farming</a>
+      <a href="fishing-dams.html">Fishing dams &amp; fish farming</a>
+      <a href="agricultural-machinery.html">Agricultural machinery</a>
+    </div>
+  </div>
+  <div class="kin-footer-bottom">
+    <span>Private domain for Core Webber Pty Ltd.</span>
+    <a href="contact.html">Contact KIN</a>
+  </div>
+</footer>
+</body>
 </html>
