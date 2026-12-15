@@ -1,4 +1,9 @@
-import { supabase, isSupabaseConfigured, showMessage } from './supabase.js';
-const form=document.getElementById('agentRegisterForm'), message=document.getElementById('message');
-if(!isSupabaseConfigured) showMessage(message,'Database setup is not complete. Configure Supabase before registering.','error');
-form.addEventListener('submit',async e=>{e.preventDefault();if(!isSupabaseConfigured)return;const d=new FormData(form);const password=String(d.get('password')||'');if(password.length<8){showMessage(message,'Use a password with at least 8 characters.','error');return;}showMessage(message,'Submitting your agent application…');const {data,error}=await supabase.auth.signUp({email:d.get('email'),password,options:{data:{full_name:d.get('full_name'),phone:d.get('phone'),user_type:'agent',agency_name:d.get('agency_name')},emailRedirectTo:window.location.origin+'/client-login.html'}});if(error){showMessage(message,error.message,'error');return;}if(data.session){showMessage(message,'Your application has been received. Core Webber will review it and enable your agent access after approval.','success');form.reset();}else{showMessage(message,'Your account and agent application have been submitted. Confirm your email, then wait for Core Webber to approve your agent access.','success');form.reset();}});
+import { api, showMessage } from "./kin-api.js";
+const form=document.getElementById("agentRegisterForm"), message=document.getElementById("message");
+form?.addEventListener("submit",async event=>{
+ event.preventDefault(); const data=new FormData(form), password=String(data.get("password")||"");
+ if(password.length<10){showMessage(message,"Use a password with at least 10 characters.","error");return;}
+ showMessage(message,"Submitting your agent application…");
+ try { await api("agent-register",{method:"POST",body:{full_name:data.get("full_name"),agency_name:data.get("agency_name"),phone:data.get("phone"),email:data.get("email"),password}}); showMessage(message,"Your application has been received. Core Webber must approve your agent access before you can publish listings.","success"); form.reset(); }
+ catch(error){showMessage(message,error.message,"error");}
+});

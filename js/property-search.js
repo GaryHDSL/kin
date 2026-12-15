@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from './supabase.js';
+import { api } from './kin-api.js';
 
 const menu = document.querySelector('.mobile-menu');
 const nav = document.querySelector('.nav-links');
@@ -46,22 +46,20 @@ function createPropertyCard(property) {
 }
 
 async function loadPublishedProperties() {
-  if (!isSupabaseConfigured || !supabase) return;
   try {
-    const { data, error } = await supabase.from('properties')
-      .select('id,title,description,property_type,listing_type,price,currency,address,suburb,city,bedrooms,bathrooms,image_urls,features')
-      .eq('status','published').order('created_at',{ascending:false});
-    if (error) throw error;
-    if (Array.isArray(data)) {
-      cards.forEach(card => card.remove());
-      cards = data.map(createPropertyCard);
-      cards.forEach(card => grid.appendChild(card));
-      const note = document.querySelector('.demo-note');
-      if (note) note.hidden = true;
-      filterProperties();
-    }
+    const { properties = [] } = await api("properties");
+    cards.forEach(card => card.remove());
+    cards = properties.map(property => createPropertyCard({
+      ...property,
+      features: property.features || [],
+      image_urls: property.image_urls || []
+    }));
+    cards.forEach(card => grid.appendChild(card));
+    const note = document.querySelector('.demo-note');
+    if (note) note.hidden = true;
+    filterProperties();
   } catch (error) {
-    console.error('Could not load published Core Webber properties:', error);
+    console.error('Could not load published KIN properties:', error);
     if (count) count.textContent = 'Property listings are temporarily unavailable';
   }
 }
@@ -101,7 +99,7 @@ function filterProperties() {
   cards.forEach(card => card.hidden = !visible.includes(card));
   visible.forEach(card => grid.appendChild(card));
   empty.hidden = visible.length !== 0;
-  count.textContent = visible.length ? visible.length + (isSupabaseConfigured ? ' properties found' : ' illustrative demo properties') : 'No matching properties';
+  count.textContent = visible.length ? visible.length + (' properties found') : 'No matching properties';
 }
 
 form?.addEventListener('submit', event => {

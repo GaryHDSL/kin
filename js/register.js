@@ -1,4 +1,9 @@
-import { supabase, isSupabaseConfigured, showMessage } from './supabase.js';
-const form=document.getElementById('registerForm'), message=document.getElementById('message');
-if(!isSupabaseConfigured) showMessage(message,'Database setup is not complete yet. Add your Supabase project URL and anon key in js/supabase-config.js.','error');
-form.addEventListener('submit',async e=>{e.preventDefault();if(!isSupabaseConfigured)return;const d=new FormData(form);if(String(d.get('password')).length<8){showMessage(message,'Use a password with at least 8 characters.','error');return;}showMessage(message,'Creating your account…');const {data,error}=await supabase.auth.signUp({email:d.get('email'),password:d.get('password'),options:{data:{full_name:d.get('full_name'),phone:d.get('phone')},emailRedirectTo:window.location.origin+'/client-dashboard.html'}});if(error){showMessage(message,error.message,'error');return;}if(data.session){window.location.href='client-dashboard.html';}else{showMessage(message,'Registration received. Check your email to confirm your account, then sign in.','success');form.reset();}});
+import { api, showMessage } from "./kin-api.js";
+const form=document.getElementById("registerForm"), message=document.getElementById("message");
+form?.addEventListener("submit",async event=>{
+ event.preventDefault(); const data=new FormData(form), password=String(data.get("password")||"");
+ if(password.length<10){showMessage(message,"Use a password with at least 10 characters.","error");return;}
+ showMessage(message,"Creating your account…");
+ try { await api("register",{method:"POST",body:{full_name:data.get("full_name"),phone:data.get("phone"),email:data.get("email"),password}}); showMessage(message,"Your account is ready. You can now sign in.","success"); form.reset(); }
+ catch(error){showMessage(message,error.message,"error");}
+});
