@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 const root = process.cwd();
 const out = join(root, "dist");
-const excluded = new Set([".git", ".github", "node_modules", "dist", "src", "scripts", "migrations", "supabase", "api"]);
+const excluded = new Set([".git", ".github", "node_modules", "dist", "src", "scripts", "migrations", "supabase", "api", "functions"]);
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
