@@ -1,0 +1,13 @@
+name = "kin"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "nova8i"
+database_name = "nova8i"
+database_id = "8054ddcd-d97d-47b7-89f1-530adea940e3"
