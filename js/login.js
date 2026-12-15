@@ -1,4 +1,3 @@
-import { supabase, isSupabaseConfigured, showMessage } from './supabase.js';
-const form=document.getElementById('loginForm'), message=document.getElementById('message');
-if(!isSupabaseConfigured) showMessage(message,'Database setup is not complete yet. Add your Supabase project URL and anon key in js/supabase-config.js.','error');
-form.addEventListener('submit',async e=>{e.preventDefault();if(!isSupabaseConfigured)return;const data=new FormData(form);showMessage(message,'Signing in…');const {error}=await supabase.auth.signInWithPassword({email:data.get('email'),password:data.get('password')});if(error){showMessage(message,error.message,'error');return;}const {data:profile}=await supabase.from('profiles').select('role').eq('id',(await supabase.auth.getUser()).data.user.id).maybeSingle();window.location.href=profile?.role==='agent'?'agent-dashboard.html':'client-dashboard.html';});
+import {apiRequest,showMessage} from "./kin-api.js";
+const form=document.getElementById("loginForm"),message=document.getElementById("message");
+form?.addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(form);showMessage(message,"Signing in…");try{const r=await apiRequest("/api/auth/login",{method:"POST",body:JSON.stringify({email:d.get("email"),password:d.get("password")})});location.href=r.user.role==="agent"?"agent-dashboard.html":"client-dashboard.html";}catch(x){showMessage(message,x.message,"error");}});
