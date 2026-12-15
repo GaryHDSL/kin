@@ -1,9 +1,9 @@
 name = "kin"
-compatibility_date = "2026-12-15"
+compatibility_date = "2026-12-08"
 pages_build_output_dir = "."
 
 [[d1_databases]]
-binding = "DB"
-database_name = "kin-database"
-database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+binding = "nova8i"
+database_name = "nova8i"
+database_id = "8054ddcd-d97d-47b7-89f1-530adea940e3"
 migrations_dir = "migrations"
