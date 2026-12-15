@@ -36,7 +36,7 @@ async function body(request) {
 async function currentUser(request, env) {
   const token = cookie(request, "kin_session");
   if (!token) return null;
-  const row = await env.DB.prepare(
+  const row = await env.nova8i.prepare(
     "SELECT p.id,p.email,p.full_name,p.phone,p.role,s.csrf_token FROM sessions s JOIN profiles p ON p.id=s.user_id WHERE s.token_hash=? AND s.expires_at > datetime('now')"
   ).bind(await digest(token)).first();
   return row || null;
@@ -53,12 +53,12 @@ async function requireUser(request, env) {
   return user;
 }
 export async function onRequest({ request, env }) {
-  if (!env.DB) return json({ error:"D1 database binding DB is missing." }, 503);
+  if (!env.nova8i) return json({ error:"D1 database binding nova8i is missing." }, 503);
   const url = new URL(request.url);
   const action = url.searchParams.get("action") || url.pathname.split("/").filter(Boolean).pop() || "";
   try {
     if (request.method === "GET" && action === "properties") {
-      const rows = await env.DB.prepare(
+      const rows = await env.nova8i.prepare(
         "SELECT id,title,description,property_type,listing_type,price,currency,address,suburb,city,bedrooms,bathrooms,parking_spaces,floor_size,erf_size,features_json,image_urls_json,created_at FROM properties WHERE status='published' ORDER BY created_at DESC LIMIT 100"
       ).all();
       return json({ properties:(rows.results || []).map(row => ({ ...row, features:safeArray(row.features_json), image_urls:safeArray(row.image_urls_json) })) });
@@ -74,20 +74,20 @@ export async function onRequest({ request, env }) {
       if (!fullName || !/^\S+@\S+\.\S+$/.test(email) || password.length < 10) return json({error:"Enter your name, a valid email and a password of at least 10 characters."},422);
       const userId=id(), token=b64url(crypto.getRandomValues(new Uint8Array(32))), csrf=id();
       try {
-        await env.DB.prepare("INSERT INTO profiles(id,email,password_hash,full_name,phone) VALUES(?,?,?,?,?)")
+        await env.nova8i.prepare("INSERT INTO profiles(id,email,password_hash,full_name,phone) VALUES(?,?,?,?,?)")
           .bind(userId,email,await passwordHash(password),fullName,String(data.phone || "")).run();
       } catch { return json({error:"An account with this email may already exist."},409); }
-      await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,csrf_token,expires_at) VALUES(?,?,?,?,datetime('now','+7 days'))")
+      await env.nova8i.prepare("INSERT INTO sessions(id,user_id,token_hash,csrf_token,expires_at) VALUES(?,?,?,?,datetime('now','+7 days'))")
         .bind(id(),userId,await digest(token),csrf).run();
       return json({message:"Account created.",user:{id:userId,email,full_name:fullName,role:"client"}},201,{ "set-cookie":secureCookie(token,604800) });
     }
     if (request.method === "POST" && action === "login") {
       if (!sameOrigin(request)) return json({error:"Invalid request origin."},403);
       const data=await body(request), email=String(data.email || "").trim().toLowerCase();
-      const user=await env.DB.prepare("SELECT id,email,password_hash,full_name,phone,role FROM profiles WHERE email=?").bind(email).first();
+      const user=await env.nova8i.prepare("SELECT id,email,password_hash,full_name,phone,role FROM profiles WHERE email=?").bind(email).first();
       if (!user || !(await passwordVerify(String(data.password || ""),user.password_hash))) return json({error:"Email or password is incorrect."},401);
       const token=b64url(crypto.getRandomValues(new Uint8Array(32))), csrf=id();
-      await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,csrf_token,expires_at) VALUES(?,?,?,?,datetime('now','+7 days'))")
+      await env.nova8i.prepare("INSERT INTO sessions(id,user_id,token_hash,csrf_token,expires_at) VALUES(?,?,?,?,datetime('now','+7 days'))")
         .bind(id(),user.id,await digest(token),csrf).run();
       return json({message:"Signed in.",user:{id:user.id,email:user.email,full_name:user.full_name,role:user.role},csrf},200,{ "set-cookie":secureCookie(token,604800) });
     }
@@ -95,7 +95,7 @@ export async function onRequest({ request, env }) {
       const user=await requireUser(request,env), data=await body(request);
       if (!data.csrf || data.csrf !== user.csrf_token) return json({error:"Security token expired. Refresh and try again."},403);
       const token=cookie(request,"kin_session");
-      await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(token)).run();
+      await env.nova8i.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(token)).run();
       return json({message:"Signed out."},200,{ "set-cookie":clearCookie() });
     }
     if (request.method === "POST" && action === "agent-register") {
@@ -104,9 +104,9 @@ export async function onRequest({ request, env }) {
       if (!fullName || !agency || !/^\S+@\S+\.\S+$/.test(email) || password.length<10) return json({error:"Complete all fields and use a password of at least 10 characters."},422);
       const userId=id();
       try {
-        await env.DB.batch([
-          env.DB.prepare("INSERT INTO profiles(id,email,password_hash,full_name,phone) VALUES(?,?,?,?,?)").bind(userId,email,await passwordHash(password),fullName,String(data.phone||"")),
-          env.DB.prepare("INSERT INTO agent_applications(id,user_id,agency_name) VALUES(?,?,?)").bind(id(),userId,agency)
+        await env.nova8i.batch([
+          env.nova8i.prepare("INSERT INTO profiles(id,email,password_hash,full_name,phone) VALUES(?,?,?,?,?)").bind(userId,email,await passwordHash(password),fullName,String(data.phone||"")),
+          env.nova8i.prepare("INSERT INTO agent_applications(id,user_id,agency_name) VALUES(?,?,?)").bind(id(),userId,agency)
         ]);
       } catch { return json({error:"An account with this email may already exist."},409); }
       return json({message:"Agent application submitted for approval."},201);
@@ -114,7 +114,7 @@ export async function onRequest({ request, env }) {
     if (request.method === "GET" && action === "agent-listings") {
       const user=await requireUser(request,env);
       if (user.role!=="agent") return json({error:"Agent approval is required."},403);
-      const rows=await env.DB.prepare("SELECT id,title,listing_type,price,currency,suburb,city,status,created_at FROM properties WHERE agent_id=? ORDER BY created_at DESC").bind(user.id).all();
+      const rows=await env.nova8i.prepare("SELECT id,title,listing_type,price,currency,suburb,city,status,created_at FROM properties WHERE agent_id=? ORDER BY created_at DESC").bind(user.id).all();
       return json({listings:rows.results || []});
     }
     if (request.method === "POST" && action === "agent-listings") {
@@ -122,7 +122,7 @@ export async function onRequest({ request, env }) {
       if (user.role!=="agent") return json({error:"Agent approval is required."},403);
       const title=String(data.title||"").trim();
       if (!title || !["sale","rent"].includes(data.listing_type)) return json({error:"A title and valid listing type are required."},422);
-      await env.DB.prepare("INSERT INTO properties(id,agent_id,title,description,property_type,listing_type,price,currency,address,suburb,city,bedrooms,bathrooms,features_json,image_urls_json,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending_review')")
+      await env.nova8i.prepare("INSERT INTO properties(id,agent_id,title,description,property_type,listing_type,price,currency,address,suburb,city,bedrooms,bathrooms,features_json,image_urls_json,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending_review')")
         .bind(id(),user.id,title,String(data.description||""),String(data.property_type||"residential"),data.listing_type,Number(data.price||0),"ZAR",String(data.address||""),String(data.suburb||""),String(data.city||""),data.bedrooms===""?null:Number(data.bedrooms),data.bathrooms===""?null:Number(data.bathrooms),JSON.stringify(Array.isArray(data.features)?data.features:[]),JSON.stringify(Array.isArray(data.image_urls)?data.image_urls:[])).run();
       return json({message:"Listing submitted for review."},201);
     }
@@ -130,13 +130,13 @@ export async function onRequest({ request, env }) {
       const user=await requireUser(request,env), data=await body(request);
       const description=String(data.description||"").trim(), service=String(data.service_type||"").trim();
       if (!description || !service) return json({error:"Describe the service you need."},422);
-      await env.DB.prepare("INSERT INTO enquiries(id,client_id,property_id,service_type,property_location,description) VALUES(?,?,?,?,?,?)")
+      await env.nova8i.prepare("INSERT INTO enquiries(id,client_id,property_id,service_type,property_location,description) VALUES(?,?,?,?,?,?)")
         .bind(id(),user.id,data.property_id||null,service,String(data.property_location||""),description).run();
       return json({message:"Enquiry submitted."},201);
     }
     if (request.method === "GET" && action === "enquiries") {
       const user=await requireUser(request,env);
-      const rows=await env.DB.prepare("SELECT id,service_type,property_location,description,status,created_at FROM enquiries WHERE client_id=? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
+      const rows=await env.nova8i.prepare("SELECT id,service_type,property_location,description,status,created_at FROM enquiries WHERE client_id=? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
       return json({enquiries:rows.results || []});
     }
     return json({error:"API route not found."},404);
