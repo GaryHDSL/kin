@@ -1,4 +1,5 @@
 import {json,verifyPassword,sha256,sessionCookie} from "../../_lib/auth.js";
+export async function onRequestGet(){return json({ok:true,service:"KIN authentication API",endpoint:"/api/auth/login"});}
 export async function onRequestPost({request,env}){
  let d;try{d=await request.json()}catch{return json({error:"Enter your email and password."},400)}
  const email=String(d.email||"").trim().toLowerCase(),password=String(d.password||"");
