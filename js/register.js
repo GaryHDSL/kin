@@ -1,4 +1,16 @@
-import { supabase, isSupabaseConfigured, showMessage } from './supabase.js';
-const form=document.getElementById('registerForm'), message=document.getElementById('message');
-if(!isSupabaseConfigured) showMessage(message,'Database setup is not complete yet. Add your Supabase project URL and anon key in js/supabase-config.js.','error');
-form.addEventListener('submit',async e=>{e.preventDefault();if(!isSupabaseConfigured)return;const d=new FormData(form);if(String(d.get('password')).length<8){showMessage(message,'Use a password with at least 8 characters.','error');return;}showMessage(message,'Creating your account…');const {data,error}=await supabase.auth.signUp({email:d.get('email'),password:d.get('password'),options:{data:{full_name:d.get('full_name'),phone:d.get('phone')},emailRedirectTo:window.location.origin+'/client-dashboard.html'}});if(error){showMessage(message,error.message,'error');return;}if(data.session){window.location.href='client-dashboard.html';}else{showMessage(message,'Registration received. Check your email to confirm your account, then sign in.','success');form.reset();}});
+// Account services are disabled while KIN has no connected backend.
+document.querySelectorAll('form').forEach(form => { form.hidden = true; });
+const message = document.getElementById('message') || document.getElementById('requestMessage') || document.getElementById('listingMessage');
+if (message) {
+  message.textContent = 'Online accounts are temporarily unavailable. Please use the Contact page to reach Core Webber.';
+  message.className = 'form-message';
+}
+const main = document.querySelector('main');
+if (main && !main.querySelector('.backend-notice')) {
+  const notice = document.createElement('section');
+  notice.className = 'backend-notice';
+  notice.setAttribute('role', 'status');
+  notice.innerHTML = '<h2>Account services temporarily unavailable</h2><p>KIN is currently operating without an online account system. Please contact Core Webber for assistance.</p><p><a href="contact.html">Contact Core Webber</a></p>';
+  main.prepend(notice);
+}
+document.getElementById('signOutBtn')?.remove();
