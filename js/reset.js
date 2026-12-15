@@ -1,4 +1,3 @@
-import { supabase, isSupabaseConfigured, showMessage } from './supabase.js';
-const form=document.getElementById('resetForm'), message=document.getElementById('message');
-if(!isSupabaseConfigured) showMessage(message,'Database setup is not complete. Configure Supabase first.','error');
-form.addEventListener('submit',async e=>{e.preventDefault();if(!isSupabaseConfigured)return;showMessage(message,'Requesting reset link…');const {error}=await supabase.auth.resetPasswordForEmail(new FormData(form).get('email'),{redirectTo:window.location.origin+'/update-password.html'});if(error){showMessage(message,error.message,'error');return;}showMessage(message,'If that email is registered, a password reset link will be sent.','success');form.reset();});
+import {apiPost,showMessage} from './api.js';
+const form=document.getElementById('resetForm'),message=document.getElementById('message');
+form.addEventListener('submit',async e=>{e.preventDefault();showMessage(message,'Requesting a password reset…');try{const result=await apiPost('reset-request',{email:new FormData(form).get('email')});showMessage(message,result.message,'success');form.reset();}catch(err){showMessage(message,err.message,'error');}});
