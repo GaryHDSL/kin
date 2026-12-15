@@ -10,15 +10,17 @@ This branch changes the KIN runtime from Pages Functions to the existing Cloudfl
 - API routes: `/api/*` are handled by the Worker before static asset fallback.
 - D1 database ID: `8054ddcd-d97d-47b7-89f1-530adea940e3`
 
-## Cloudflare Workers Builds settings
-Use the repository `GaryHDSL/kin`, branch `cloudflare-d1` for preview testing (do not change production `main` until the preview passes).
-- Build command: `npm run build`
-- Deploy command: `npx wrangler deploy`
-- Root directory: repository root
-- Ensure the Worker has the D1 binding named exactly `nova8i` pointing to the database above.
-- Ensure the Worker assets binding is named `ASSETS`; Wrangler config declares it.
+## Safe preview deployment
+Do not point the production `kin` Worker at this branch. A separate preview Worker configuration is included as `wrangler.preview.toml`; it deploys as `kin-preview` and uses the same D1 database binding.
 
-Install dependencies with `npm install` before the build/deploy commands.
+For a preview build connected to `GaryHDSL/kin` on branch `cloudflare-d1`:
+- Root directory: repository root
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy --config wrangler.preview.toml`
+- Install dependencies with `npm install` before the build/deploy commands.
+- Confirm the `nova8i` D1 binding and `ASSETS` binding are present on the preview Worker.
+
+The production configuration remains `wrangler.toml` and names the Worker `kin`. Do not change its Git deployment branch or deploy it until preview tests pass.
 
 ## Database
 The nine KIN application tables were already created in D1 database `nova8i`. Do not rerun the initial SQL manually against a different database. Wrangler migrations are tracked in `migrations/`; confirm migration history before applying anything again.
