@@ -1,16 +1,12 @@
-// Account services are disabled while KIN has no connected backend.
-document.querySelectorAll('form').forEach(form => { form.hidden = true; });
-const message = document.getElementById('message') || document.getElementById('requestMessage') || document.getElementById('listingMessage');
-if (message) {
-  message.textContent = 'Online accounts are temporarily unavailable. Please use the Contact page to reach Core Webber.';
-  message.className = 'form-message';
-}
-const main = document.querySelector('main');
-if (main && !main.querySelector('.backend-notice')) {
-  const notice = document.createElement('section');
-  notice.className = 'backend-notice';
-  notice.setAttribute('role', 'status');
-  notice.innerHTML = '<h2>Account services temporarily unavailable</h2><p>KIN is currently operating without an online account system. Please contact Core Webber for assistance.</p><p><a href="contact.html">Contact Core Webber</a></p>';
-  main.prepend(notice);
-}
-document.getElementById('signOutBtn')?.remove();
+const form=document.getElementById("updatePasswordForm"),message=document.getElementById("message");
+const token=new URLSearchParams(location.search).get("token");
+if(!token){message.textContent="This reset link is missing or invalid. Request a new one.";message.className="form-message error";form?.querySelector("button")?.setAttribute("disabled","disabled");}
+form?.addEventListener("submit",async e=>{
+ e.preventDefault();if(!token)return;const password=new FormData(form).get("password");
+ message.textContent="Updating your password…";message.className="form-message";
+ try{
+  const r=await fetch("/api/auth/password-reset-confirm",{method:"POST",headers:{"content-type":"application/json","accept":"application/json"},credentials:"same-origin",body:JSON.stringify({token,password})});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||"Could not update password.");
+  message.textContent=data.message+" Redirecting to login…";message.className="form-message success";form.reset();setTimeout(()=>location.href="client-login.html",1800);
+ }catch(err){message.textContent=err.message;message.className="form-message error";}
+});
