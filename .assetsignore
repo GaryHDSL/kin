@@ -1,0 +1,7 @@
+/worker/**
+/cloudflare/**
+/.github/**
+/.git/**
+/wrangler.toml
+/.assetsignore
+/README*
