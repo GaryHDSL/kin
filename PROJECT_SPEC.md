@@ -1,86 +1,38 @@
 # Core Webber Property Portal — Project Specification
 
 ## 1. Purpose
-Build a South African property marketplace and home-improvement platform for Core Webber. The public site helps visitors search properties for sale or rent and request support with selling, renovations and small construction. Registered clients can securely manage enquiries and project information.
+Build a property marketplace and home-improvement platform for Core Webber. Visitors can browse properties for sale or rent and explore selling, renovation and construction services.
 
 ## 2. Public website
 - Property search homepage with sale/rent tabs.
 - Search by suburb/city, property type, price range, bedrooms and features.
 - Property cards and detail pages with approved photos, prices, location and features.
-- Property sales and rental enquiries.
-- Service pages for renovations, small construction, plumbing, painting, electrical services, and building plans/drawings.
-- About, contact, privacy, terms and POPIA information pages.
-- Responsive desktop and mobile design, accessible navigation and search controls.
-- Search-engine-friendly titles, descriptions, sitemap and structured property data.
+- Contact links for property and service enquiries.
+- Renovations, construction, plumbing, painting, electrical services and building plans.
+- Responsive desktop/mobile design, accessible navigation and search controls.
+- Search-friendly titles, descriptions, sitemap and structured property data.
 
-The design may take inspiration from familiar property marketplace patterns, but must use original Core Webber branding, copy, layouts and imagery.
+Use original Core Webber branding, copy, layouts and imagery.
 
-## 3. User roles and portals
+## 3. Accounts and backend
+The previous Supabase connection and authentication system has been removed. Client and agent account pages are inactive until a replacement backend is chosen and implemented.
 
-### Public visitor
-- Search published listings.
-- View public property information.
-- Submit an enquiry or register for an account.
+Do not collect passwords or personal account data through static HTML. Do not add credentials or database secrets to browser code or source control.
 
-### Client
-- Register, sign in and reset password securely.
-- Manage own name and contact details.
-- Submit property, renovation and construction enquiries.
-- View own enquiries, quotations, projects and permitted documents.
-- Save property searches/favourites (future enhancement).
-
-### Admin/staff
-- Create, edit, publish, unpublish and archive property listings.
-- Upload and manage property images.
-- Manage client enquiries and lead status.
-- Prepare quotations and update project milestones.
-- Manage users and staff permissions.
-- Review activity and audit administrative changes.
-
-Admin screens and secure staff write workflows remain to be implemented. Never grant admin privileges from browser-side code.
-
-## 4. Database
-Supabase PostgreSQL and Supabase Auth are the selected backend.
-
-Initial entities:
-- profiles
-- properties
-- enquiries
-- quotations
-- projects
-- documents
-
-Property records include listing type (sale/rent), type, price/currency, address, suburb, city, bedrooms, bathrooms, parking, floor/erf size, features, status and image URLs.
+## 4. Future backend requirements
+If accounts are reintroduced, the replacement must support secure authentication, role-based access, protected client records, moderated property listings, enquiry management, backups and server-side validation.
 
 ## 5. Security and privacy
-- Supabase Auth handles passwords; never store raw passwords.
-- Enable PostgreSQL Row Level Security on all client-related tables.
-- Public visitors may read only published property listings.
-- Clients may read only their own profile, enquiries, quotations, projects and document metadata.
-- Staff writes must use trusted server-side or administrator workflows.
-- Keep secret/service-role keys out of browser code and source control.
-- Validate and restrict uploads; keep private documents in protected storage.
-- Apply POPIA, consent, retention and privacy requirements before collecting real customer data.
-- Use HTTPS in production and test account recovery, permissions and backups.
+- Use HTTPS in production.
+- Never store raw passwords.
+- Protect personal information and private documents.
+- Apply POPIA, consent and retention requirements before collecting customer data.
+- Keep privileged credentials server-side only.
 
-## 6. Development phases
-1. Confirm brand identity, domain, contact information and service coverage.
-2. Finalise public marketplace design and responsive layouts.
-3. Create and configure Supabase project and apply SQL migration.
-4. Connect authentication and test registration/login/password reset.
-5. Connect public property search to published database listings.
-6. Build property detail pages and enquiry workflows.
-7. Build admin listing management and image storage.
-8. Complete client dashboard, quotation and project workflows.
-9. Test security, accessibility, performance, SEO and backup/restore.
-10. Deploy to staging, obtain acceptance and deploy production.
-
-## 7. Launch decisions
-- Final logo, brand colours and approved property photography.
-- Property listing regions and listing verification process.
-- Business contact email and phone/WhatsApp.
-- Production domain and hosting.
-- Supabase project URL, public key, email/SMTP configuration and database region.
-- Admin users and approval workflow.
-- Privacy notice, POPIA processes and document retention.
-- Any payment gateway or third-party property listing integrations.
+## 6. Development priorities
+1. Finalise brand identity, domain, contact information and service coverage.
+2. Maintain public property browsing and responsive layouts.
+3. Choose a replacement backend only when approved by the owner.
+4. Implement and test secure authentication and enquiry workflows.
+5. Build trusted listing management and moderation.
+6. Complete privacy, accessibility, performance, SEO and backup testing.
