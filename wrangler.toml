@@ -1,6 +1,11 @@
 name = "kin"
+main = "src/index.js"
 compatibility_date = "2026-12-08"
-pages_build_output_dir = "."
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "nova8i"
