@@ -1,86 +1,49 @@
-# Core Webber Property Portal — Project Specification
+# KIN — Project Specification
 
-## 1. Purpose
-Build a South African property marketplace and home-improvement platform for Core Webber. The public site helps visitors search properties for sale or rent and request support with selling, renovations and small construction. Registered clients can securely manage enquiries and project information.
+## Purpose
+KIN (Place to Find Properties), under Core Webber, is a property marketplace and development portal for property sales/rentals, modern homes, farming projects, construction and client services.
 
-## 2. Public website
-- Property search homepage with sale/rent tabs.
-- Search by suburb/city, property type, price range, bedrooms and features.
-- Property cards and detail pages with approved photos, prices, location and features.
-- Property sales and rental enquiries.
-- Service pages for renovations, small construction, plumbing, painting, electrical services, and building plans/drawings.
-- About, contact, privacy, terms and POPIA information pages.
-- Responsive desktop and mobile design, accessible navigation and search controls.
-- Search-engine-friendly titles, descriptions, sitemap and structured property data.
+## Front end
+The existing responsive HTML/CSS pages, property imagery, service pages, navigation, French/English language handling and SEO metadata are retained.
 
-The design may take inspiration from familiar property marketplace patterns, but must use original Core Webber branding, copy, layouts and imagery.
+## Backend architecture
+- PHP 8.1+ JSON API.
+- SQLite database stored on the PHP server in `storage/kin.sqlite`, outside browser access.
+- PDO_SQLITE for database connections.
+- PHP server-side sessions for authentication.
+- `password_hash()` / `password_verify()` for password storage and verification.
+- Prepared SQL statements, foreign keys and CSRF protection for authenticated writes.
 
-## 3. User roles and portals
+## Database entities
+- profiles: clients, agents, staff and administrators.
+- agent_applications: agent onboarding and approval status.
+- properties: property details, sale/rental type, prices, features, image URLs and moderation status.
+- enquiries: client service/property requests.
+- quotations and projects: client quotation and project records.
+- documents: private document metadata.
+- testimonials: client feedback awaiting moderation.
+- password_resets: hashed, expiring, single-use password reset tokens.
 
-### Public visitor
-- Search published listings.
-- View public property information.
-- Submit an enquiry or register for an account.
+## Security requirements
+- Never store raw passwords.
+- Never expose the SQLite database file to the web.
+- Keep the storage directory private and writable only by the PHP process.
+- Use HTTPS and secure, HttpOnly, SameSite session cookies.
+- Use CSRF tokens for authenticated state-changing requests.
+- Public property search returns published listings only.
+- Clients can view only their own records.
+- Agent listings remain pending until verified by Core Webber.
+- Admin permissions must be assigned only through a trusted server/database operation.
+- Configure secure SMTP delivery for password reset links.
+- Apply POPIA privacy, consent, retention and data-subject request processes before production use.
 
-### Client
-- Register, sign in and reset password securely.
-- Manage own name and contact details.
-- Submit property, renovation and construction enquiries.
-- View own enquiries, quotations, projects and permitted documents.
-- Save property searches/favourites (future enhancement).
+## Deployment
+PHP hosting is required. GitHub Pages/static hosting cannot execute PHP. Enable PDO_SQLITE, HTTPS and server backups. Test registration, login, logout, password recovery, role approval, enquiry submission, agent listing moderation, property search and database restore on staging before launch.
 
-### Admin/staff
-- Create, edit, publish, unpublish and archive property listings.
-- Upload and manage property images.
-- Manage client enquiries and lead status.
-- Prepare quotations and update project milestones.
-- Manage users and staff permissions.
-- Review activity and audit administrative changes.
-
-Admin screens and secure staff write workflows remain to be implemented. Never grant admin privileges from browser-side code.
-
-## 4. Database
-Supabase PostgreSQL and Supabase Auth are the selected backend.
-
-Initial entities:
-- profiles
-- properties
-- enquiries
-- quotations
-- projects
-- documents
-
-Property records include listing type (sale/rent), type, price/currency, address, suburb, city, bedrooms, bathrooms, parking, floor/erf size, features, status and image URLs.
-
-## 5. Security and privacy
-- Supabase Auth handles passwords; never store raw passwords.
-- Enable PostgreSQL Row Level Security on all client-related tables.
-- Public visitors may read only published property listings.
-- Clients may read only their own profile, enquiries, quotations, projects and document metadata.
-- Staff writes must use trusted server-side or administrator workflows.
-- Keep secret/service-role keys out of browser code and source control.
-- Validate and restrict uploads; keep private documents in protected storage.
-- Apply POPIA, consent, retention and privacy requirements before collecting real customer data.
-- Use HTTPS in production and test account recovery, permissions and backups.
-
-## 6. Development phases
-1. Confirm brand identity, domain, contact information and service coverage.
-2. Finalise public marketplace design and responsive layouts.
-3. Create and configure Supabase project and apply SQL migration.
-4. Connect authentication and test registration/login/password reset.
-5. Connect public property search to published database listings.
-6. Build property detail pages and enquiry workflows.
-7. Build admin listing management and image storage.
-8. Complete client dashboard, quotation and project workflows.
-9. Test security, accessibility, performance, SEO and backup/restore.
-10. Deploy to staging, obtain acceptance and deploy production.
-
-## 7. Launch decisions
-- Final logo, brand colours and approved property photography.
-- Property listing regions and listing verification process.
-- Business contact email and phone/WhatsApp.
-- Production domain and hosting.
-- Supabase project URL, public key, email/SMTP configuration and database region.
-- Admin users and approval workflow.
-- Privacy notice, POPIA processes and document retention.
-- Any payment gateway or third-party property listing integrations.
+## Outstanding work
+- Finish migrating the separate Jobs & Leads workspace to the SQLite API.
+- Add secure admin tools for approving agents, moderating property listings and managing quotations/projects.
+- Add protected property image/document uploads and storage permissions.
+- Configure SMTP and test email delivery.
+- Migrate existing Supabase data, if any, before production cutover.
+- Perform security, accessibility, mobile, performance and POPIA reviews.
