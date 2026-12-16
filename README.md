@@ -1,25 +1,10 @@
-# Core Webber — Place to Find Properties
+# KIN — Place to Find Properties
 
-A responsive property-search and home-improvement website for Core Webber.
+Single source of truth: this repository, the Cloudflare Pages project named kin, and its D1 binding DB.
 
-## Public website
-- Property search for sale and rent.
-- Location, property type, price range, bedroom and garden filters.
-- Property cards, photos and enquiry links.
-- Responsive navigation for desktop and mobile.
-- Renovation, construction, maintenance and farming pages.
+Production: https://property.zurilogisticsgroup.co.za
+GitHub: https://github.com/GaryHDSL/kin
 
-The visual design is an original Core Webber design. Do not publish demo/sample property cards as verified inventory. Add only listings with owner/agent permission and accurate details.
-
-## Account and database status
-The Supabase connection, browser SDK, credentials configuration, authentication scripts and SQL setup files have been removed from this project at the owner's request.
-
-Client login, registration, password reset, client dashboard, agent registration and agent dashboard are currently inactive. They must not collect passwords or claim to create accounts. These features can be restored later using a backend selected by the owner.
-
-Public property browsing and static website pages remain separate from the removed account system. Contact/enquiry links should be used for enquiries until a replacement enquiry workflow is implemented.
-
-## Before collecting customer information
-- Select and implement a replacement backend if online accounts or saved enquiries are required.
-- Add a privacy notice, consent and retention process.
-- Confirm POPIA requirements.
-- Do not store passwords in browser code or public repository files.
+Stack: static HTML/CSS/JS, Cloudflare Pages Functions, Cloudflare D1.
+Apply migrations/0001_initial.sql to the DB binding before deploying.
+Passwords use PBKDF2-SHA256; session tokens are hashed in D1 and stored in secure HttpOnly cookies. Never commit secrets.
