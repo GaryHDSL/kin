@@ -10,5 +10,5 @@ export async function onRequestPost({request,env}){
  const token=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
  const tokenHash=await sha256(token),id=crypto.randomUUID();
  await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at) VALUES(?,?,?,datetime('now','+7 days'))").bind(id,user.id,tokenHash).run();
- return json({ok:true,user:{full_name:user.full_name,email:user.email,role:user.role},redirect:user.role==="agent"?"agent-dashboard.html":"client-dashboard.html"},200,{ "set-cookie":sessionCookie(token)});
+ return json({ok:true,user:{full_name:user.full_name,email:user.email,role:user.role},redirect:user.role==="admin"?"admin-dashboard.html":user.role==="agent"?"agent-dashboard.html":"client-dashboard.html"},200,{ "set-cookie":sessionCookie(token)});
 }
