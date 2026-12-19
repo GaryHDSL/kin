@@ -1,9 +1,9 @@
 <?php
-namespace App\\Http\\Controllers;
-use App\\Models\\Property;
-use App\\Models\\User;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
+namespace App\Http\Controllers;
+use App\Models\Property;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 class DashboardController extends Controller
 {
     public function client(Request $request) {
@@ -27,7 +27,7 @@ class DashboardController extends Controller
     public function admin(Request $request) {
         abort_unless($request->user()->isAdmin(),403);
         $properties=Property::latest()->paginate(20);
-        $enquiries=\\App\\Models\\Enquiry::latest()->paginate(20);
+        $enquiries=\App\Models\Enquiry::latest()->paginate(20);
         $applications=DB::table('agent_applications')->join('users','users.id','=','agent_applications.user_id')
             ->select('agent_applications.*','users.name','users.email')->orderBy('agent_applications.created_at','desc')->get();
         return view('dashboards.admin',compact('properties','enquiries','applications'));
