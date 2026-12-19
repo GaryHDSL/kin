@@ -4,6 +4,7 @@ use App\\Http\\Controllers\\AuthController;
 use App\\Http\\Controllers\\PropertyController;
 use App\\Http\\Controllers\\EnquiryController;
 use App\\Http\\Controllers\\DashboardController;
+use App\\Http\\Controllers\\LeadJobController;
 use App\\Http\\Controllers\\HealthController;
 
 Route::get('/health', HealthController::class)->name('health');
@@ -32,6 +33,15 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::view('/leads-jobs.html','pages.leads-jobs')->name('leads.jobs');
+    Route::get('/api/leads-jobs/profile',[LeadJobController::class,'profile']);
+    Route::post('/api/leads-jobs/profile',[LeadJobController::class,'saveProfile']);
+    Route::get('/api/leads',[LeadJobController::class,'leads']);
+    Route::get('/api/job-posts',[LeadJobController::class,'jobs']);
+    Route::post('/api/job-posts',[LeadJobController::class,'createJob']);
+    Route::post('/api/job-posts/{job}/apply',[LeadJobController::class,'apply']);
+    Route::get('/api/leads-jobs/messages',[LeadJobController::class,'messages']);
+    Route::post('/api/leads-jobs/messages',[LeadJobController::class,'sendMessage']);
     Route::get('/client-dashboard.html', [DashboardController::class, 'client'])->name('client.dashboard');
     Route::get('/agent-dashboard.html', [DashboardController::class, 'agent'])->name('agent.dashboard');
     Route::view('/agent-register.html', 'pages.agent-register')->name('agent.register');
@@ -45,7 +55,7 @@ Route::middleware('auth')->group(function () {
 $pageMap = [
  'about'=>'about','agricultural-machinery'=>'agricultural-machinery',
  'chicken-nesting-houses'=>'chicken-nesting-houses','construction'=>'construction',
- 'contact'=>'contact','fishing-dams'=>'fishing-dams','leads-jobs'=>'leads-jobs',
+ 'contact'=>'contact','fishing-dams'=>'fishing-dams',
  'livestock-farming'=>'livestock-farming','modern-homes'=>'modern-homes',
  'modern-house'=>'modern-house','renovations'=>'renovations',
  'sell'=>'sell','property-detail'=>'property-detail'
