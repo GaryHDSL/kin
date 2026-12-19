@@ -1,0 +1,8 @@
+# Local secrets and runtime files
+.env
+.env.*
+!.env.example
+.phpunit.cache/
+vendor/
+.DS_Store
+Thumbs.db
