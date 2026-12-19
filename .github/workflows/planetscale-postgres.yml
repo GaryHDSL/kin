@@ -1,0 +1,41 @@
+name: PlanetScale PostgreSQL connection
+
+on:
+  push:
+    branches:
+      - php-migration
+    paths:
+      - ".github/workflows/planetscale-postgres.yml"
+      - "database/migrations/**"
+      - "composer.json"
+      - "composer.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-planetscale:
+    name: Authenticate and verify KIN database
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Authenticate to PlanetScale using GitHub OIDC
+        id: auth
+        uses: planetscale/auth-action@v1
+        with:
+          organization: "garyernest8"
+          oidc-trust: ${{ vars.PLANETSCALE_OIDC_TRUST_ID }}
+
+      - name: Install PlanetScale CLI
+        uses: planetscale/setup-pscale-action@v1
+
+      - name: Verify home1 PostgreSQL database access
+        env:
+          PLANETSCALE_SERVICE_TOKEN_ID: ${{ steps.auth.outputs.service-token-id }}
+          PLANETSCALE_SERVICE_TOKEN: ${{ steps.auth.outputs.service-token }}
+        run: |
+          set -euo pipefail
+          pscale database show home1 --org garyernest8 --format json
