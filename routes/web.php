@@ -1,11 +1,11 @@
 <?php
-use Illuminate\\Support\\Facades\\Route;
-use App\\Http\\Controllers\\AuthController;
-use App\\Http\\Controllers\\PropertyController;
-use App\\Http\\Controllers\\EnquiryController;
-use App\\Http\\Controllers\\DashboardController;
-use App\\Http\\Controllers\\LeadJobController;
-use App\\Http\\Controllers\\HealthController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\EnquiryController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LeadJobController;
+use App\Http\Controllers\HealthController;
 
 Route::get('/health', HealthController::class)->name('health');
 Route::get('/', [PropertyController::class, 'home'])->name('home');
