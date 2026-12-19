@@ -13,7 +13,7 @@ class AuthController extends Controller
     public function registerForm() { return view('auth.register'); }
     public function login(Request $request) {
         $credentials = $request->validate(['email'=>'required|email','password'=>'required|string']);
-        if (!Auth::attempt($credentials, $request->boolean('remember'))) return back()->withErrors(['email'=>'The supplied login details are incorrect.'])->onlyInput('email');
+        if (!Auth::attempt($credentials + ['status' => 'active'], $request->boolean('remember'))) return back()->withErrors(['email'=>'The supplied login details are incorrect.'])->onlyInput('email');
         $request->session()->regenerate();
         return redirect()->intended(route('client.dashboard'));
     }
