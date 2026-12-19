@@ -23,6 +23,11 @@ class LeadJobController extends Controller
   ]);
   return response()->json(['ok'=>true,'message'=>'Your leads profile has been saved.']);
  }
+ public function leads(Request $request) {
+  $rows=DB::table('lead_accounts')->where('is_active',true)->where('user_id','<>',$request->user()->id)->orderBy('display_name')->limit(100)->get();
+  foreach($rows as $row) $row->services=$row->services?json_decode($row->services,true):[];
+  return response()->json(['ok'=>true,'leads'=>$rows]);
+ }
  public function jobs() {
   $jobs=DB::table('job_posts')->where('status','open')->latest()->limit(60)->get();
   return response()->json(['ok'=>true,'jobs'=>$jobs]);
