@@ -24,14 +24,14 @@
 <article class="inner-card"><img class="inner-video" src="https://mincomcivils.com/assets/infrastructure_dev-DIysD2d6.png" alt="Road construction crew laying asphalt with paving machines and rollers on a highway" loading="lazy" decoding="async"><div class="inner-card-content"><span class="inner-tag">05 · TRANSPORT INFRASTRUCTURE</span><h3>Road construction</h3><p>New roads, access roads, urban streets, road upgrades, earthworks, surfacing and drainage.</p></div></article>
 <article class="inner-card"><img class="inner-video" src="https://cdn-3.expansion.mx/dims4/default/6e1cfee/2147483647/strip/true/crop/6954x4605%2B0%2B0/resize/1200x795%21/quality/90/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F64%2Fea%2Fe6cc9cb344e89af684ce617fbe5f%2Fistock-1408249073.jpg" alt="Modern commercial and residential mixed-use building with retail frontage and apartments above" loading="lazy" decoding="async"><div class="inner-card-content"><span class="inner-tag">06 · BUILDING PROJECTS</span><h3>Commercial and residential buildings</h3><p>Building projects, extensions, alterations, boundary walls, paving and associated site works.</p></div></article>
 </div>
-<section class="inner-panel" style="margin-top:50px"><h3>Start a construction enquiry</h3><p>Tell us what you plan to build and where the project is located. Our team can review the brief and discuss the next steps.</p><form class="inner-form" action="client-register.html">
-<label>Your name<input placeholder="Full name" autocomplete="name"></label>
-<label>Phone number<input type="tel" placeholder="+27" autocomplete="tel"></label>
-<label>Email address<input type="email" placeholder="you@example.com" autocomplete="email"></label>
-<label>Project type<select><option>Warehouse construction</option><option>School construction</option><option>Hospital / healthcare facility</option><option>Bridge construction</option><option>Road construction</option><option>Commercial / residential building</option><option>Other civil works</option></select></label>
-<label class="wide">Project location<input placeholder="Suburb, city, province or country"></label>
-<label class="wide">Describe your project<textarea rows="4" placeholder="Project scope, approximate size, site status and target start date"></textarea></label>
-<div class="wide"><a class="inner-btn" href="client-register.html">CREATE ACCOUNT TO SUBMIT</a></div>
+<section class="inner-panel" style="margin-top:50px"><h3>Start a construction enquiry</h3><p>Tell us what you plan to build and where the project is located. Our team can review the brief and discuss the next steps.</p><form class="inner-form" method="post" action="/enquiries"><?= csrf_field() ?>
+<label>Your name<input name="name" required placeholder="Full name" autocomplete="name"></label>
+<label>Phone number<input name="phone" type="tel" placeholder="+27" autocomplete="tel"></label>
+<label>Email address<input name="email" type="email" required placeholder="you@example.com" autocomplete="email"></label>
+<label>Project type<select name="service"><option>Warehouse construction</option><option>School construction</option><option>Hospital / healthcare facility</option><option>Bridge construction</option><option>Road construction</option><option>Commercial / residential building</option><option>Other civil works</option></select></label>
+<label class="wide">Project location<input name="project_location" placeholder="Suburb, city, province or country"></label>
+<label class="wide">Describe your project<textarea name="message" rows="4" required placeholder="Project scope, approximate size, site status and target start date"></textarea></label>
+<div class="wide"><button class="inner-btn" type="submit">SEND PROJECT ENQUIRY</button></div>
 </form></section>
 <p style="margin-top:28px;color:#66716d;font-size:13px">All projects are subject to feasibility, funding, procurement, engineering design, environmental and statutory approvals, and appointment of appropriately registered professionals and contractors. Images are illustrative.</p>
 </main>
