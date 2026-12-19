@@ -9,6 +9,7 @@ use App\\Http\\Controllers\\HealthController;
 Route::get('/health', HealthController::class)->name('health');
 Route::get('/', [PropertyController::class, 'home'])->name('home');
 Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
+Route::get('/api/properties', [PropertyController::class, 'apiIndex'])->name('api.properties');
 Route::get('/properties/{property}', [PropertyController::class, 'show'])->name('properties.show');
 Route::post('/enquiries', [EnquiryController::class, 'store'])->name('enquiries.store');
 
