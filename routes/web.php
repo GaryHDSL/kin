@@ -4,7 +4,9 @@ use App\\Http\\Controllers\\AuthController;
 use App\\Http\\Controllers\\PropertyController;
 use App\\Http\\Controllers\\EnquiryController;
 use App\\Http\\Controllers\\DashboardController;
+use App\\Http\\Controllers\\HealthController;
 
+Route::get('/health', HealthController::class)->name('health');
 Route::get('/', [PropertyController::class, 'home'])->name('home');
 Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
 Route::get('/properties/{property}', [PropertyController::class, 'show'])->name('properties.show');
@@ -32,16 +34,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin', [DashboardController::class, 'admin'])->middleware('can:manage-kin')->name('admin.dashboard');
 });
 
-// Preserve existing public page URLs while serving PHP-rendered templates.
 $pageMap = [
-    'about' => 'about', 'agricultural-machinery' => 'agricultural-machinery',
-    'chicken-nesting-houses' => 'chicken-nesting-houses', 'construction' => 'construction',
-    'contact' => 'contact', 'fishing-dams' => 'fishing-dams', 'leads-jobs' => 'leads-jobs',
-    'livestock-farming' => 'livestock-farming', 'modern-homes' => 'modern-homes',
-    'modern-house' => 'modern-house', 'properties-rent' => 'properties-rent',
-    'properties-sale' => 'properties-sale', 'renovations' => 'renovations',
-    'sell' => 'sell', 'property-detail' => 'property-detail'
+ 'about'=>'about','agricultural-machinery'=>'agricultural-machinery',
+ 'chicken-nesting-houses'=>'chicken-nesting-houses','construction'=>'construction',
+ 'contact'=>'contact','fishing-dams'=>'fishing-dams','leads-jobs'=>'leads-jobs',
+ 'livestock-farming'=>'livestock-farming','modern-homes'=>'modern-homes',
+ 'modern-house'=>'modern-house','properties-rent'=>'properties-rent',
+ 'properties-sale'=>'properties-sale','renovations'=>'renovations',
+ 'sell'=>'sell','property-detail'=>'property-detail'
 ];
-foreach ($pageMap as $slug => $view) {
-    Route::view('/'.$slug.'.html', 'pages.'.$view)->name('page.'.$slug);
-}
+foreach ($pageMap as $slug=>$view) Route::view('/'.$slug.'.html','pages.'.$view)->name('page.'.$slug);
+Route::view('/agent-register.html','pages.agent-register')->name('agent.register');
