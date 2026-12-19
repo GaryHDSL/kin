@@ -13,7 +13,7 @@ function note(id,message,error=false){const el=$(id);if(el){el.textContent=messa
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function start(){
  try{
-  const p=await api('/api/leads-jobs/profile');currentUserId=p.profile?.user_id||null;
+  const p=await api('/api/leads-jobs/profile');currentUserId=p.user_id;
   if(p.profile&&profileForm){for(const [k,v] of Object.entries(p.profile)){const el=profileForm.elements.namedItem(k);if(el)el.value=Array.isArray(v)?v.join(', '):(v??'');}}
   await Promise.all([loadJobs(),loadLeads(),loadMessages()]);
  }catch(e){note('setupNotice',e.message,true);if(/sign in|unauthenticated/i.test(e.message))location.href='/client-login.html';}
