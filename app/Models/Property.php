@@ -1,6 +1,6 @@
 <?php
-namespace App\\Models;
-use Illuminate\\Database\\Eloquent\\Model;
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;
 class Property extends Model
 {
     protected $fillable = ['agent_id','title','description','property_type','listing_type','price','currency','address','suburb','city','bedrooms','bathrooms','parking_spaces','floor_size','erf_size','features','status','image_urls'];
