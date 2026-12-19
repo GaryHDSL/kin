@@ -1,8 +1,8 @@
 <?php
-namespace App\\Http\\Controllers;
-use App\\Models\\Enquiry;
-use App\\Models\\Property;
-use Illuminate\\Http\\Request;
+namespace App\Http\Controllers;
+use App\Models\Enquiry;
+use App\Models\Property;
+use Illuminate\Http\Request;
 class EnquiryController extends Controller
 {
     public function store(Request $request) {
@@ -19,9 +19,9 @@ class EnquiryController extends Controller
         $fullName=$data['full_name']??$data['name'];
         $subject=$data['subject']??$data['service']??'General enquiry';
         $message=$data['message'];
-        if (!empty($data['country'])) $message="Country: ".$data['country']."\\n".$message;
-        if (!empty($data['project_location'])) $message="Project location: ".$data['project_location']."\\n".$message;
-        if (!empty($data['property_type'])) $message="Property type: ".$data['property_type']."\\n".$message;
+        if (!empty($data['country'])) $message="Country: ".$data['country']."\n".$message;
+        if (!empty($data['project_location'])) $message="Project location: ".$data['project_location']."\n".$message;
+        if (!empty($data['property_type'])) $message="Property type: ".$data['property_type']."\n".$message;
         Enquiry::create([
             'user_id'=>$request->user()?->id,'property_id'=>$data['property_id']??null,
             'full_name'=>$fullName,'email'=>$data['email'],'phone'=>$data['phone']??'',
