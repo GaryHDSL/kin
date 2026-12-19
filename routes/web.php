@@ -1,0 +1,47 @@
+<?php
+use Illuminate\\Support\\Facades\\Route;
+use App\\Http\\Controllers\\AuthController;
+use App\\Http\\Controllers\\PropertyController;
+use App\\Http\\Controllers\\EnquiryController;
+use App\\Http\\Controllers\\DashboardController;
+
+Route::get('/', [PropertyController::class, 'home'])->name('home');
+Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
+Route::get('/properties/{property}', [PropertyController::class, 'show'])->name('properties.show');
+Route::post('/enquiries', [EnquiryController::class, 'store'])->name('enquiries.store');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/client-login.html', [AuthController::class, 'loginForm'])->name('login');
+    Route::get('/login', [AuthController::class, 'loginForm']);
+    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    Route::get('/client-register.html', [AuthController::class, 'registerForm'])->name('register');
+    Route::get('/register', [AuthController::class, 'registerForm']);
+    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+    Route::get('/forgot-password', [AuthController::class, 'forgotForm'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendReset'])->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'reset'])->name('password.update');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/client-dashboard.html', [DashboardController::class, 'client'])->name('client.dashboard');
+    Route::get('/agent-dashboard.html', [DashboardController::class, 'agent'])->name('agent.dashboard');
+    Route::post('/agent/apply', [DashboardController::class, 'applyAgent'])->name('agent.apply');
+    Route::post('/agent/properties', [PropertyController::class, 'store'])->name('agent.properties.store');
+    Route::get('/admin', [DashboardController::class, 'admin'])->middleware('can:manage-kin')->name('admin.dashboard');
+});
+
+// Preserve existing public page URLs while serving PHP-rendered templates.
+$pageMap = [
+    'about' => 'about', 'agricultural-machinery' => 'agricultural-machinery',
+    'chicken-nesting-houses' => 'chicken-nesting-houses', 'construction' => 'construction',
+    'contact' => 'contact', 'fishing-dams' => 'fishing-dams', 'leads-jobs' => 'leads-jobs',
+    'livestock-farming' => 'livestock-farming', 'modern-homes' => 'modern-homes',
+    'modern-house' => 'modern-house', 'properties-rent' => 'properties-rent',
+    'properties-sale' => 'properties-sale', 'renovations' => 'renovations',
+    'sell' => 'sell', 'property-detail' => 'property-detail'
+];
+foreach ($pageMap as $slug => $view) {
+    Route::view('/'.$slug.'.html', 'pages.'.$view)->name('page.'.$slug);
+}
