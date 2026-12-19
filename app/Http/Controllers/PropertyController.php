@@ -8,6 +8,20 @@ class PropertyController extends Controller
         $properties = Property::where('status','published')->latest()->limit(12)->get();
         return view('pages.index', compact('properties'));
     }
+    public function apiIndex(Request $request) {
+        $query = Property::where('status','published');
+        $listing = $request->input('listing_type', $request->input('listing'));
+        if (in_array($listing, ['sale','rent'], true)) $query->where('listing_type',$listing);
+        if ($request->filled('location')) $query->where(function($q) use ($request) {
+            $term = '%'.$request->string('location')->toString().'%';
+            $q->where('suburb','like',$term)->orWhere('city','like',$term)->orWhere('address','like',$term);
+        });
+        if ($request->filled('property_type')) $query->where('property_type',$request->input('property_type'));
+        if ($request->filled('min_price')) $query->where('price','>=',$request->input('min_price'));
+        if ($request->filled('max_price')) $query->where('price','<=',$request->input('max_price'));
+        if ($request->filled('bedrooms')) $query->where('bedrooms','>=',$request->input('bedrooms'));
+        return response()->json(['ok'=>true,'properties'=>$query->latest()->limit(100)->get()]);
+    }
     public function index(Request $request) {
         $query = Property::where('status','published');
         foreach (['listing_type','property_type','city','suburb'] as $field) if ($request->filled($field)) $query->where($field, $request->input($field));
