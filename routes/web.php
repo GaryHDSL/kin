@@ -16,17 +16,17 @@ Route::redirect('/index.html', '/');
 Route::redirect('/properties-sale.html', '/properties?listing_type=sale');
 Route::redirect('/properties-rent.html', '/properties?listing_type=rent');
 Route::redirect('/reset-password.html', '/forgot-password');
-Route::post('/enquiries', [EnquiryController::class, 'store'])->name('enquiries.store');
+Route::post('/enquiries', [EnquiryController::class, 'store'])->middleware('throttle:10,1')->name('enquiries.store');
 
 Route::middleware('guest')->group(function () {
     Route::get('/client-login.html', [AuthController::class, 'loginForm'])->name('login');
     Route::get('/login', [AuthController::class, 'loginForm']);
-    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.store');
     Route::get('/client-register.html', [AuthController::class, 'registerForm'])->name('register');
     Route::get('/register', [AuthController::class, 'registerForm']);
-    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
     Route::get('/forgot-password', [AuthController::class, 'forgotForm'])->name('password.request');
-    Route::post('/forgot-password', [AuthController::class, 'sendReset'])->name('password.email');
+    Route::post('/forgot-password', [AuthController::class, 'sendReset'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/reset-password/{token}', [AuthController::class, 'resetForm'])->name('password.reset');
     Route::post('/reset-password', [AuthController::class, 'reset'])->name('password.update');
 });
