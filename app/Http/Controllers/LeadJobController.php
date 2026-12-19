@@ -7,7 +7,7 @@ class LeadJobController extends Controller
  public function profile(Request $request) {
   $row=DB::table('lead_accounts')->where('user_id',$request->user()->id)->first();
   if($row && $row->services) $row->services=json_decode($row->services,true);
-  return response()->json(['ok'=>true,'profile'=>$row]);
+  return response()->json(['ok'=>true,'user_id'=>$request->user()->id,'profile'=>$row]);
  }
  public function saveProfile(Request $request) {
   $data=$request->validate([
