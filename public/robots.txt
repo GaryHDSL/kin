@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /client-login.html
+Disallow: /client-register.html
+Disallow: /client-dashboard.html
+Disallow: /agent-dashboard.html
+Disallow: /agent-register.html
+Disallow: /forgot-password
+Disallow: /reset-password/
+Disallow: /admin
+Disallow: /leads-jobs.html
+
+Sitemap: https://property.zurilogisticsgroup.co.za/sitemap.xml
