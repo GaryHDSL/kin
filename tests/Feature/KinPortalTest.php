@@ -1,8 +1,8 @@
 <?php
-namespace Tests\\Feature;
-use App\\Models\\Property;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+namespace Tests\Feature;
+use App\Models\Property;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 class KinPortalTest extends TestCase
 {
     use RefreshDatabase;
