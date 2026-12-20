@@ -1,4 +1,31 @@
-import { supabase, isSupabaseConfigured, showMessage } from './supabase.js';
-const form=document.getElementById('registerForm'), message=document.getElementById('message');
-if(!isSupabaseConfigured) showMessage(message,'Database setup is not complete yet. Add your Supabase project URL and anon key in js/supabase-config.js.','error');
-form.addEventListener('submit',async e=>{e.preventDefault();if(!isSupabaseConfigured)return;const d=new FormData(form);if(String(d.get('password')).length<8){showMessage(message,'Use a password with at least 8 characters.','error');return;}showMessage(message,'Creating your account…');const {data,error}=await supabase.auth.signUp({email:d.get('email'),password:d.get('password'),options:{data:{full_name:d.get('full_name'),phone:d.get('phone')},emailRedirectTo:window.location.origin+'/client-dashboard.html'}});if(error){showMessage(message,error.message,'error');return;}if(data.session){window.location.href='client-dashboard.html';}else{showMessage(message,'Registration received. Check your email to confirm your account, then sign in.','success');form.reset();}});
+const form=document.getElementById('registerForm');
+const message=document.getElementById('message');
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+  if (String(data.password || '').length < 8) {
+    message.textContent = 'Use a password with at least 8 characters.';
+    message.className = 'form-message error';
+    return;
+  }
+
+  message.textContent = 'Creating your account…';
+  message.className = 'form-message';
+  try {
+    const response = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const result = await response.json().catch(() => ({ error: 'The server returned an invalid response.' }));
+    if (!response.ok) throw new Error(result.error || 'Registration failed. Please try again.');
+    message.textContent = 'Your account has been created. Please sign in.';
+    message.className = 'form-message success';
+    form.reset();
+    window.setTimeout(() => { window.location.href = 'client-login.html'; }, 1200);
+  } catch (error) {
+    message.textContent = error.message;
+    message.className = 'form-message error';
+  }
+});
