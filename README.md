@@ -1,38 +1,56 @@
 # KIN — Place to Find Properties
 
-KIN is the property and development platform operated under Core Webber. This repository is separate from the Zuri Logistics Group website.
+KIN is the property and development platform operated under Core Webber. This repository is separate from Zuri Logistics.
 
-## Railway application architecture
+## Application architecture
 
-- Frontend: static HTML, CSS and JavaScript served by the Node.js application.
-- API: Node.js HTTP server in `server.js`.
-- Authentication: KIN-managed PBKDF2 password hashing and secure, HTTP-only session cookies.
-- Database: PlanetScale PostgreSQL through the server-side `pg` connection pool.
+- Frontend: static HTML, CSS and browser JavaScript.
+- Runtime/API: Node.js 20+ using the built-in HTTP server in `server.js`.
+- Hosting: Railway.
+- Database: PlanetScale PostgreSQL.
+- PostgreSQL driver: `pg`.
+- Authentication: KIN-managed PBKDF2 password hashing and HTTP-only session cookies.
 - Schema: `migrations/postgres/0001_initial.sql`.
 
-The old `functions/` directory contains the former Cloudflare Pages Functions implementation. Railway runs `server.js`; it does not execute Cloudflare Pages Functions or use a D1 binding.
+The old Cloudflare Pages Functions and SQLite/D1 implementation are not used by this Railway deployment.
 
 ## Railway configuration
 
-Set `DATABASE_URL` in the KIN Railway service to the full PlanetScale PostgreSQL connection URI copied from the PlanetScale Connect panel for the KIN database role. Keep the SSL mode supplied by PlanetScale (prefer `sslmode=verify-full`). Never put the database password in source control or browser JavaScript.
+Set the KIN Railway service to deploy this repository and use:
 
-Railway supplies `PORT`. The server listens on `0.0.0.0` and that port. Railway runs `npm install` and then `npm start`. The health-check endpoint `/health` verifies PostgreSQL with `SELECT 1`.
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check path: `/health`
+- Required variable: `DATABASE_URL` — the PlanetScale PostgreSQL connection URI for the KIN runtime role, with SSL verification enabled.
+- Railway supplies `PORT`; the server listens on it automatically.
 
-## Apply the database schema
+Do not put database credentials in frontend JavaScript or commit them to this repository. The current server reads `DATABASE_URL`; do not create separate `DB_HOST`, `DB_USER` or `DB_PASSWORD` variables.
 
-Before testing registration or login, execute `migrations/postgres/0001_initial.sql` against the PlanetScale PostgreSQL database. It creates the five KIN tables: `users`, `sessions`, `properties`, `enquiries`, and `agent_applications`.
+## Database setup
 
-This migration is intended for an empty database. Do not run destructive reset commands against a database containing data.
+Apply `migrations/postgres/0001_initial.sql` once to the intended PlanetScale PostgreSQL database before enabling account features. It creates the KIN tables: `users`, `sessions`, `properties`, `enquiries` and `agent_applications`.
+
+For a PostgreSQL CLI connection, use the connection URI stored in your local environment and run:
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/postgres/0001_initial.sql
+```
+
+Do not run the SQLite migration in the old `migrations/0001_initial.sql` path. Do not drop or recreate an existing database to apply this schema.
 
 ## API routes
 
+- `GET /health` and `GET /api/health`
 - `POST /api/auth/register`
 - `POST /api/auth/login`
 - `GET /api/auth/me`
 - `POST /api/auth/logout`
 - `GET /api/properties`
-- `POST /api/properties` (agents or administrators)
+- `POST /api/properties` (approved agents or administrators)
 - `POST /api/enquiries`
-- `GET /health` and `GET /api/health`
 
-Password recovery, agent application/approval, client enquiry history, quotations, projects and testimonials still need implementation.
+Password recovery, agent application and approval workflows, client enquiry history, quotations, projects and testimonials still need dedicated API implementation.
+
+## Local development
+
+Use Node.js 20 or later, set `DATABASE_URL` in your local environment, install dependencies with `npm install`, then run `npm start`. Never commit a real connection string or password.
