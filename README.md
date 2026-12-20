@@ -36,7 +36,7 @@ For a PostgreSQL CLI connection, use the connection URI stored in your local env
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/postgres/0001_initial.sql
 ```
 
-Do not run the SQLite migration in the old `migrations/0001_initial.sql` path. Do not drop or recreate an existing database to apply this schema.
+This PostgreSQL migration is the active KIN schema. Do not run any SQLite/D1 migration or drop/recreate an existing database to apply it.
 
 ## API routes
 
