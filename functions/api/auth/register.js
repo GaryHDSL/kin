@@ -13,11 +13,11 @@ export async function onRequestPost({request,env}) {
   const phone = String(data.phone || '').trim();
   const password = String(data.password || '');
 
-  if (name.length < 2 || !/^\\S+@\\S+\\.\\S+$/.test(email) || password.length < 10) {
+  if (name.length < 2 || !/^\S+@\S+\.\S+$/.test(email) || password.length < 10) {
     return json({error:'Enter your name, a valid email and a password of at least 10 characters.'},400);
   }
   if (!env.DB) {
-    console.error('KIN registration: D1 binding DB is missing.');
+    console.error('KIN registration: database (DB) is not configured.');
     return json({error:'Account service is temporarily unavailable. Please try again later.'},503);
   }
 
@@ -40,7 +40,7 @@ export async function onRequestPost({request,env}) {
   } catch (error) {
     console.error('KIN registration failed:', error?.stack || error);
     const message = String(error?.message || error);
-    if (/UNIQUE constraint failed: users\\.email|users\\.email.*unique/i.test(message)) {
+    if (error?.code === '23505' || /UNIQUE constraint failed: users\.email|users\.email.*unique/i.test(message)) {
       return json({error:'An account with this email already exists. Please sign in instead.'},409);
     }
     return json({error:'Registration could not be completed. Please try again. If it keeps failing, contact KIN support.'},500);

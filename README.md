@@ -3,14 +3,12 @@
 KIN is the property and development platform operated under Core Webber.
 
 ## Current application architecture
-- Frontend: static HTML, CSS and JavaScript.
-- API: Cloudflare Pages Functions under `functions/api/`.
+- Server: `server.js` (Node) serves the static site and runs the handlers in `functions/api/`.
+- Database: PostgreSQL via `DATABASE_URL`; `db.js` adapts the handlers' `env.DB` calls to `pg`. The schema in `migrations/postgres/0001_initial.sql` is applied on first start.
 - Authentication: KIN-owned API using secure password hashing and HTTP-only session cookies.
-- Database: the API currently expects a Cloudflare D1 binding named `DB`.
-- Database schema: `migrations/0001_initial.sql`.
 
-## Deployment
-Deploy this repository as a Cloudflare Pages project with Functions enabled. Configure the D1 database binding as `DB` and apply the SQL migration before enabling account features.
+## Run locally
+`DATABASE_URL=postgres://... npm start` (listens on `PORT`, default 8080).
 
 ## API routes currently present
 - `POST /api/auth/register`
