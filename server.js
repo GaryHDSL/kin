@@ -189,7 +189,7 @@ async function route(req, res, url) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://localhost');
-    if (url.pathname.startsWith('/api/')) {
+    if (url.pathname === '/health' || url.pathname.startsWith('/api/')) {
       const handled = await route(req, res, url);
       if (handled === null && !res.writableEnded) send(res, 404, { error: 'Not found' });
       return;
