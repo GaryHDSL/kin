@@ -1,16 +1,20 @@
 # KIN Laravel application
 
-KIN is being converted to Laravel 12 with PHP 8.2+, MySQL/MariaDB and server-side sessions. The work is isolated on branch `php-migration`; the default branch and live website remain unchanged.
+KIN is a Laravel 12 application using PHP 8.2+, PostgreSQL on PlanetScale, and server-side sessions. The work is isolated on branch `php-migration`; the default branch and live website remain unchanged.
 
 ## Hosting requirements
 - PHP 8.2 or newer
 - Composer 2
-- MySQL 8.0+ or MariaDB 10.6+
-- PHP extensions: pdo_mysql, mbstring, openssl, tokenizer, xml, ctype, curl, fileinfo, json, bcmath, intl
+- PostgreSQL-compatible database connection (PlanetScale PostgreSQL)
+- PHP extensions: pdo_pgsql, mbstring, openssl, tokenizer, xml, ctype, curl, fileinfo, json, bcmath, intl
 - Apache with mod_rewrite or an equivalent web-server configuration
 
 ## Database connection
-Create a dedicated database and database user in your hosting panel. Copy `.env.example` to `.env` on the server and set DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME and DB_PASSWORD to the exact values supplied by the host. Do not commit a real `.env` file or send database passwords in chat.
+The target PlanetScale database is `final` in organization `garyernest8`. Copy `.env.example` to `.env` on the server and replace the DB_HOST, DB_DATABASE, DB_USERNAME and DB_PASSWORD placeholders with the exact values from PlanetScale's Connect panel. Keep the private `.env` file on the server only. Never commit database credentials or send passwords in chat.
+
+The repository's GitHub Actions workflow `.github/workflows/planetscale-postgres.yml` can create or verify the PostgreSQL database. It uses PlanetScale's GitHub OIDC action and must be manually started from the Actions tab. The PlanetScale OIDC trust must allow the `GaryHDSL/kin` repository on branch `php-migration`, grant organization-level database creation access for first-time provisioning, and permit database read access. The GitHub repository variable `PLANETSCALE_OIDC_TRUST_ID` must contain the trust ID. The workflow does not store a long-lived PlanetScale token.
+
+After the database exists, create or obtain the database connection credentials in PlanetScale's Connect panel and put them in the server's private `.env`.
 
 Install and initialise:
 
@@ -24,7 +28,7 @@ php artisan view:cache
 php artisan storage:link
 ```
 
-The Laravel database migrations create users, reset tokens, sessions, properties, enquiries, agent applications, quotations, projects, documents, cache and queue tables. The `/health` endpoint checks the PHP/Laravel runtime and the configured database connection.
+The Laravel database migrations create users, reset tokens, sessions, properties, enquiries, agent applications, quotations, projects, documents, cache and queue tables. The `/health` endpoint checks the PHP/Laravel runtime and configured database connection.
 
 ## First administrator
 Set `KIN_ADMIN_EMAIL`, `KIN_ADMIN_PASSWORD` and optionally `KIN_ADMIN_NAME` as temporary server environment variables, then run:
@@ -43,7 +47,7 @@ Set the domain's document root to the Laravel `public/` folder, not the reposito
 
 ## Implemented on this branch
 - Laravel 12 project structure and Composer dependencies.
-- MySQL/MariaDB connection configuration through environment variables.
+- PostgreSQL connection configuration through environment variables.
 - Database migrations for users, sessions, properties, enquiries, agent applications, quotations, projects and documents.
 - Registration, login, logout and password reset.
 - Public property search API, property listing and detail pages.
@@ -52,4 +56,4 @@ Set the domain's document root to the Laravel `public/` folder, not the reposito
 - Existing KIN public HTML pages moved into PHP-rendered page templates, with existing CSS and images retained.
 - Health endpoint at `/health`.
 
-This is a migration branch, not a production deployment. It must be installed on a PHP host, connected to a real database, and tested end-to-end before switching the live domain.
+This is a migration branch, not a production deployment. It must be installed on a PHP host, connected to the live PlanetScale database, and tested end-to-end before switching the live domain.
