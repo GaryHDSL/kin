@@ -1,0 +1,29 @@
+name: KIN - Test PlanetScale PostgreSQL connection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-connection:
+    name: Test PostgreSQL connection
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Test PlanetScale connection
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "DATABASE_URL secret is missing."
+            exit 1
+          fi
+          psql "$DATABASE_URL" --no-psqlrc --set=ON_ERROR_STOP=1 \
+            --command="SELECT current_database() AS database, current_user AS role, version() AS server_version;"
