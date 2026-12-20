@@ -12,9 +12,16 @@ function toPg(sql) {
     .replace(/\?/g, () => '$' + ++n);
 }
 
+function stripSslmode(cs) {
+  try { const u = new URL(cs); u.searchParams.delete('sslmode'); return u.toString(); } catch { return cs; }
+}
+
 export function createDb(connectionString) {
-  const ssl = /\.(rlwy\.net|proxy)|sslmode=require/.test(connectionString) ? { rejectUnauthorized: false } : undefined;
-  const pool = new pg.Pool({ connectionString, ssl });
+  // TLS for any remote host (e.g. PlanetScale, Railway public proxy); plain for localhost and *.railway.internal.
+  const host = (() => { try { return new URL(connectionString).hostname; } catch { return ''; } })();
+  const plain = /^(localhost|127\.0\.0\.1|.*\.railway\.internal)$/.test(host) || process.env.DB_SSLMODE === 'disable';
+  const ssl = plain ? false : { rejectUnauthorized: false };
+  const pool = new pg.Pool({ connectionString: stripSslmode(connectionString), ssl });
   const stmt = (sql, params = []) => ({
     sql, params,
     bind: (...p) => stmt(sql, p),
