@@ -1,4 +1,4 @@
--- PostgreSQL (PlanetScale Postgres) port of ../0001_initial.sql
+-- Initial PostgreSQL schema for KIN on PlanetScale Postgres.
 BEGIN;
 
 CREATE TABLE users (
