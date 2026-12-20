@@ -1,41 +1,68 @@
-name: PlanetScale PostgreSQL connection
+name: Create and verify PlanetScale PostgreSQL database
 
 on:
-  push:
-    branches:
-      - php-migration
-    paths:
-      - ".github/workflows/planetscale-postgres.yml"
-      - "database/migrations/**"
-      - "composer.json"
-      - "composer.lock"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  verify-planetscale:
-    name: Authenticate and verify KIN database
+  create-final:
+    name: Create or verify final PostgreSQL database
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
+    env:
+      PLANETSCALE_ORG: garyernest8
+      DATABASE_NAME: final
+      DATABASE_REGION: ap-south
+
     steps:
       - name: Authenticate to PlanetScale using GitHub OIDC
         id: auth
         uses: planetscale/auth-action@v1
         with:
-          organization: "garyernest8"
+          organization: ${{ env.PLANETSCALE_ORG }}
           oidc-trust: ${{ vars.PLANETSCALE_OIDC_TRUST_ID }}
 
       - name: Install PlanetScale CLI
         uses: planetscale/setup-pscale-action@v1
 
-      - name: Verify home1 PostgreSQL database access
+      - name: Check whether database already exists
+        id: check
         env:
           PLANETSCALE_SERVICE_TOKEN_ID: ${{ steps.auth.outputs.service-token-id }}
           PLANETSCALE_SERVICE_TOKEN: ${{ steps.auth.outputs.service-token }}
         run: |
           set -euo pipefail
-          pscale database show home1 --org garyernest8 --format json
+          if pscale database show "$DATABASE_NAME" --org "$PLANETSCALE_ORG" --format json >/tmp/final-db.json 2>/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Database '$DATABASE_NAME' already exists; no duplicate will be created."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Database '$DATABASE_NAME' does not exist yet."
+          fi
+
+      - name: Create final PostgreSQL database
+        if: steps.check.outputs.exists == 'false'
+        env:
+          PLANETSCALE_SERVICE_TOKEN_ID: ${{ steps.auth.outputs.service-token-id }}
+          PLANETSCALE_SERVICE_TOKEN: ${{ steps.auth.outputs.service-token }}
+        run: |
+          set -euo pipefail
+          pscale database create "$DATABASE_NAME" \
+            --engine postgresql \
+            --region "$DATABASE_REGION" \
+            --org "$PLANETSCALE_ORG" \
+            --wait \
+            --format json
+
+      - name: Verify final database
+        env:
+          PLANETSCALE_SERVICE_TOKEN_ID: ${{ steps.auth.outputs.service-token-id }}
+          PLANETSCALE_SERVICE_TOKEN: ${{ steps.auth.outputs.service-token }}
+        run: |
+          set -euo pipefail
+          pscale database show "$DATABASE_NAME" --org "$PLANETSCALE_ORG" --format json | tee /tmp/final-db-verified.json
+          echo "PlanetScale database '$DATABASE_NAME' was verified."
