@@ -15,7 +15,7 @@ if (!databaseUrl) {
   process.exit(1);
 }
 
-const pool = new Pool({ connectionString: databaseUrl, max: 10, idleTimeoutMillis: 30000 });
+const pool = new Pool({ connectionString: databaseUrl, ssl: { rejectUnauthorized: true }, max: 10, idleTimeoutMillis: 30000 });
 pool.on('error', (error) => console.error('PostgreSQL pool error:', error));
 
 const mime = {
