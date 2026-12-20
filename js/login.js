@@ -1,4 +1,30 @@
-import { supabase, isSupabaseConfigured, showMessage } from './supabase.js';
-const form=document.getElementById('loginForm'), message=document.getElementById('message');
-if(!isSupabaseConfigured) showMessage(message,'Database setup is not complete yet. Add your Supabase project URL and anon key in js/supabase-config.js.','error');
-form.addEventListener('submit',async e=>{e.preventDefault();if(!isSupabaseConfigured)return;const data=new FormData(form);showMessage(message,'Signing in…');const {error}=await supabase.auth.signInWithPassword({email:data.get('email'),password:data.get('password')});if(error){showMessage(message,error.message,'error');return;}const {data:profile}=await supabase.from('profiles').select('role').eq('id',(await supabase.auth.getUser()).data.user.id).maybeSingle();window.location.href=profile?.role==='agent'?'agent-dashboard.html':'client-dashboard.html';});
+const form=document.getElementById('loginForm');
+const message=document.getElementById('message');
+
+async function api(path, data) {
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  const result = await response.json().catch(() => ({ error: 'The server returned an invalid response.' }));
+  if (!response.ok) throw new Error(result.error || 'Sign-in failed. Please try again.');
+  return result;
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+  message.textContent = 'Signing in…';
+  message.className = 'form-message';
+  try {
+    await api('/api/auth/login', data);
+    const response = await fetch('/api/auth/me');
+    const result = await response.json();
+    if (!response.ok || !result.user) throw new Error('Your session could not be verified. Please sign in again.');
+    window.location.href = result.user.role === 'agent' ? 'agent-dashboard.html' : 'client-dashboard.html';
+  } catch (error) {
+    message.textContent = error.message;
+    message.className = 'form-message error';
+  }
+});
