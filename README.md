@@ -1,24 +1,38 @@
 # KIN — Place to Find Properties
 
-KIN is the property and development platform operated under Core Webber.
+KIN is the property and development platform operated under Core Webber. This repository is separate from the Zuri Logistics Group website.
 
-## Current application architecture
-- Frontend: static HTML, CSS and JavaScript.
-- API: Cloudflare Pages Functions under `functions/api/`.
-- Authentication: KIN-owned API using secure password hashing and HTTP-only session cookies.
-- Database: the API currently expects a Cloudflare D1 binding named `DB`.
-- Database schema: `migrations/0001_initial.sql`.
+## Railway application architecture
 
-## Deployment
-Deploy this repository as a Cloudflare Pages project with Functions enabled. Configure the D1 database binding as `DB` and apply the SQL migration before enabling account features.
+- Frontend: static HTML, CSS and JavaScript served by the Node.js application.
+- API: Node.js HTTP server in `server.js`.
+- Authentication: KIN-managed PBKDF2 password hashing and secure, HTTP-only session cookies.
+- Database: PlanetScale PostgreSQL through the server-side `pg` connection pool.
+- Schema: `migrations/postgres/0001_initial.sql`.
 
-## API routes currently present
+The old `functions/` directory contains the former Cloudflare Pages Functions implementation. Railway runs `server.js`; it does not execute Cloudflare Pages Functions or use a D1 binding.
+
+## Railway configuration
+
+Set `DATABASE_URL` in the KIN Railway service to the full PlanetScale PostgreSQL connection URI copied from the PlanetScale Connect panel for the KIN database role. Keep the SSL mode supplied by PlanetScale (prefer `sslmode=verify-full`). Never put the database password in source control or browser JavaScript.
+
+Railway supplies `PORT`. The server listens on `0.0.0.0` and that port. Railway runs `npm install` and then `npm start`. The health-check endpoint `/health` verifies PostgreSQL with `SELECT 1`.
+
+## Apply the database schema
+
+Before testing registration or login, execute `migrations/postgres/0001_initial.sql` against the PlanetScale PostgreSQL database. It creates the five KIN tables: `users`, `sessions`, `properties`, `enquiries`, and `agent_applications`.
+
+This migration is intended for an empty database. Do not run destructive reset commands against a database containing data.
+
+## API routes
+
 - `POST /api/auth/register`
 - `POST /api/auth/login`
 - `GET /api/auth/me`
 - `POST /api/auth/logout`
 - `GET /api/properties`
-- `POST /api/properties` (approved agents or administrators)
+- `POST /api/properties` (agents or administrators)
 - `POST /api/enquiries`
+- `GET /health` and `GET /api/health`
 
-Some portal features, including password recovery, agent onboarding/approval, enquiry history, quotations, projects and testimonials, still require API implementation. Do not configure external browser database credentials; database access belongs on the server.
+Password recovery, agent application/approval, client enquiry history, quotations, projects and testimonials still need implementation.
