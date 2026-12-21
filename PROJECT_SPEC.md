@@ -1,20 +1,29 @@
 # KIN Project Specification
 
 ## Product
-KIN (Place to Find Properties) is a property discovery and development-services platform operated under Core Webber.
+KIN (Place to Find Properties) is a property discovery and development-services platform operated under Core Webber. The KIN application is maintained in this repository only.
 
-## Architecture
-- Static HTML/CSS/JavaScript frontend.
-- Server-side API implemented with Cloudflare Pages Functions.
-- KIN-managed authentication with PBKDF2 password hashing and secure HTTP-only session cookies.
-- Database access through a server-side Cloudflare D1 binding named `DB`.
-- SQL schema and migrations are maintained in the `migrations/` directory.
+## Production architecture
+- Frontend: static HTML, CSS and browser JavaScript served by the KIN Node.js application.
+- Runtime: Node.js HTTP server started with `npm start` on Railway.
+- Database: PlanetScale PostgreSQL, accessed only by the server through `DATABASE_URL`.
+- Data access: `db.js` adapts the API handlers to node-postgres.
+- Authentication: KIN-managed password hashing and server-side sessions with HTTP-only, Secure, SameSite cookies.
+- API: server-side route handlers under `functions/api/`.
 
 ## Security requirements
 - Never store plaintext passwords.
-- Never expose database credentials in browser JavaScript.
+- Never expose database credentials in browser JavaScript or public files.
 - Protect account and agent routes with server-side session and role checks.
-- Agent privileges must be granted only after a trusted approval process.
+- Agent privileges must be granted only after an explicit administrator approval.
+- Public property queries must return published listings only.
+- Client data must be scoped to the authenticated account.
 
-## Current implementation status
-Authentication, basic property retrieval, property submission and public enquiries have API routes. Password recovery, agent application and approval workflows, client enquiry history, quotations, projects and testimonials require further backend implementation.
+## Current API surface
+- Client registration, login, session lookup and logout.
+- Agent application submission and application status lookup.
+- Public property search and authenticated agent property submission.
+- Authenticated client enquiry history and public enquiry submission.
+
+## Work still required
+Password-reset delivery, administrator approval tools, quotations, project tracking, document uploads, testimonial moderation and the complete Leads & Jobs workspace require further implementation and production testing. Do not configure Supabase, Cloudflare D1 or browser-side database credentials for this architecture.
