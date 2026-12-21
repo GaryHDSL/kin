@@ -7,7 +7,7 @@ export async function onRequestGet({request,env}) {
   const all=url.searchParams.get('all')==='1';
   if(mine&&!user) return json({error:'Please sign in.'},401);
   if(all&&user?.role!=='admin') return json({error:'Forbidden'},403);
-  let sql='SELECT id,title,description,listing_type,property_type,price,currency,suburb,city,bedrooms,bathrooms,image_url,status,created_at FROM properties WHERE ';
+  let sql='SELECT id,title,description,listing_type,property_type,price,currency,address,suburb,city,bedrooms,bathrooms,image_url,image_urls,features,status,created_at FROM properties WHERE ';
   const params=[];
   if(mine){sql+='owner_id=?';params.push(user.id);}
   else if(all) sql+='1=1';
@@ -34,9 +34,9 @@ export async function onRequestPost({request,env}) {
     return json({error:'Complete the title, listing type, positive price, suburb, city and a description of at least 20 characters.'},400);
   }
   const imageText=String(data.image_urls||data.image_url||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  const imageUrl=imageText.find(x=>/^https:\/\//i.test(x))||'';
+  const validImages=imageText.filter(x=>/^https:\/\//i.test(x));\n  const imageUrl=validImages[0]||'';\n  const address=String(data.address||'').trim();\n  const features=String(data.features||'').trim();
   const id=crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO properties(id,owner_id,title,description,listing_type,property_type,price,currency,suburb,city,bedrooms,bathrooms,image_url,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'pending')")
-    .bind(id,user.id,title,description,listingType,String(data.property_type||'house'),price,'ZAR',suburb,city,Math.max(0,Number(data.bedrooms)||0),Math.max(0,Number(data.bathrooms)||0),imageUrl).run();
+  await env.DB.prepare("INSERT INTO properties(id,owner_id,title,description,listing_type,property_type,price,currency,address,suburb,city,bedrooms,bathrooms,image_url,image_urls,features,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'pending')")
+    .bind(id,user.id,title,description,listingType,String(data.property_type||'house'),price,'ZAR',address,suburb,city,Math.max(0,Number(data.bedrooms)||0),Math.max(0,Number(data.bathrooms)||0),imageUrl,validImages.join('\n'),features).run();
   return json({ok:true,id,status:'pending'},201);
 }
