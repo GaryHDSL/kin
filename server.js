@@ -7,26 +7,46 @@ import { createDb, migrate } from './db.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 8080);
-const DB = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
-if (DB) {
-  // A database problem must not take the whole site down: log it and keep serving pages.
+const runtimeDatabaseUrl = process.env.DATABASE_URL || '';
+const migrationDatabaseUrl = process.env.DATABASE_ADMIN_URL || runtimeDatabaseUrl;
+const DB = runtimeDatabaseUrl ? createDb(runtimeDatabaseUrl) : null;
+
+if (!DB) {
+  console.error('DATABASE_URL is not set: account features will return 503.');
+} else {
+  // Migrations need a PostgreSQL role with schema DDL privileges. Keep that
+  // elevated connection separate from the least-privilege runtime connection.
+  const migrationDB = migrationDatabaseUrl === runtimeDatabaseUrl
+    ? DB
+    : createDb(migrationDatabaseUrl);
   try {
-    await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql'));
-    await migrate(DB, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
-    await migrate(DB, path.join(root, 'migrations/postgres/0003_private_documents.sql'));
-    await migrate(DB, path.join(root, 'migrations/postgres/0004_google_oauth.sql'));
-    await migrate(DB, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
-    // Import existing public page content once so the CMS starts with the current site.
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0001_initial.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0003_private_documents.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0004_google_oauth.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
+    console.log('KIN database migrations completed and schema verified.');
+  } catch (e) {
+    console.error('Required KIN database migrations failed. Check DATABASE_ADMIN_URL permissions:', e?.stack || e);
+    await Promise.allSettled([DB.pool.end(), migrationDB === DB ? Promise.resolve() : migrationDB.pool.end()]);
+    // Do not start a partially initialized application that cannot support accounts.
+    process.exit(1);
+  }
+  if (migrationDB !== DB) await migrationDB.pool.end();
+
+  // Import existing public page content once. This uses the runtime connection,
+  // not the elevated migration connection.
+  try {
     const privatePages = new Set(['admin','admin-setup','engineer-dashboard','client-dashboard','agent-dashboard','client-login','client-register','agent-register','reset-password','update-password']);
     for (const entry of await fs.readdir(root, { withFileTypes: true })) {
       if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
       const slug = entry.name === 'index.html' ? 'home' : entry.name.slice(0, -5);
       if (privatePages.has(slug)) continue;
       const html = await fs.readFile(path.join(root, entry.name), 'utf8');
-      const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || slug;
-      const body = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
-      const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] || '';
-      const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0] || '';
+      const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || slug;
+      const body = html.match(/<main\\b[^>]*>([\\s\\S]*?)<\\/main>/i)?.[1] || '';
+      const header = html.match(/<header\\b[^>]*>[\\s\\S]*?<\\/header>/i)?.[0] || '';
+      const footer = html.match(/<footer\\b[^>]*>[\\s\\S]*?<\\/footer>/i)?.[0] || '';
       if (!body.trim()) continue;
       await DB.pool.query(
         "INSERT INTO content_pages(id,slug,title,page_type,body,header_html,footer_html,status) VALUES($1,$2,$3,'website',$4,$5,$6,'published') ON CONFLICT(slug) DO NOTHING",
@@ -35,10 +55,9 @@ if (DB) {
     }
     console.log('PLACE 2 FIND PROPERTIES website pages imported into the CMS.');
   } catch (e) {
-    console.error('Database setup failed; account features will not work until this is fixed:', e.message);
+    console.error('Website page import failed; existing database content is preserved:', e?.message || e);
   }
-} else console.error('DATABASE_URL is not set: account features will return 503.');
-
+}
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8',
   '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg',
   '.webp':'image/webp', '.gif':'image/gif', '.ico':'image/x-icon', '.txt':'text/plain; charset=utf-8',
