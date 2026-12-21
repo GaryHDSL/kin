@@ -38,7 +38,7 @@ export async function onRequestPut({request,env}){
  const kind=String(d.kind||''),spec=TABLES[kind],id=String(d.id||'');if(!spec||!id)return json({error:'Invalid update.'},400);
  const fields=spec.fields.filter(k=>Object.hasOwn(d,k));if(!fields.length)return json({error:'No editable fields supplied.'},400);
  const sets=fields.map((k,i)=>k+'=$'+(i+1));
- if(kind!=='products')sets.push('updated_at=now()');
+ sets.push('updated_at=now()');
  const result=await env.DB.pool.query('UPDATE '+spec.table+' SET '+sets.join(',')+' WHERE id=$'+(fields.length+1)+' RETURNING id',[...fields.map(k=>d[k]),id]);
  if(!result.rowCount)return json({error:'Record not found.'},404);
  await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,'update',?,?)").bind(crypto.randomUUID(),user.id,kind,id).run();
