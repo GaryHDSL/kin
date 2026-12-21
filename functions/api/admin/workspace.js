@@ -1,9 +1,9 @@
 import {json,currentUser} from '../../_lib/auth.js';
-const TABLES={pages:{table:'content_pages',fields:['slug','title','page_type','header_html','body','footer_html','hero_image_url','seo_title','seo_description','status','sort_order']},services:{table:'services',fields:['category','title','description','image_url','price_from','currency','status','sort_order']},products:{table:'products',fields:['category','sku','title','description','image_url','price','currency','stock_quantity','status']}};
+const TABLES={pages:{table:'content_pages',fields:['slug','title','page_type','header_html','body','footer_html','hero_image_url','seo_title','seo_description','status','sort_order']},navigation:{table:'site_navigation',fields:['menu_key','label','url','target','parent_id','sort_order','is_active']},media:{table:'media_assets',fields:['title','media_url','alt_text','media_type','page_slug','sort_order','mime_type','storage_provider','storage_key']},services:{table:'services',fields:['category','title','description','image_url','price_from','currency','status','sort_order']},products:{table:'products',fields:['category','sku','title','description','image_url','price','currency','stock_quantity','status']}};
 const admin=async(request,env)=>{const u=await currentUser(request,env);return u?.role==='admin'?u:null;};
 export async function onRequestGet({request,env}){
  const user=await admin(request,env);if(!user)return json({error:'Administrator access required.'},403);
- const [pages,services,products,jobs,users,applications,enquiries,quotes,invoices,testimonials,notifications,properties,documents,serviceRequests]=await Promise.all([
+ const [pages,services,products,jobs,users,applications,enquiries,quotes,invoices,testimonials,notifications,properties,documents,navigation,media,settings,serviceRequests]=await Promise.all([
   env.DB.prepare('SELECT * FROM content_pages ORDER BY sort_order,slug').all(),
   env.DB.prepare('SELECT * FROM services ORDER BY category,sort_order,title').all(),
   env.DB.prepare('SELECT * FROM products ORDER BY category,title').all(),
@@ -17,9 +17,12 @@ export async function onRequestGet({request,env}){
   env.DB.prepare("SELECT id,title,message,status,link_url,created_at FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(user.id).all(),
   env.DB.prepare("SELECT p.id,p.title,p.price,p.currency,p.suburb,p.city,p.status,p.created_at,u.full_name AS owner_name,u.phone AS owner_phone FROM properties p LEFT JOIN users u ON u.id=p.owner_id ORDER BY p.created_at DESC LIMIT 200").all(),
   env.DB.prepare('SELECT id,user_id,title,file_name,mime_type,file_size,purpose,created_at FROM documents ORDER BY created_at DESC LIMIT 300').all(),
+  env.DB.prepare('SELECT * FROM site_navigation ORDER BY menu_key,sort_order,label').all(),
+  env.DB.prepare('SELECT id,title,media_url,alt_text,media_type,page_slug,sort_order,mime_type,file_size,storage_provider,created_at FROM media_assets ORDER BY created_at DESC LIMIT 500').all(),
+  env.DB.prepare('SELECT setting_key,setting_value,setting_group,description,is_public,updated_at FROM system_settings ORDER BY setting_group,setting_key').all(),
   env.DB.prepare('SELECT r.id,r.request_type,r.description,r.location,r.budget,r.status,r.assigned_to,r.created_at,u.full_name,u.email,e.full_name AS engineer_name FROM service_requests r JOIN users u ON u.id=r.user_id LEFT JOIN users e ON e.id=r.assigned_to ORDER BY r.created_at DESC LIMIT 200').all()
  ]);
- return json({pages:pages.results,services:services.results,products:products.results,jobs:jobs.results,users:users.results,applications:applications.results,enquiries:enquiries.results,quotations:quotes.results,invoices:invoices.results,testimonials:testimonials.results,notifications:notifications.results,properties:properties.results,documents:documents.results,service_requests:serviceRequests.results});
+ return json({pages:pages.results,services:services.results,products:products.results,jobs:jobs.results,users:users.results,applications:applications.results,enquiries:enquiries.results,quotations:quotes.results,invoices:invoices.results,testimonials:testimonials.results,notifications:notifications.results,properties:properties.results,documents:documents.results,navigation:navigation.results,media:media.results,settings:settings.results,service_requests:serviceRequests.results});
 }
 export async function onRequestPost({request,env}){
  const user=await admin(request,env);if(!user)return json({error:'Administrator access required.'},403);
@@ -32,6 +35,8 @@ export async function onRequestPost({request,env}){
    if(['sort_order','stock_quantity'].includes(k))return 0;
    if(k==='status')return kind==='pages'?'draft':'active';
    if(k==='currency')return 'ZAR';
+   if(k==='parent_id')return null;
+   if(k==='is_active')return true;
    return '';
   }
   return value;
