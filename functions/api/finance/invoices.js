@@ -1,7 +1,12 @@
 import {json,currentUser} from '../../_lib/auth.js';
 export async function onRequestGet({request,env}){
  const user=await currentUser(request,env);if(!user)return json({error:'Please sign in.'},401);
- const rows=await env.DB.prepare(user.role==='admin'?'SELECT * FROM invoices ORDER BY created_at DESC LIMIT 200':'SELECT * FROM invoices WHERE created_by=? ORDER BY created_at DESC LIMIT 100').bind(...(user.role==='admin'?[]:[user.id])).all();
+ const sql=user.role==='admin'
+  ?'SELECT * FROM invoices ORDER BY created_at DESC LIMIT 200'
+  :user.role==='client'
+   ?'SELECT * FROM invoices WHERE user_id=? ORDER BY created_at DESC LIMIT 100'
+   :'SELECT * FROM invoices WHERE created_by=? ORDER BY created_at DESC LIMIT 100';
+ const rows=await env.DB.prepare(sql).bind(...(user.role==='admin'?[]:[user.id])).all();
  return json({invoices:rows.results||[]});
 }
 export async function onRequestPost({request,env}){
