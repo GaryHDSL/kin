@@ -49,7 +49,7 @@ export async function onRequestPut({request,env}){
  const fields=spec.fields.filter(k=>Object.hasOwn(d,k));if(!fields.length)return json({error:'No editable fields supplied.'},400);
  const sets=fields.map((k,i)=>k+'=$'+(i+1));
  sets.push('updated_at=now()');
- const updateValues=fields.map(k=>d[k]===''&&['price','price_from'].includes(k)?null:d[k]);
+ const updateValues=fields.map(k=>d[k]===''&&['price','price_from'].includes(k)?null:d[k]===''&&['sort_order','stock_quantity'].includes(k)?0:d[k]);
  const result=await env.DB.pool.query(
   'UPDATE '+spec.table+' SET '+sets.join(',')+' WHERE id=$'+(fields.length+1)+' RETURNING id',
   [...updateValues,id]
