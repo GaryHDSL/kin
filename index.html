@@ -6,12 +6,16 @@
   <meta name="description" content="Search property for sale and rent with Core Webber. Discover homes, apartments and land, and request renovations or construction services.">
   <meta name="theme-color" content="#17658c">
   <title>PLACE 2 FIND PROPERTIES | Homes, Farming & Development</title>
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="property-portal.css">
 <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="canonical" href="https://property.zurilogisticsgroup.co.za/">
+  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&amp;fit=crop&amp;w=1600&amp;q=68">
 <style>.footer-farming{display:inline-block;position:relative}.footer-farming summary{cursor:pointer;list-style:none}.footer-farming summary::-webkit-details-marker{display:none}.footer-farming-links{display:none;position:absolute;left:0;bottom:calc(100% + 10px);min-width:220px;flex-direction:column;gap:9px;padding:16px;background:#ffffff;border:1px solid #d9e1dc;box-shadow:0 8px 24px rgba(0,0,0,.16);z-index:20}.footer-farming[open] .footer-farming-links{display:flex}.footer-farming-links a{display:block;color:#153b32;padding:7px 9px;border-radius:4px;text-decoration:none}.footer-farming-links a:hover{background:#f1f5f2;color:#0b6b50}
 /* Homepage layout aligned with the image-led inner service pages */
 .home-photo-gallery{max-width:1240px;margin:0 auto;padding:24px 28px 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -51,10 +55,10 @@
 <main>
   <section class="search-hero video-hero" id="buy">
     <div class="hero-carousel" aria-label="Featured property photos" aria-roledescription="carousel">
-      <img class="hero-video hero-slide is-active" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85" alt="Modern luxury home with landscaped garden" loading="eager" decoding="async">
-      <img class="hero-video hero-slide" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=85" alt="Contemporary townhouse exterior" loading="lazy" decoding="async">
-      <img class="hero-video hero-slide" src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=2000&q=85" alt="Bright modern home interior" loading="lazy" decoding="async">
-      <img class="hero-video hero-slide" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2000&q=85" alt="Elegant contemporary residential property" loading="lazy" decoding="async">
+      <img class="hero-video hero-slide is-active" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=68" alt="Modern luxury home with landscaped garden" loading="eager" fetchpriority="high" decoding="async">
+      <img class="hero-video hero-slide" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=68" alt="Contemporary townhouse exterior" loading="lazy" decoding="async">
+      <img class="hero-video hero-slide" src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1600&q=68" alt="Bright modern home interior" loading="lazy" decoding="async">
+      <img class="hero-video hero-slide" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1600&q=68" alt="Elegant contemporary residential property" loading="lazy" decoding="async">
     </div>
     <div class="hero-carousel-controls" aria-label="Carousel controls">
       <button class="hero-carousel-arrow" type="button" data-hero-prev aria-label="Previous photo">‹</button>
@@ -93,9 +97,9 @@
   
 
   <section class="home-photo-gallery" aria-label="Featured property and development photography">
-    <figure><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85" alt="Modern residential home exterior" loading="lazy"><figcaption>MODERN HOMES</figcaption></figure>
-    <figure><img src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1000&q=85" alt="Poultry farming and chicken house" loading="lazy"><figcaption>POULTRY BUILDINGS</figcaption></figure>
-    <figure><img src="https://images.unsplash.com/photo-1516467508483-a7212fcel?auto=format&fit=crop&w=1000&q=85" alt="Agricultural landscape and livestock farming" loading="lazy"><figcaption>FARMING PROJECTS</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=720&q=65" alt="Modern residential home exterior" loading="lazy"><figcaption>MODERN HOMES</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=720&q=65" alt="Poultry farming and chicken house" loading="lazy"><figcaption>POULTRY BUILDINGS</figcaption></figure>
+    <figure><img src="https://images.unsplash.com/photo-1516467508483-a7212fcel?auto=format&fit=crop&w=720&q=65" alt="Agricultural landscape and livestock farming" loading="lazy"><figcaption>FARMING PROJECTS</figcaption></figure>
     <figure><img src="https://bignutrition.com.au/cdn/shop/files/dji_fly_20240828_091042_945_1724806907410_photo_3024x.jpg?v=1767159062" alt="Large-scale fish farming ponds" loading="lazy"><figcaption>FISH FARMING</figcaption></figure>
   </section>
 
@@ -107,27 +111,27 @@
     <div class="listing-toolbar"><strong id="resultCount">Featured properties</strong><label>Sort by <select id="sortListings"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label></div>
     <div class="property-grid" id="propertyGrid">
       <article class="property-card" data-listing="sale" data-type="House" data-price="1850000" data-location="Kensington Johannesburg" data-bedrooms="3" data-garden="yes">
-        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=85" alt="Aerial video of a residential home" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
+        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=640&q=65" alt="Aerial video of a residential home" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
         <div class="property-info"><div class="price">R1 850 000</div><h3>Family home with garden</h3><p class="address">Kensington, Johannesburg</p><div class="features"><span>🛏 3 beds</span><span>🛁 2 baths</span><span>⌂ House</span></div><a href="client-login.html" class="card-link">ENQUIRE ABOUT THIS PROPERTY ↗</a></div>
       </article>
       <article class="property-card" data-listing="sale" data-type="Apartment" data-price="1250000" data-location="Bedfordview Johannesburg" data-bedrooms="2" data-garden="no">
-        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=85" alt="Video tour of a modern home interior" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
+        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=640&q=65" alt="Video tour of a modern home interior" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
         <div class="property-info"><div class="price">R1 250 000</div><h3>Modern apartment</h3><p class="address">Bedfordview, Johannesburg</p><div class="features"><span>🛏 2 beds</span><span>🛁 2 baths</span><span>⌂ Apartment</span></div><a href="client-login.html" class="card-link">ENQUIRE ABOUT THIS PROPERTY ↗</a></div>
       </article>
       <article class="property-card" data-listing="rent" data-type="Townhouse" data-price="12500" data-location="Edenvale Johannesburg" data-bedrooms="3" data-garden="yes">
-        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=85" alt="Contemporary townhouse exterior" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
+        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=640&q=65" alt="Contemporary townhouse exterior" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
         <div class="property-info"><div class="price">R12 500 <small>/ month</small></div><h3>Secure townhouse</h3><p class="address">Edenvale, Johannesburg</p><div class="features"><span>🛏 3 beds</span><span>🛁 2 baths</span><span>⌂ Townhouse</span></div><a href="client-login.html" class="card-link">ENQUIRE ABOUT THIS PROPERTY ↗</a></div>
       </article>
       <article class="property-card" data-listing="sale" data-type="House" data-price="2450000" data-location="Randburg Johannesburg" data-bedrooms="4" data-garden="yes">
-        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=900&q=85" alt="Spacious contemporary family house" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
+        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=640&q=65" alt="Spacious contemporary family house" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
         <div class="property-info"><div class="price">R2 450 000</div><h3>Contemporary family residence</h3><p class="address">Randburg, Johannesburg</p><div class="features"><span>🛏 4 beds</span><span>🛁 3 baths</span><span>⌂ House</span></div><a href="client-login.html" class="card-link">ENQUIRE ABOUT THIS PROPERTY ↗</a></div>
       </article>
       <article class="property-card" data-listing="sale" data-type="Apartment" data-price="980000" data-location="Fourways Johannesburg" data-bedrooms="2" data-garden="no">
-        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=85" alt="Bright apartment living space" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
+        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=640&q=65" alt="Bright apartment living space" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
         <div class="property-info"><div class="price">R980 000</div><h3>Bright apartment living</h3><p class="address">Fourways, Johannesburg</p><div class="features"><span>🛏 2 beds</span><span>🛁 1 bath</span><span>⌂ Apartment</span></div><a href="client-login.html" class="card-link">ENQUIRE ABOUT THIS PROPERTY ↗</a></div>
       </article>
       <article class="property-card" data-listing="sale" data-type="House" data-price="3150000" data-location="Centurion Gauteng" data-bedrooms="4" data-garden="yes">
-        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=85" alt="Modern home with landscaped outdoor space" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
+        <div class="property-photo"><img class="card-video" src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=640&q=65" alt="Modern home with landscaped outdoor space" loading="lazy" decoding="async"><span class="listing-label">DEMO LISTING</span><button class="save-property" type="button" aria-label="Sign in to save property">♡</button></div>
         <div class="property-info"><div class="price">R3 150 000</div><h3>Modern home with outdoor space</h3><p class="address">Centurion, Gauteng</p><div class="features"><span>🛏 4 beds</span><span>🛁 3 baths</span><span>⌂ House</span></div><a href="client-login.html" class="card-link">ENQUIRE ABOUT THIS PROPERTY ↗</a></div>
       </article>
     </div>
@@ -140,12 +144,12 @@
   <section class="home-showcase" id="discover">
     <div class="home-showcase-heading"><p class="eyebrow dark">DISCOVER WHAT WE DO</p><h2>Property, farming & development — all in one place.</h2><p>Explore our dedicated project pages, see practical ideas and tell us what you want to build, improve or grow.</p></div>
     <div class="home-showcase-grid">
-      <a class="home-showcase-card" href="modern-homes.html"><img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=85" alt="Contemporary modern home exterior" loading="lazy"><div><span>01 · PROPERTY DESIGN</span><h3>Modern Homes</h3><p>Explore house designs and home-building ideas.</p><b>EXPLORE DESIGNS ↗</b></div></a>
-      <a class="home-showcase-card" href="chicken-nesting-houses.html"><img src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=1000&q=85" alt="Poultry chickens in a farm building" loading="lazy"><div><span>02 · POULTRY PROJECTS</span><h3>Chicken Nesting Houses</h3><p>Plan poultry buildings, nesting systems and farm layouts.</p><b>VIEW POULTRY PROJECTS ↗</b></div></a>
-      <a class="home-showcase-card" href="livestock-farming.html"><img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=85" alt="Green agricultural farmland" loading="lazy"><div><span>03 · LIVESTOCK</span><h3>Livestock Farming</h3><p>Explore cattle, pigs, sheep, goats, chickens and shelters.</p><b>EXPLORE LIVESTOCK ↗</b></div></a>
+      <a class="home-showcase-card" href="modern-homes.html"><img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=720&q=65" alt="Contemporary modern home exterior" loading="lazy"><div><span>01 · PROPERTY DESIGN</span><h3>Modern Homes</h3><p>Explore house designs and home-building ideas.</p><b>EXPLORE DESIGNS ↗</b></div></a>
+      <a class="home-showcase-card" href="chicken-nesting-houses.html"><img src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=720&q=65" alt="Poultry chickens in a farm building" loading="lazy"><div><span>02 · POULTRY PROJECTS</span><h3>Chicken Nesting Houses</h3><p>Plan poultry buildings, nesting systems and farm layouts.</p><b>VIEW POULTRY PROJECTS ↗</b></div></a>
+      <a class="home-showcase-card" href="livestock-farming.html"><img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=720&q=65" alt="Green agricultural farmland" loading="lazy"><div><span>03 · LIVESTOCK</span><h3>Livestock Farming</h3><p>Explore cattle, pigs, sheep, goats, chickens and shelters.</p><b>EXPLORE LIVESTOCK ↗</b></div></a>
       <a class="home-showcase-card" href="fishing-dams.html"><img src="https://bignutrition.com.au/cdn/shop/files/dji_fly_20240828_091042_945_1724806907410_photo_3024x.jpg?v=1767159062" alt="Commercial fish farming ponds" loading="lazy"><div><span>04 · AQUACULTURE</span><h3>Fishing Dams & Fish Farming</h3><p>Discover fish ponds, dam projects and modern fishing systems.</p><b>VIEW FISH PROJECTS ↗</b></div></a>
-      <a class="home-showcase-card" href="agricultural-machinery.html"><img src="https://images.unsplash.com/photo-1592982537447-6f2a6a0f5e6f?auto=format&fit=crop&w=1000&q=85" alt="Agricultural tractor working in a field" loading="lazy"><div><span>05 · FARM EQUIPMENT</span><h3>Agricultural Machinery</h3><p>Machinery concepts, equipment sourcing and farm solutions.</p><b>VIEW MACHINERY ↗</b></div></a>
-      <a class="home-showcase-card" href="construction.html"><img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1000&q=85" alt="Construction and infrastructure project" loading="lazy"><div><span>06 · INFRASTRUCTURE</span><h3>Construction & Infrastructure</h3><p>Building, renovation, roads, bridges and civil works.</p><b>EXPLORE CONSTRUCTION ↗</b></div></a>
+      <a class="home-showcase-card" href="agricultural-machinery.html"><img src="https://images.unsplash.com/photo-1592982537447-6f2a6a0f5e6f?auto=format&fit=crop&w=720&q=65" alt="Agricultural tractor working in a field" loading="lazy"><div><span>05 · FARM EQUIPMENT</span><h3>Agricultural Machinery</h3><p>Machinery concepts, equipment sourcing and farm solutions.</p><b>VIEW MACHINERY ↗</b></div></a>
+      <a class="home-showcase-card" href="construction.html"><img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=720&q=65" alt="Construction and infrastructure project" loading="lazy"><div><span>06 · INFRASTRUCTURE</span><h3>Construction & Infrastructure</h3><p>Building, renovation, roads, bridges and civil works.</p><b>EXPLORE CONSTRUCTION ↗</b></div></a>
     </div>
   </section>
 
