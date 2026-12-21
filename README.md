@@ -2,21 +2,26 @@
 
 KIN is the property and development platform operated under Core Webber.
 
-## Current application architecture
-- Server: `server.js` (Node) serves the static site and runs the handlers in `functions/api/`.
-- Database: PostgreSQL via `DATABASE_URL`; `db.js` adapts the handlers' `env.DB` calls to `pg`. The schema in `migrations/postgres/0001_initial.sql` is applied on first start.
-- Authentication: KIN-owned API using secure password hashing and HTTP-only session cookies.
+## Production architecture
+- Runtime: Node.js server on Railway.
+- Database: PlanetScale PostgreSQL, configured through the server-only `DATABASE_URL` variable.
+- API handlers: `functions/api/`.
+- Authentication: KIN-managed password hashing and HTTP-only session cookies.
 
 ## Run locally
-`DATABASE_URL=postgres://... npm start` (listens on `PORT`, default 8080).
+Set `DATABASE_URL` in the server environment, then run `npm start`. The server listens on `PORT` (default 8080).
 
-## API routes currently present
+## API routes
 - `POST /api/auth/register`
 - `POST /api/auth/login`
 - `GET /api/auth/me`
 - `POST /api/auth/logout`
-- `GET /api/properties`
-- `POST /api/properties` (approved agents or administrators)
-- `POST /api/enquiries`
+- `GET /api/properties` — published listings
+- `GET /api/properties?mine=1` — authenticated user's listings
+- `POST /api/properties` — approved agents or administrators
+- `GET /api/enquiries` — authenticated user's enquiries
+- `POST /api/enquiries` — public enquiry submission
+- `GET /api/agent-applications` — current user's application status
+- `POST /api/agent-applications` — submit an application
 
-Some portal features, including password recovery, agent onboarding/approval, enquiry history, quotations, projects and testimonials, still require API implementation. Do not configure external browser database credentials; database access belongs on the server.
+Never place database credentials in frontend JavaScript. Do not configure Supabase or Cloudflare D1 for the Railway/PlanetScale production architecture.
