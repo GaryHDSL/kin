@@ -9,8 +9,11 @@ import { createDb, migrate } from './db.js';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 8080);
 const DB = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
-if (DB) await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql'));
-else console.error('DATABASE_URL is not set: account features will return 503.');
+if (DB) {
+  // A database problem must not take the whole site down: log it and keep serving pages.
+  try { await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql')); }
+  catch (e) { console.error('Database setup failed; account features will not work until this is fixed:', e.message); }
+} else console.error('DATABASE_URL is not set: account features will return 503.');
 
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8',
   '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg',
