@@ -7,8 +7,9 @@ export async function onRequestGet({request,env}){
 export async function onRequestPost({request,env}){
  const user=await currentUser(request,env);if(!user||!['engineer','admin'].includes(user.role))return json({error:'Engineer or administrator access required.'},403);
  let d;try{d=await request.json();}catch{return json({error:'Invalid request.'},400);}
- const clientId=String(d.user_id||''),items=Array.isArray(d.items)?d.items:[],notes=String(d.notes||'');
- const client=await env.DB.prepare("SELECT id FROM users WHERE id=? AND status='active'").bind(clientId).first();
+ const clientRef=String(d.user_id||d.client_email||'').trim(),items=Array.isArray(d.items)?d.items:[],notes=String(d.notes||'');
+ const client=await env.DB.prepare("SELECT id FROM users WHERE (id=? OR lower(email)=lower(?)) AND status='active'").bind(clientRef,clientRef).first();
+ const clientId=client?.id||'';
  if(!client||!items.length||items.length>50)return json({error:'Select a client and add at least one quotation item.'},400);
  const clean=items.map(x=>({description:String(x.description||'').trim().slice(0,500),quantity:Number(x.quantity||1),unit_price:Number(x.unit_price||0)}));
  if(clean.some(x=>!x.description||!Number.isFinite(x.quantity)||x.quantity<=0||!Number.isFinite(x.unit_price)||x.unit_price<0))return json({error:'Check the quotation item descriptions, quantities and prices.'},400);
