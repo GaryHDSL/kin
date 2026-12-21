@@ -17,7 +17,8 @@ Keep all secrets in Railway Variables, never in the repository or browser code.
 
 | Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | PlanetScale PostgreSQL runtime connection string; used by application APIs for normal data operations. |\n| `DATABASE_ADMIN_URL` | Optional separate PlanetScale PostgreSQL connection string for startup migrations. Its database role must be allowed to create/alter tables, columns, indexes and constraints. If omitted, `DATABASE_URL` itself must have those schema privileges. |
+| `DATABASE_URL` | PlanetScale PostgreSQL runtime connection string; used by application APIs for normal data operations. |
+| `DATABASE_ADMIN_URL` | Optional separate PlanetScale PostgreSQL connection string for startup migrations. Its database role must be allowed to create/alter tables, columns, indexes and constraints. If omitted, `DATABASE_URL` itself must have those schema privileges. |
 | `ADMIN_EMAIL` | First administrator email; defaults to the agreed administrator email |
 | `ADMIN_SETUP_TOKEN` | One-time secret for creating the first administrator; generate a random 32-byte token |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
@@ -25,7 +26,8 @@ Keep all secrets in Railway Variables, never in the repository or browser code.
 | `GOOGLE_REDIRECT_URI` | Exact OAuth callback URL ending in `/api/auth/google/callback` |
 | `OPENAI_API_KEY` | Optional key to activate the website's knowledge-grounded AI assistant |
 | `OPENAI_MODEL` | Optional Responses API model; defaults to `gpt-4.1-mini` |
-| `RESEND_API_KEY` | Resend API key used to deliver KIN enquiry and application notifications. |\n| `KIN_EMAIL_FROM` | Sender identity verified in Resend, e.g. `PLACE 2 FIND PROPERTIES <notifications@your-verified-domain>`; use your own verified domain. |
+| `RESEND_API_KEY` | Resend API key used to deliver KIN enquiry and application notifications. |
+| `KIN_EMAIL_FROM` | Sender identity verified in Resend, e.g. `PLACE 2 FIND PROPERTIES <notifications@your-verified-domain>`; use your own verified domain. |
 
 Generate a one-time administrator token on a computer with Node.js:
 ```powershell
