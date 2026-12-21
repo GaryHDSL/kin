@@ -1,4 +1,5 @@
 import {json,currentUser} from '../_lib/auth.js';
+import {sendAdminEmail} from '../_lib/email.js';
 
 export async function onRequestGet({request,env}) {
   const user=await currentUser(request,env);
@@ -20,5 +21,10 @@ export async function onRequestPost({request,env}) {
   const user=await currentUser(request,env);
   await env.DB.prepare('INSERT INTO enquiries(id,user_id,full_name,email,phone,subject,message) VALUES(?,?,?,?,?,?,?)')
     .bind(crypto.randomUUID(),user?.id||null,name,email,String(data.phone||''),subject,message).run();
-  return json({ok:true},201);
+  const notification=await sendAdminEmail({
+    subject:'New KIN enquiry: '+subject,
+    text:'A new enquiry was submitted on PLACE 2 FIND PROPERTIES.\n\nName: '+name+'\nEmail: '+email+'\nPhone: '+String(data.phone||'')+'\nSubject: '+subject+'\n\nMessage:\n'+message,
+    replyTo:email
+  });
+  return json({ok:true,email_sent:notification.sent},201);
 }
