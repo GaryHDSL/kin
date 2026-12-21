@@ -5,12 +5,12 @@ Keep all secrets in Railway Variables, never in the repository or browser code.
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | PlanetScale PostgreSQL connection string |
-| `ADMIN_EMAIL` | First administrator email; defaults to the agreed KIN administrator email |
+| `ADMIN_EMAIL` | First administrator email; defaults to the agreed administrator email |
 | `ADMIN_SETUP_TOKEN` | One-time secret for creating the first administrator; generate a random 32-byte token |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 | `GOOGLE_REDIRECT_URI` | Exact OAuth callback URL ending in `/api/auth/google/callback` |
-| `OPENAI_API_KEY` | Optional key to activate the KIN knowledge-grounded AI assistant |
+| `OPENAI_API_KEY` | Optional key to activate the website's knowledge-grounded AI assistant |
 | `OPENAI_MODEL` | Optional Responses API model; defaults to `gpt-4.1-mini` |
 
 Generate a one-time administrator token on a computer with Node.js:

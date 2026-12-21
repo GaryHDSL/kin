@@ -1,19 +1,19 @@
-# KIN Project Specification
+# PLACE 2 FIND PROPERTIES — Project Specification
 
 ## Product
-KIN (Place to Find Properties) is the property discovery, farming and engineering services platform operated under Core Webber. All implementation belongs in this repository only.
+PLACE 2 FIND PROPERTIES is the property discovery, farming and engineering services platform operated under Core Webber. All implementation belongs in this repository only.
 
 ## Architecture
 - Node.js HTTP server on Railway.
 - PlanetScale PostgreSQL through server-only `DATABASE_URL`.
 - Static HTML/CSS/browser JavaScript with server-side API handlers in `functions/api/`.
-- KIN-managed PBKDF2 passwords, HTTP-only sessions and optional Google OAuth.
+- Platform-managed PBKDF2 passwords, HTTP-only sessions and optional Google OAuth.
 - Database-backed CMS for public page title, header/navigation, main body and footer.
 - Private document files stored in PostgreSQL with a 5 MB per-file limit.
 - No Supabase or Cloudflare D1 in this architecture.
 
 ## Roles
-- Client: account profile, enquiries, renovation, moving, materials-credit requests, documents and KIN assistant.
+- Client: account profile, enquiries, renovation, moving, materials-credit requests, documents and website assistant.
 - Agent: client services, agent application, admin approval, property listings, private documents and listing review.
 - Engineer: client services, job board, atomic job acceptance, assigned-job lock, completion, quotations, invoices and earnings target calculator.
 - Admin: CMS, user roles/status, properties, agent approvals, client service requests, services/products, jobs, documents, enquiries, finance records, testimonials, notifications and audit history.
@@ -36,6 +36,6 @@ The platform expansion adds PostgreSQL tables and APIs for CMS pages, services, 
 ## External configuration still required
 - Railway `ADMIN_SETUP_TOKEN` for the first administrator bootstrap.
 - Google OAuth client ID, client secret and registered callback URI to activate Google sign-in.
-- OpenAI API key to activate the KIN AI assistant.
+- OpenAI API key to activate the website AI assistant.
 - A WhatsApp Business API provider and credentials for automated outbound WhatsApp messages. The admin UI currently provides in-app notifications and click-to-chat links.
 - Production migration and full end-to-end validation require owner approval before deployment.

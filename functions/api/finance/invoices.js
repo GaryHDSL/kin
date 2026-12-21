@@ -10,7 +10,7 @@ export async function onRequestPost({request,env}){
  const quoteId=String(d.quotation_id||'');const q=await env.DB.prepare('SELECT * FROM quotations WHERE id=?').bind(quoteId).first();
  if(!q)return json({error:'Quotation not found.'},404);
  if(user.role!=='admin'&&q.created_by!==user.id)return json({error:'You can only invoice your own quotation.'},403);
- const id=crypto.randomUUID(),number='KIN-I-'+new Date().getFullYear()+'-'+id.slice(0,8).toUpperCase();
+ const id=crypto.randomUUID(),number='P2FP-I-'+new Date().getFullYear()+'-'+id.slice(0,8).toUpperCase();
  const clientDb=await env.DB.pool.connect();try{await clientDb.query('BEGIN');await clientDb.query("INSERT INTO invoices(id,invoice_number,quotation_id,user_id,created_by,status,currency,subtotal,tax_amount,total,due_date,notes) VALUES($1,$2,$3,$4,$5,'draft',$6,$7,$8,$9,$10,$11)",[id,number,q.id,q.user_id,user.id,q.currency,q.subtotal,q.tax_amount,q.total,d.due_date||null,String(d.notes||'')]);const items=await clientDb.query('SELECT description,quantity,unit_price,line_total FROM quotation_items WHERE quotation_id=$1',[q.id]);for(const x of items.rows)await clientDb.query('INSERT INTO invoice_items(id,invoice_id,description,quantity,unit_price,line_total) VALUES($1,$2,$3,$4,$5,$6)',[crypto.randomUUID(),id,x.description,x.quantity,x.unit_price,x.line_total]);await clientDb.query('COMMIT');}catch(e){await clientDb.query('ROLLBACK');throw e;}finally{clientDb.release();}
  return json({ok:true,id,invoice_number:number,total:q.total},201);
 }

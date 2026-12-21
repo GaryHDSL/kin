@@ -1,4 +1,4 @@
-/* KIN shared signed-in navigation. The server session is the source of truth. */
+/* PLACE 2 FIND PROPERTIES shared signed-in navigation. The server session is the source of truth. */
 (() => {
   const nav = document.querySelector('.nav-links');
   if (!nav) return;

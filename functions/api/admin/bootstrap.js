@@ -9,7 +9,7 @@ export async function onRequestPost({request,env}) {
   const email=String(data.email||'').trim().toLowerCase();
   const token=String(data.setup_token||'');
   const password=String(data.password||'');
-  const name=String(data.full_name||'KIN Administrator').trim();
+  const name=String(data.full_name||'Platform Administrator').trim();
   if(email!==configuredEmail||token.length<24||token!==setupToken||password.length<12)
     return json({error:'The setup details are invalid. Check the administrator email, setup token and password (minimum 12 characters).'},403);
   const completed=await env.DB.prepare("SELECT setting_value FROM system_settings WHERE setting_key='admin_bootstrap_completed'").first();

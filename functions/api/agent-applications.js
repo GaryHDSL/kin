@@ -17,7 +17,7 @@ export async function onRequestPost({request,env}) {
     if(error?.code==='23505'||/unique/i.test(String(error?.message||''))) {
       return json({error:'An agent application already exists for this account.'},409);
     }
-    console.error('KIN agent application failed:',error?.stack||error);
+    console.error('PLACE 2 FIND PROPERTIES agent application failed:',error?.stack||error);
     return json({error:'Your application could not be submitted. Please try again.'},500);
   }
 }

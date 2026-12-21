@@ -1,4 +1,4 @@
-/* KIN automatic language detection. Country first; browser language fallback.
+/* PLACE 2 FIND PROPERTIES automatic language detection. Country first; browser language fallback.
    Supported: English, French, Portuguese, Swahili, Lingala, Afrikaans. */
 (() => {
  const countryLanguage={ZA:"en",BW:"en",ZM:"en",ZW:"en",MW:"en",LS:"en",SZ:"en",CD:"fr",CG:"fr",GA:"fr",CM:"fr",CI:"fr",SN:"fr",AO:"pt",MZ:"pt",BR:"pt",PT:"pt",TZ:"sw",KE:"sw",NA:"en"};
