@@ -5,7 +5,7 @@ const cols={pages:['slug','title','page_type','header_html','body','footer_html'
 const labels={pages:'Website page',services:'Service',products:'Farm product or spare part'};
 async function load(){const me=await api('/api/auth/me');if(me.user?.role!=='admin'){location.replace('client-login.html');return;}document.getElementById('adminIdentity').textContent=me.user.full_name+' · '+me.user.email;state=await api('/api/admin/workspace');render();}
 function render(){
- const title={overview:'Platform overview',pages:'Website content manager',services:'Services catalogue',products:'Farm parts & products',jobs:'Engineering jobs',users:'User accounts',documents:'Private documents',applications:'Agent applications',enquiries:'Customer enquiries',finance:'Quotes & invoices',testimonials:'Testimonial moderation',notifications:'Notifications',properties:'Property approvals'}[tab];
+ const title={overview:'Platform overview',pages:'Website content manager',services:'Services catalogue',products:'Farm parts & products',jobs:'Engineering jobs',users:'User accounts',documents:'Private documents',applications:'Agent applications',enquiries:'Customer enquiries',requests:'Client service requests',finance:'Quotes & invoices',testimonials:'Testimonial moderation',notifications:'Notifications',properties:'Property approvals'}[tab];
  let html='<h2>'+title+'</h2>';
  if(tab==='overview'){const stats=[['Website pages',state.pages?.length],['Services',state.services?.length],['Products / spare parts',state.products?.length],['Engineering jobs',state.jobs?.length],['Users',state.users?.length],['Pending agent applications',(state.applications||[]).filter(x=>x.application_status==='pending').length],['New enquiries',(state.enquiries||[]).filter(x=>x.status==='new').length]];html+='<div class="admin-grid">'+stats.map(x=>'<article class="admin-card"><strong>'+esc(x[0])+'</strong><h2>'+Number(x[1]||0)+'</h2></article>').join('')+'</div><p class="admin-muted">All records are connected to the central KIN PostgreSQL database.</p>';}
  if(cols[tab])html+='<form id="recordForm" class="admin-card"><h3 id="recordFormTitle">Add '+labels[tab]+'</h3><input type="hidden" name="id"><div class="admin-grid">'+cols[tab].map(k=>'<label>'+esc(k.replaceAll('_',' '))+(k==='body'||k==='description'?'<textarea name="'+k+'" rows="'+(k==='body'||k==='header_html'||k==='footer_html'?12:3)+'"></textarea>':'<input name="'+k+'" '+(['price','price_from','sort_order','stock_quantity'].includes(k)?'type="number" step="any"':'')+' '+(['slug','title','category'].includes(k)?'required':'')+'>')+'</label>').join('')+'</div><p><button class="admin-action admin-primary" id="recordSave">Save '+labels[tab]+'</button> <button class="admin-action" type="button" id="recordCancel" hidden>Cancel edit</button></p></form>';
@@ -13,8 +13,9 @@ function render(){
  let arr=state[tab]||[];
  if(tab==='properties')arr=state.properties||[];
  if(tab==='documents')arr=state.documents||[];
+ if(tab==='requests')arr=state.service_requests||[];
  if(tab==='finance')arr=[...(state.quotations||[]).map(x=>({...x,record_type:'Quotation',number:x.quote_number})),...(state.invoices||[]).map(x=>({...x,record_type:'Invoice',number:x.invoice_number}))];
- if(['pages','services','products','jobs','users','applications','enquiries','finance','testimonials','notifications','properties','documents'].includes(tab)){
+ if(['pages','services','products','jobs','users','applications','enquiries','finance','testimonials','notifications','properties','documents','requests'].includes(tab)){
   html+='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Record</th><th>Details</th><th>Status</th><th>Action</th></tr></thead><tbody>'+arr.map(x=>{
    const name=x.title||x.full_name||x.display_name||x.number||x.subject||x.agency_name||x.id;
    const details=x.slug||x.email||x.location||x.total||x.message||x.category||x.created_at||'';
