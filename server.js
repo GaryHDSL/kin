@@ -130,7 +130,8 @@ async function handleStatic(req, res, url) {
     if (path.extname(file).toLowerCase() === '.html' && req.method !== 'HEAD') {
       let html = data.toString('utf8');
       if (!html.includes('js/site-chrome.js')) {
-        html = html.replace(/<\\/body>/i, '<script src="js/site-chrome.js" defer></script></body>');
+        const bodyEnd = html.toLowerCase().lastIndexOf('</body>');
+        html = bodyEnd >= 0 ? html.slice(0, bodyEnd) + '<script src="js/site-chrome.js" defer></script>' + html.slice(bodyEnd) : html + '<script src="js/site-chrome.js" defer></script>';
       }
       data = Buffer.from(html);
     }
