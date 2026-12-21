@@ -1,5 +1,6 @@
 import {json,currentUser} from '../_lib/auth.js';
 import {notifyAdmins} from '../_lib/notifications.js';
+import {sendAdminEmail} from '../_lib/email.js';
 
 export async function onRequestPost({request,env}) {
   const user=await currentUser(request,env);
@@ -12,7 +13,12 @@ export async function onRequestPost({request,env}) {
     await env.DB.prepare("INSERT INTO agent_applications(id,user_id,agency_name,application_status) VALUES(?,?,?,'pending')")
       .bind(crypto.randomUUID(),user.id,agency).run();
     await notifyAdmins(env.DB,'New agent application',user.full_name+' submitted an agent application for '+agency+'.');
-    return json({ok:true,status:'pending'},201);
+    const notification=await sendAdminEmail({
+      subject:'New KIN agent application: '+agency,
+      text:'A new agent application was submitted.\n\nName: '+user.full_name+'\nEmail: '+user.email+'\nPhone: '+(user.phone||'')+'\nAgency / business: '+agency,
+      replyTo:user.email
+    });
+    return json({ok:true,status:'pending',email_sent:notification.sent},201);
   } catch(error) {
     if(error?.code==='23505'||/unique/i.test(String(error?.message||''))) {
       return json({error:'An agent application already exists for this account.'},409);
