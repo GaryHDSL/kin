@@ -1,29 +1,41 @@
 # KIN Project Specification
 
 ## Product
-KIN (Place to Find Properties) is a property discovery and development-services platform operated under Core Webber. The KIN application is maintained in this repository only.
+KIN (Place to Find Properties) is the property discovery, farming and engineering services platform operated under Core Webber. All implementation belongs in this repository only.
 
-## Production architecture
-- Frontend: static HTML, CSS and browser JavaScript served by the KIN Node.js application.
-- Runtime: Node.js HTTP server started with `npm start` on Railway.
-- Database: PlanetScale PostgreSQL, accessed only by the server through `DATABASE_URL`.
-- Data access: `db.js` adapts the API handlers to node-postgres.
-- Authentication: KIN-managed password hashing and server-side sessions with HTTP-only, Secure, SameSite cookies.
-- API: server-side route handlers under `functions/api/`.
+## Architecture
+- Node.js HTTP server on Railway.
+- PlanetScale PostgreSQL through server-only `DATABASE_URL`.
+- Static HTML/CSS/browser JavaScript with server-side API handlers in `functions/api/`.
+- KIN-managed PBKDF2 passwords, HTTP-only sessions and optional Google OAuth.
+- Database-backed CMS for public page title, header/navigation, main body and footer.
+- Private document files stored in PostgreSQL with a 5 MB per-file limit.
+- No Supabase or Cloudflare D1 in this architecture.
+
+## Roles
+- Client: account profile, enquiries, renovation, moving, materials-credit requests, documents and KIN assistant.
+- Agent: client services, agent application, admin approval, property listings, private documents and listing review.
+- Engineer: client services, job board, atomic job acceptance, assigned-job lock, completion, quotations, invoices and earnings target calculator.
+- Admin: CMS, user roles/status, properties, agent approvals, client service requests, services/products, jobs, documents, enquiries, finance records, testimonials, notifications and audit history.
 
 ## Security requirements
 - Never store plaintext passwords.
-- Never expose database credentials in browser JavaScript or public files.
-- Protect account and agent routes with server-side session and role checks.
-- Agent privileges must be granted only after an explicit administrator approval.
-- Public property queries must return published listings only.
+- Keep database and provider credentials server-side.
+- Require an admin-only, one-time secret to bootstrap the first admin account.
+- Do not allow public role escalation.
+- Require admin approval before agent listing privileges.
+- Public property search returns published listings only.
+- User documents are private and downloadable only by their owner or an administrator.
+- Job acceptance must be an atomic database update so two engineers cannot accept the same job.
+- Reassignment is administrator-only and recorded in the assignment history.
 - Client data must be scoped to the authenticated account.
 
-## Current API surface
-- Client registration, login, session lookup and logout.
-- Agent application submission and application status lookup.
-- Public property search and authenticated agent property submission.
-- Authenticated client enquiry history and public enquiry submission.
+## Current implementation scope
+The platform expansion adds PostgreSQL tables and APIs for CMS pages, services, products, documents, client requests, engineering jobs and assignments, quotations, invoices, testimonials, notifications, audit logs and Google OAuth. Existing public page main content, header and footer are imported into the CMS on first server startup.
 
-## Work still required
-Password-reset delivery, administrator approval tools, quotations, project tracking, document uploads, testimonial moderation and the complete Leads & Jobs workspace require further implementation and production testing. Do not configure Supabase, Cloudflare D1 or browser-side database credentials for this architecture.
+## External configuration still required
+- Railway `ADMIN_SETUP_TOKEN` for the first administrator bootstrap.
+- Google OAuth client ID, client secret and registered callback URI to activate Google sign-in.
+- OpenAI API key to activate the KIN AI assistant.
+- A WhatsApp Business API provider and credentials for automated outbound WhatsApp messages. The admin UI currently provides in-app notifications and click-to-chat links.
+- Production migration and full end-to-end validation require owner approval before deployment.
