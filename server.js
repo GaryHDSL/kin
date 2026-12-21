@@ -123,6 +123,11 @@ async function handleStatic(req, res, url) {
   if (!type) return notFound(res);
   try {
     let data = await fs.readFile(file);
+    if (!html.includes('js/public-enquiry.js')) {
+      const enquiryScript = '<script src="js/public-enquiry.js" defer></script>';
+      const enquiryBodyEnd = html.toLowerCase().lastIndexOf('</body>');
+      html = enquiryBodyEnd >= 0 ? html.slice(0, enquiryBodyEnd) + enquiryScript + html.slice(enquiryBodyEnd) : html + enquiryScript;
+    }
     if (DB && path.extname(file).toLowerCase() === '.html') try {
       const slug = path.basename(file, '.html') === 'index' ? 'home' : path.basename(file, '.html');
       const page = await DB.pool.query("SELECT title,seo_title,seo_description,body,header_html,footer_html FROM content_pages WHERE slug=$1 AND status='published' LIMIT 1", [slug]);
