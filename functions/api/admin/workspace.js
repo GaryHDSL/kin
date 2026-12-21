@@ -7,7 +7,7 @@ export async function onRequestGet({request,env}){
   env.DB.prepare('SELECT * FROM content_pages ORDER BY sort_order,slug').all(),
   env.DB.prepare('SELECT * FROM services ORDER BY category,sort_order,title').all(),
   env.DB.prepare('SELECT * FROM products ORDER BY category,title').all(),
-  env.DB.prepare('SELECT id,title,location,job_type,agreed_amount,status,assigned_engineer_id,created_at FROM engineering_jobs ORDER BY created_at DESC LIMIT 200').all(),
+  env.DB.prepare('SELECT j.id,j.title,j.location,j.job_type,j.agreed_amount,j.status,j.assigned_engineer_id,j.created_at,u.full_name AS engineer_name FROM engineering_jobs j LEFT JOIN users u ON u.id=j.assigned_engineer_id ORDER BY j.created_at DESC LIMIT 200').all(),
   env.DB.prepare('SELECT id,full_name,email,phone,role,status,created_at FROM users ORDER BY created_at DESC LIMIT 300').all(),
   env.DB.prepare('SELECT a.id,a.agency_name,a.application_status,a.created_at,u.full_name,u.email,u.phone FROM agent_applications a JOIN users u ON u.id=a.user_id ORDER BY a.created_at DESC').all(),
   env.DB.prepare('SELECT id,full_name,email,phone,subject,message,status,created_at FROM enquiries ORDER BY created_at DESC LIMIT 200').all(),
