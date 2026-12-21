@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS properties (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS idx_properties_public ON properties (status, listing_type);
+ALTER TABLE properties ADD COLUMN IF NOT EXISTS address TEXT NOT NULL DEFAULT '';\nALTER TABLE properties ADD COLUMN IF NOT EXISTS features TEXT NOT NULL DEFAULT '';\nALTER TABLE properties ADD COLUMN IF NOT EXISTS image_urls TEXT NOT NULL DEFAULT '';\nCREATE INDEX IF NOT EXISTS idx_properties_public ON properties (status, listing_type);
 
 CREATE TABLE IF NOT EXISTS enquiries (
   id          TEXT PRIMARY KEY,
