@@ -9,29 +9,34 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 8080);
 const DB = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
 if (DB) {
-  await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql'));
-  await migrate(DB, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
-  await migrate(DB, path.join(root, 'migrations/postgres/0003_private_documents.sql'));
-  await migrate(DB, path.join(root, 'migrations/postgres/0004_google_oauth.sql'));
-  await migrate(DB, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
-  // Import existing public page content once so the CMS starts with the current site.
-  const privatePages = new Set(['admin','admin-setup','engineer-dashboard','client-dashboard','agent-dashboard','client-login','client-register','agent-register','reset-password','update-password']);
-  for (const entry of await fs.readdir(root, { withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
-    const slug = entry.name === 'index.html' ? 'home' : entry.name.slice(0, -5);
-    if (privatePages.has(slug)) continue;
-    const html = await fs.readFile(path.join(root, entry.name), 'utf8');
-    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || slug;
-    const body = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
-    const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] || '';
-    const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0] || '';
-    if (!body.trim()) continue;
-    await DB.pool.query(
-      "INSERT INTO content_pages(id,slug,title,page_type,body,header_html,footer_html,status) VALUES($1,$2,$3,'website',$4,$5,$6,'published') ON CONFLICT(slug) DO NOTHING",
-      [crypto.randomUUID(), slug, title, body, header, footer]
-    );
+  // A database problem must not take the whole site down: log it and keep serving pages.
+  try {
+    await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql'));
+    await migrate(DB, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
+    await migrate(DB, path.join(root, 'migrations/postgres/0003_private_documents.sql'));
+    await migrate(DB, path.join(root, 'migrations/postgres/0004_google_oauth.sql'));
+    await migrate(DB, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
+    // Import existing public page content once so the CMS starts with the current site.
+    const privatePages = new Set(['admin','admin-setup','engineer-dashboard','client-dashboard','agent-dashboard','client-login','client-register','agent-register','reset-password','update-password']);
+    for (const entry of await fs.readdir(root, { withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+      const slug = entry.name === 'index.html' ? 'home' : entry.name.slice(0, -5);
+      if (privatePages.has(slug)) continue;
+      const html = await fs.readFile(path.join(root, entry.name), 'utf8');
+      const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || slug;
+      const body = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
+      const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] || '';
+      const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0] || '';
+      if (!body.trim()) continue;
+      await DB.pool.query(
+        "INSERT INTO content_pages(id,slug,title,page_type,body,header_html,footer_html,status) VALUES($1,$2,$3,'website',$4,$5,$6,'published') ON CONFLICT(slug) DO NOTHING",
+        [crypto.randomUUID(), slug, title, body, header, footer]
+      );
+    }
+    console.log('KIN website pages imported into the CMS.');
+  } catch (e) {
+    console.error('Database setup failed; account features will not work until this is fixed:', e.message);
   }
-  console.log('KIN website pages imported into the CMS.');
 } else console.error('DATABASE_URL is not set: account features will return 503.');
 
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8',
@@ -84,7 +89,7 @@ async function handleStatic(req, res, url) {
   if (!type) return notFound(res);
   try {
     let data = await fs.readFile(file);
-    if (DB && path.extname(file).toLowerCase() === '.html') {
+    if (DB && path.extname(file).toLowerCase() === '.html') try {
       const slug = path.basename(file, '.html') === 'index' ? 'home' : path.basename(file, '.html');
       const page = await DB.pool.query("SELECT title,seo_title,seo_description,body,header_html,footer_html FROM content_pages WHERE slug=$1 AND status='published' LIMIT 1", [slug]);
       if (page.rows[0]?.body) {
@@ -121,7 +126,7 @@ async function handleStatic(req, res, url) {
         }
         data = Buffer.from(html);
       }
-    }
+    } catch (e) { console.error('CMS page lookup failed, serving the static file:', e.message); }
     res.writeHead(200, { 'content-type': type });
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch { notFound(res); }
