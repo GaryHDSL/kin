@@ -91,8 +91,8 @@ async function handleStatic(req, res, url) {
         html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => '<title>' + (page.rows[0].seo_title || page.rows[0].title) + '</title>');
         if (page.rows[0].seo_description) {
           const meta = '<meta name="description" content="' + String(page.rows[0].seo_description).replace(/[&"<>]/g, '') + '">';
-          if (/<meta\\s+name=["']description["']/i.test(html)) html = html.replace(/<meta\\s+name=["']description["'][^>]*>/i, meta);
-          else html = html.replace(/<\\/head>/i, meta + '</head>');
+          if (/<meta\s+name=["']description["']/i.test(html)) html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, meta);
+          else html = html.replace(/<\/head>/i, meta + '</head>');
         }
         html = html.replace(/<main\b([^>]*)>[\s\S]*?<\/main>/i, (_match, attrs) => '<main' + attrs + '>' + page.rows[0].body + '</main>');
         if (page.rows[0].header_html) html = html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i, () => page.rows[0].header_html);
