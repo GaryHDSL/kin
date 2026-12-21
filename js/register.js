@@ -4,8 +4,8 @@ const message=document.getElementById('message');
 form.addEventListener('submit', async event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(form));
-  if (String(data.password || '').length < 8) {
-    message.textContent = 'Use a password with at least 8 characters.';
+  if (String(data.password || '').length < 10) {
+    message.textContent = 'Use a password with at least 10 characters.';
     message.className = 'form-message error';
     return;
   }
