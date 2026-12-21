@@ -20,11 +20,16 @@ if (!DB) {
     ? DB
     : createDb(migrationDatabaseUrl);
   try {
+    // First repair columns on any existing partial tables, then create missing tables.
+    // The repair migration uses ALTER TABLE IF EXISTS, so a brand-new database is safe.
+    await migrationDB.pool.query(await fs.readFile(path.join(root, 'migrations/postgres/0006_schema_repair.sql'), 'utf8'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0001_initial.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0003_private_documents.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0004_google_oauth.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
+    // Run once more to fill columns on tables created by the base migrations.
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0006_schema_repair.sql'));
     console.log('KIN database migrations completed and schema verified.');
   } catch (e) {
     console.error('Required KIN database migrations failed. Check DATABASE_ADMIN_URL permissions:', e?.stack || e);
