@@ -24,7 +24,7 @@ Keep all secrets in Railway Variables, never in the repository or browser code.
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 | `GOOGLE_REDIRECT_URI` | Exact OAuth callback URL ending in `/api/auth/google/callback` |
 | `OPENAI_API_KEY` | Optional key to activate the website's knowledge-grounded AI assistant |
-| `OPENAI_MODEL` | Optional Responses API model; defaults to `gpt-4.1-mini` |
+| `OPENAI_MODEL` | Optional Responses API model; defaults to `gpt-4.1-mini` |\n| `RESEND_API_KEY` | Resend API key used to deliver KIN enquiry and application notifications. |\n| `KIN_EMAIL_FROM` | Sender identity verified in Resend, e.g. `PLACE 2 FIND PROPERTIES <notifications@your-verified-domain>`; use your own verified domain. |
 
 Generate a one-time administrator token on a computer with Node.js:
 ```powershell
@@ -74,6 +74,6 @@ The server listens on `PORT` (default 8080). At startup, an idempotent schema-re
 - Do not configure Supabase or Cloudflare D1 for this Railway/PlanetScale application.
 - Never commit database credentials, OAuth secrets, AI keys or administrator setup tokens.
 - Do not run production migrations or deploy until the owner approves the release.
-- The current admin notification centre creates in-app alerts and WhatsApp click-to-chat links. Automated outbound WhatsApp delivery still requires a WhatsApp Business API provider and credentials.
+- KIN enquiry, client service-request, agent/engineer registration, agent application, property listing and testimonial notifications are sent to `susugorger@gmail.com` through Resend when `RESEND_API_KEY` and `KIN_EMAIL_FROM` are configured. Public website enquiry forms submit to the central enquiry API and are saved in the database. If the mail variables are missing, the enquiry is still saved and the API reports `email_sent: false`. The current admin notification centre also creates in-app alerts and WhatsApp click-to-chat links. Automated outbound WhatsApp delivery still requires a WhatsApp Business API provider and credentials.
 - The earnings calculator is illustrative, not a promise of work or income.
 - Run the GitHub syntax-check workflow and staging end-to-end tests before merging or deploying.
