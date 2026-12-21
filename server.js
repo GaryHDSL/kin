@@ -8,7 +8,7 @@ import { createDb, migrate } from './db.js';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 8080);
 const runtimeDatabaseUrl = process.env.DATABASE_URL || '';
-const migrationDatabaseUrl = process.env.DATABASE_ADMIN_URL || runtimeDatabaseUrl;
+const migrationDatabaseUrl = process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_ADMIN_URL || runtimeDatabaseUrl;
 const DB = runtimeDatabaseUrl ? createDb(runtimeDatabaseUrl) : null;
 
 if (!DB) {
@@ -30,11 +30,22 @@ if (!DB) {
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
     // Run once more to fill columns on tables created by the base migrations.
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0006_schema_repair.sql'));
-    console.log('KIN database migrations completed and schema verified.');
+
+    // The application uses DATABASE_URL at runtime. If migrations ran with a
+    // separate admin role, explicitly grant the runtime role access to the
+    // migrated tables and future tables so registration and sign-in can write.
+    const runtimeRole = decodeURIComponent(new URL(runtimeDatabaseUrl).username);
+    const quotedRuntimeRole = '"' + runtimeRole.replace(/"/g, '""') + '"';
+    await migrationDB.pool.query('GRANT USAGE ON SCHEMA public TO ' + quotedRuntimeRole);
+    await migrationDB.pool.query('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ' + quotedRuntimeRole);
+    await migrationDB.pool.query('GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO ' + quotedRuntimeRole);
+    await migrationDB.pool.query('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ' + quotedRuntimeRole);
+    await migrationDB.pool.query('ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO ' + quotedRuntimeRole);
+    console.log('KIN database migrations completed, schema verified, and runtime permissions granted.');
   } catch (e) {
     // Keep serving the site: exiting here turns a database permission problem into a full outage (502).
-    // Pages load; account features may error until DATABASE_ADMIN_URL (or the role's privileges) is fixed.
-    console.error('Required KIN database migrations failed. Check DATABASE_ADMIN_URL permissions:', e?.message || e);
+    // Pages load; account features may error until MIGRATION_DATABASE_URL / DATABASE_ADMIN_URL (or the role's privileges) is fixed.
+    console.error('Required KIN database migrations failed. Check MIGRATION_DATABASE_URL / DATABASE_ADMIN_URL permissions:', e?.message || e);
   }
   if (migrationDB !== DB) await migrationDB.pool.end().catch(() => {});
 
