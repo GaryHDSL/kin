@@ -1,5 +1,6 @@
 import {json,currentUser} from '../_lib/auth.js';
 import {notifyAdmins} from '../_lib/notifications.js';
+import {sendAdminEmail} from '../_lib/email.js';
 
 export async function onRequestGet({request,env}) {
   const url=new URL(request.url);
@@ -43,7 +44,12 @@ export async function onRequestPost({request,env}) {
   await env.DB.prepare("INSERT INTO properties(id,owner_id,title,description,listing_type,property_type,price,currency,address,suburb,city,bedrooms,bathrooms,image_url,image_urls,features,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'pending')")
     .bind(id,user.id,title,description,listingType,String(data.property_type||'house'),price,'ZAR',address,suburb,city,Math.max(0,Number(data.bedrooms)||0),Math.max(0,Number(data.bathrooms)||0),imageUrl,validImages.join('\n'),features).run();
   await notifyAdmins(env.DB,'New property awaiting approval',user.full_name+' submitted “'+title+'” in '+suburb+', '+city+'.');
-  return json({ok:true,id,status:'pending'},201);
+  const notification=await sendAdminEmail({
+    subject:'New KIN property listing: '+title,
+    text:'A property listing is awaiting administrator review.\n\nSubmitted by: '+user.full_name+'\nEmail: '+user.email+'\nTitle: '+title+'\nType: '+listingType+'\nPrice: '+price+' ZAR\nLocation: '+suburb+', '+city+'\n\nDescription:\n'+description,
+    replyTo:user.email
+  });
+  return json({ok:true,id,status:'pending',email_sent:notification.sent},201);
 }
 
 export async function onRequestPut({request,env}) {

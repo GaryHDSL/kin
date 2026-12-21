@@ -1,0 +1,112 @@
+/* Sends public website enquiry forms to the KIN enquiry API. */
+(() => {
+  const clean = value => String(value || '').trim();
+  const labelFor = control => {
+    const label = control.closest('label');
+    if (!label) return clean(control.getAttribute('aria-label') || control.name || control.placeholder || 'Details');
+    const copy = label.cloneNode(true);
+    copy.querySelectorAll('input,select,textarea,button').forEach(node => node.remove());
+    return clean(copy.textContent) || clean(control.name) || 'Details';
+  };
+  const valueFor = control => {
+    if (control.type === 'checkbox' || control.type === 'radio') return control.checked ? clean(control.value || 'Yes') : '';
+    if (control.tagName === 'SELECT') return clean(control.selectedOptions[0]?.textContent || control.value);
+    return clean(control.value);
+  };
+  const feedbackFor = form => {
+    let node = form.querySelector('[data-enquiry-feedback]');
+    if (!node) {
+      node = document.createElement('p');
+      node.dataset.enquiryFeedback = 'true';
+      node.className = 'form-message';
+      node.setAttribute('role', 'status');
+      form.appendChild(node);
+    }
+    return node;
+  };
+  const submit = async form => {
+    if (form.dataset.enquirySending === 'true') return;
+    const hasName = form.querySelector('input[name="full_name"]') ||
+      [...form.querySelectorAll('label')].some(label => /^(your name|full name|name)\b/i.test(clean(label.textContent)));
+    if (!hasName) {
+      const label = document.createElement('label');
+      label.append('Your name');
+      const input = document.createElement('input');
+      input.type = 'text'; input.name = 'full_name'; input.required = true;
+      input.autocomplete = 'name'; input.placeholder = 'Full name';
+      label.appendChild(input); form.prepend(label);
+    }
+    if (!form.querySelector('input[type="email"]')) {
+      const label = document.createElement('label');
+      label.append('Email address');
+      const input = document.createElement('input');
+      input.type = 'email'; input.name = 'email'; input.required = true;
+      input.autocomplete = 'email'; input.placeholder = 'you@example.com';
+      label.appendChild(input); form.prepend(label);
+    }
+    const controls = [...form.querySelectorAll('input,select,textarea')]
+      .filter(c => !['submit','button','hidden','file'].includes(c.type));
+    const fields = controls.map(c => ({label:labelFor(c),value:valueFor(c),control:c})).filter(x => x.value);
+    const nameField = fields.find(x => /^(your name|full name|name)$/i.test(x.label) || x.control.name === 'full_name');
+    const emailField = fields.find(x => x.control.type === 'email');
+    const phoneField = fields.find(x => x.control.type === 'tel');
+    const serviceField = fields.find(x => /service|project type|enquiry type/i.test(x.label));
+    const pageTitle = document.title.replace(/\s*[|–-].*$/, '');
+    const subject = [pageTitle, serviceField?.value].filter(Boolean).join(' — ').slice(0,180);
+    const message = fields.filter(x => x !== nameField && x !== emailField && x !== phoneField)
+      .map(x => x.label + ': ' + x.value).join('\n');
+    const feedback = feedbackFor(form);
+    if (!nameField?.value || !emailField?.value || message.length < 5) {
+      feedback.textContent = 'Please enter your name, email address and enquiry details.';
+      feedback.className = 'form-message error';
+      return;
+    }
+    form.dataset.enquirySending = 'true';
+    feedback.textContent = 'Sending your enquiry…';
+    feedback.className = 'form-message';
+    const buttons = [...form.querySelectorAll('button,a.inner-btn')];
+    buttons.forEach(button => { button.style.pointerEvents = 'none'; });
+    try {
+      const response = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: {'content-type':'application/json'},
+        body: JSON.stringify({
+          full_name: nameField.value,
+          email: emailField.value,
+          phone: phoneField?.value || '',
+          subject,
+          message
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Your enquiry could not be sent.');
+      feedback.textContent = result.email_sent
+        ? 'Thank you. Your enquiry has been sent successfully.'
+        : 'Your enquiry has been saved. Email notifications are awaiting mail-service setup.';
+      feedback.className = 'form-message success';
+      buttons.forEach(button => {
+        if (button.tagName === 'A') { button.textContent = 'ENQUIRY SENT'; button.removeAttribute('href'); }
+      });
+      form.reset();
+    } catch (error) {
+      feedback.textContent = error.message;
+      feedback.className = 'form-message error';
+      buttons.forEach(button => { button.style.pointerEvents = ''; });
+    } finally {
+      form.dataset.enquirySending = 'false';
+    }
+  };
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    if (form instanceof HTMLFormElement && form.classList.contains('inner-form')) {
+      event.preventDefault();
+      submit(form);
+    }
+  });
+  document.addEventListener('click', event => {
+    const link = event.target.closest('form.inner-form a.inner-btn');
+    if (!link) return;
+    event.preventDefault();
+    submit(link.closest('form'));
+  });
+})();

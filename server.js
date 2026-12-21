@@ -167,6 +167,11 @@ async function handleStatic(req, res, url) {
         const bodyEnd = html.toLowerCase().lastIndexOf('</body>');
         html = bodyEnd >= 0 ? html.slice(0, bodyEnd) + '<script src="js/site-chrome.js" defer></script>' + html.slice(bodyEnd) : html + '<script src="js/site-chrome.js" defer></script>';
       }
+      if (!html.includes('js/public-enquiry.js')) {
+        const enquiryScript = '<script src="js/public-enquiry.js" defer></script>';
+        const enquiryBodyEnd = html.toLowerCase().lastIndexOf('</body>');
+        html = enquiryBodyEnd >= 0 ? html.slice(0, enquiryBodyEnd) + enquiryScript + html.slice(enquiryBodyEnd) : html + enquiryScript;
+      }
       data = Buffer.from(html);
     }
     res.writeHead(200, { 'content-type': type });
