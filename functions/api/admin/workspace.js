@@ -41,7 +41,7 @@ export async function onRequestPost({request,env}){
   }
   return value;
  });
- if(!String(kind==='navigation'?d.label:d.title||'').trim())return json({error:kind==='navigation'?'A navigation label is required.':'A title is required.'},400);
+ if(!String((kind==='navigation'?d.label:d.title)||'').trim())return json({error:kind==='navigation'?'A navigation label is required.':'A title is required.'},400);
  const id=crypto.randomUUID(),cols=['id',...spec.fields],marks=cols.map((_,i)=>'$'+(i+1)).join(',');
  const result=await env.DB.pool.query('INSERT INTO '+spec.table+' ('+cols.join(',')+') VALUES ('+marks+') RETURNING id',[id,...values]);
  await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,'create',?,?)").bind(crypto.randomUUID(),user.id,kind,id).run();
