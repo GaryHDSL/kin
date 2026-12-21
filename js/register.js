@@ -20,10 +20,24 @@ form.addEventListener('submit', async event => {
     });
     const result = await response.json().catch(() => ({ error: 'The server returned an invalid response.' }));
     if (!response.ok) throw new Error(result.error || 'Registration failed. Please try again.');
-    message.textContent = 'Your account has been created. Please sign in.';
+    const user = result.user || {};
+    const dashboardPath = user.role === 'agent' ? 'agent-dashboard.html'
+      : user.role === 'engineer' ? 'engineer-dashboard.html'
+      : user.role === 'admin' ? 'admin.html' : 'client-dashboard.html';
+    const dashboardUrl = new URL(dashboardPath, window.location.origin).href;
+    const intro = document.createElement('p');
+    intro.textContent = 'Your account has been created and you are signed in. Your dashboard URL is:';
+    const link = document.createElement('a');
+    link.href = dashboardUrl;
+    link.textContent = dashboardUrl;
+    link.className = 'btn btn-accent';
+    link.style.display = 'inline-block';
+    link.style.marginTop = '8px';
+    const hint = document.createElement('p');
+    hint.textContent = 'Save this link. You can also return to the website and use the account link in the navigation.';
+    message.replaceChildren(intro, link, hint);
     message.className = 'form-message success';
-    form.reset();
-    window.setTimeout(() => { window.location.href = 'client-login.html'; }, 1200);
+    form.hidden = true;
   } catch (error) {
     message.textContent = error.message;
     message.className = 'form-message error';
