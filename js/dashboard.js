@@ -26,7 +26,7 @@ form?.addEventListener('submit',async event=>{
   const subject=data.getAll('request_type').join(', ')||'Client service request';
   const details=[data.get('description')||'',data.get('property_type')?'Property type: '+data.get('property_type'):'',data.get('budget')?'Estimated budget: '+data.get('budget'):'',data.get('property_location')?'Location: '+data.get('property_location'):'',data.getAll('extra_services').join(', ')].filter(Boolean).join('\n');
   message.textContent='Submitting your request…';message.className='form-message';
-  try{await api('/api/enquiries','POST',{full_name:user.full_name,email:user.email,phone:user.phone||'',subject,message:details||subject});message.textContent='Your request has been submitted.';message.className='form-message success';form.reset();await loadEnquiries();}
+  try{await api('/api/service-requests','POST',{request_type:subject,description:details||subject,location:data.get('property_location')||'',budget:data.get('budget')||''});message.textContent='Your request has been submitted.';message.className='form-message success';form.reset();await loadEnquiries();}
   catch(error){message.textContent=error.message;message.className='form-message error';}
 });
 document.getElementById('signOutBtn')?.addEventListener('click',async()=>{try{await api('/api/auth/logout','POST');}finally{location.href='client-login.html';}});
