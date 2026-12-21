@@ -13,9 +13,9 @@ export async function onRequestPost({request,env}) {
   const phone = String(data.phone || '').trim();
   const password = String(data.password || '');
 
-  if (name.length < 2 || !/^\S+@\S+\.\S+$/.test(email) || password.length < 10) {
-    return json({error:'Enter your name, a valid email and a password of at least 10 characters.'},400);
-  }
+  if (name.length < 2) return json({error:'Enter your full name.'},400);
+  if (!/^\S+@\S+\.\S+$/.test(email)) return json({error:'Enter a valid email address.'},400);
+  if (password.length < 10) return json({error:'Use a password of at least 10 characters.'},400);
   if (!env.DB) {
     console.error('KIN registration: database (DB) is not configured.');
     return json({error:'Account service is temporarily unavailable. Please try again later.'},503);
