@@ -26,13 +26,27 @@
   };
   const submit = async form => {
     if (form.dataset.enquirySending === 'true') return;
+    if (!form.querySelector('input[type="text"],input:not([type])')) {
+      const label=document.createElement('label');
+      label.textContent='Your name';
+      const input=document.createElement('input');
+      input.type='text'; input.name='full_name'; input.required=true; input.autocomplete='name'; input.placeholder='Full name';
+      label.appendChild(input); form.prepend(label);
+    }
+    if (!form.querySelector('input[type="email"]')) {
+      const label=document.createElement('label');
+      label.textContent='Email address';
+      const input=document.createElement('input');
+      input.type='email'; input.name='email'; input.required=true; input.autocomplete='email'; input.placeholder='you@example.com';
+      label.appendChild(input); form.prepend(label);
+    }
     const controls = [...form.querySelectorAll('input,select,textarea')].filter(c => !['submit','button','hidden','file'].includes(c.type));
     const fields = controls.map(c => ({label:labelFor(c),value:valueFor(c),control:c})).filter(x => x.value);
-    const nameField = fields.find(x => /^(your name|full name|name)$/i.test(x.label));
+    const nameField = fields.find(x => /^(your name|full name|name)$/i.test(x.label) || x.control.name === 'full_name');
     const emailField = fields.find(x => x.control.type === 'email');
     const phoneField = fields.find(x => x.control.type === 'tel');
     const serviceField = fields.find(x => /service|project type|enquiry type/i.test(x.label));
-    const subject = [document.title.replace(/\\s*[|–-].*$/, ''), serviceField?.value].filter(Boolean).join(' — ').slice(0,180);
+    const subject = [document.title.replace(/\\s*[|–-].*$/, '')
     const message = fields.filter(x => x !== nameField && x !== emailField && x !== phoneField)
       .map(x => x.label + ': ' + x.value).join('\\n');
     const feedback = feedbackFor(form);
