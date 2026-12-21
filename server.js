@@ -1,5 +1,4 @@
-// Node server: serves the static site and runs functions/api/* against Postgres.
-// The route handlers were written for Cloudflare Pages ({request, env}); db.js gives them env.DB on top of pg.
+// Node server: serves the static site and runs functions/api/* against PlanetScale Postgres.
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -9,15 +8,16 @@ import { createDb, migrate } from './db.js';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 8080);
 const DB = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
-if (DB) await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql'));
-else console.error('DATABASE_URL is not set: account features will return 503.');
+if (DB) {
+  await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql'));
+  await migrate(DB, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
+} else console.error('DATABASE_URL is not set: account features will return 503.');
 
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8',
   '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg',
   '.webp':'image/webp', '.gif':'image/gif', '.ico':'image/x-icon', '.txt':'text/plain; charset=utf-8',
   '.xml':'application/xml', '.woff2':'font/woff2', '.woff':'font/woff', '.mp4':'video/mp4' };
 const blocked = /^\/(functions|migrations|node_modules|\.git)(\/|$)|^\/(server|db)\.js$|^\/package(-lock)?\.json$/;
-
 const routes = new Map();
 async function loadRoute(p) {
   if (!routes.has(p)) {
@@ -29,7 +29,6 @@ async function loadRoute(p) {
   }
   return routes.get(p);
 }
-
 async function handleApi(req, res, url) {
   const mod = await loadRoute(url.pathname.replace(/\/+$/, ''));
   const handler = mod?.[`onRequest${req.method[0] + req.method.slice(1).toLowerCase()}`];
@@ -47,7 +46,6 @@ async function handleApi(req, res, url) {
   res.writeHead(response.status, headers);
   res.end(Buffer.from(await response.arrayBuffer()));
 }
-
 async function handleStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
   if (p.endsWith('/')) p += 'index.html';
@@ -62,7 +60,6 @@ async function handleStatic(req, res, url) {
   } catch { notFound(res); }
 }
 function notFound(res) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); }
-
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
