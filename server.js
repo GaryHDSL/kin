@@ -97,12 +97,36 @@ async function handleStatic(req, res, url) {
         html = html.replace(/<main\b([^>]*)>[\s\S]*?<\/main>/i, (_match, attrs) => '<main' + attrs + '>' + page.rows[0].body + '</main>');
         if (page.rows[0].header_html) html = html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i, () => page.rows[0].header_html);
         if (page.rows[0].footer_html) html = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/i, () => page.rows[0].footer_html);
+        if (slug === 'agricultural-machinery') {
+          const [serviceRows, productRows] = await Promise.all([
+            DB.pool.query("SELECT title,description,image_url,price_from,currency FROM services WHERE status='active' AND (category ILIKE '%farm%' OR category ILIKE '%agri%' OR category ILIKE '%engineering%') ORDER BY sort_order,title LIMIT 30"),
+            DB.pool.query("SELECT title,description,image_url,price,currency,stock_quantity FROM products WHERE status='active' AND (category ILIKE '%farm%' OR category ILIKE '%agri%') ORDER BY title LIMIT 60")
+          ]);
+          const services = serviceRows.rows.map(item => '<article style="background:#fff;padding:18px;border:1px solid #e0e9e2;border-radius:12px">' +
+            (item.image_url && /^https:\/\//i.test(item.image_url) ? '<img src="' + escapeHtml(item.image_url) + '" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:8px">' : '') +
+            '<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.description) + '</p>' +
+            (item.price_from != null ? '<strong>From ' + escapeHtml(item.currency || 'ZAR') + ' ' + Number(item.price_from).toLocaleString('en-ZA') + '</strong>' : '') +
+            '<p><a href="contact.html?enquiry=' + encodeURIComponent(item.title) + '">Request a quotation ↗</a></p></article>').join('');
+          const products = productRows.rows.map(item => '<article style="background:#fff;padding:18px;border:1px solid #e0e9e2;border-radius:12px">' +
+            (item.image_url && /^https:\/\//i.test(item.image_url) ? '<img src="' + escapeHtml(item.image_url) + '" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:8px">' : '') +
+            '<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.description) + '</p>' +
+            (item.price != null ? '<strong>' + escapeHtml(item.currency || 'ZAR') + ' ' + Number(item.price).toLocaleString('en-ZA') + '</strong>' : '<strong>Price on request</strong>') +
+            '<p>' + (Number(item.stock_quantity) > 0 ? 'Stock recorded: ' + Number(item.stock_quantity) : 'Availability confirmed on request') + '</p>' +
+            '<p><a href="contact.html?enquiry=' + encodeURIComponent(item.title) + '">Enquire about this part ↗</a></p></article>').join('');
+          let catalogue = '';
+          if (services) catalogue += '<section style="max-width:1180px;margin:36px auto;padding:28px"><h2>Farm engineering services</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">' + services + '</div></section>';
+          if (products) catalogue += '<section style="max-width:1180px;margin:36px auto;padding:28px"><h2>Farm spare parts & products</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">' + products + '</div></section>';
+          if (catalogue) html = html.replace(/<\/main>/i, catalogue + '</main>');
+        }
         data = Buffer.from(html);
       }
     }
     res.writeHead(200, { 'content-type': type });
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch { notFound(res); }
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
 function notFound(res) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); }
 http.createServer(async (req, res) => {
