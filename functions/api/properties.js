@@ -1,4 +1,5 @@
 import {json,currentUser} from '../_lib/auth.js';
+import {notifyAdmins} from '../_lib/notifications.js';
 
 export async function onRequestGet({request,env}) {
   const url=new URL(request.url);
@@ -41,5 +42,6 @@ export async function onRequestPost({request,env}) {
   const id=crypto.randomUUID();
   await env.DB.prepare("INSERT INTO properties(id,owner_id,title,description,listing_type,property_type,price,currency,address,suburb,city,bedrooms,bathrooms,image_url,image_urls,features,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'pending')")
     .bind(id,user.id,title,description,listingType,String(data.property_type||'house'),price,'ZAR',address,suburb,city,Math.max(0,Number(data.bedrooms)||0),Math.max(0,Number(data.bathrooms)||0),imageUrl,validImages.join('\n'),features).run();
+  await notifyAdmins(env.DB,'New property awaiting approval',user.full_name+' submitted “'+title+'” in '+suburb+', '+city+'.');
   return json({ok:true,id,status:'pending'},201);
 }
