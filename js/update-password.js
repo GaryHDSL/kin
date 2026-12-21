@@ -1,2 +1,2 @@
 const form=document.getElementById('updatePasswordForm'),message=document.getElementById('message');
-form.addEventListener('submit',e=>{e.preventDefault();message.textContent='Password recovery is not yet available. Please contact KIN support.';message.className='form-message error';});
+form.addEventListener('submit',e=>{e.preventDefault();message.textContent='Password recovery is not yet available. Please contact PLACE 2 FIND PROPERTIES support.';message.className='form-message error';});
