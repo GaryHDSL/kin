@@ -8,14 +8,17 @@ import { createDb, migrate } from './db.js';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 8080);
 const DB = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
+// Optional: an admin connection used only for schema migrations at startup, for when the
+// runtime role in DATABASE_URL is not allowed to create or alter tables.
+const ADMIN = DB && process.env.MIGRATION_DATABASE_URL ? createDb(process.env.MIGRATION_DATABASE_URL) : DB;
 if (DB) {
   // A database problem must not take the whole site down: log it and keep serving pages.
   try {
-    await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql'));
-    await migrate(DB, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
-    await migrate(DB, path.join(root, 'migrations/postgres/0003_private_documents.sql'));
-    await migrate(DB, path.join(root, 'migrations/postgres/0004_google_oauth.sql'));
-    await migrate(DB, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
+    await migrate(ADMIN, path.join(root, 'migrations/postgres/0001_initial.sql'));
+    await migrate(ADMIN, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
+    await migrate(ADMIN, path.join(root, 'migrations/postgres/0003_private_documents.sql'));
+    await migrate(ADMIN, path.join(root, 'migrations/postgres/0004_google_oauth.sql'));
+    await migrate(ADMIN, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
     // Import existing public page content once so the CMS starts with the current site.
     const privatePages = new Set(['admin','admin-setup','engineer-dashboard','client-dashboard','agent-dashboard','client-login','client-register','agent-register','reset-password','update-password']);
     for (const entry of await fs.readdir(root, { withFileTypes: true })) {
@@ -28,15 +31,24 @@ if (DB) {
       const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] || '';
       const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0] || '';
       if (!body.trim()) continue;
-      await DB.pool.query(
+      await ADMIN.pool.query(
         "INSERT INTO content_pages(id,slug,title,page_type,body,header_html,footer_html,status) VALUES($1,$2,$3,'website',$4,$5,$6,'published') ON CONFLICT(slug) DO NOTHING",
         [crypto.randomUUID(), slug, title, body, header, footer]
       );
     }
     console.log('PLACE 2 FIND PROPERTIES website pages imported into the CMS.');
+    if (ADMIN !== DB) {
+      // Tables created by the admin role must stay usable by the runtime role.
+      const runtimeRole = decodeURIComponent(new URL(process.env.DATABASE_URL).username).replace(/"/g, '""');
+      await ADMIN.pool.query(`GRANT USAGE ON SCHEMA public TO "${runtimeRole}"`);
+      await ADMIN.pool.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "${runtimeRole}"`);
+      await ADMIN.pool.query(`ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO "${runtimeRole}"`);
+      console.log('Granted table access to the runtime database role.');
+    }
   } catch (e) {
     console.error('Database setup failed; account features will not work until this is fixed:', e.message);
   }
+  if (ADMIN !== DB) await ADMIN.pool.end().catch(() => {});
 } else console.error('DATABASE_URL is not set: account features will return 503.');
 
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8',
