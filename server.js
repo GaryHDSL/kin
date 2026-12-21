@@ -32,12 +32,11 @@ if (!DB) {
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0006_schema_repair.sql'));
     console.log('KIN database migrations completed and schema verified.');
   } catch (e) {
-    console.error('Required KIN database migrations failed. Check DATABASE_ADMIN_URL permissions:', e?.stack || e);
-    await Promise.allSettled([DB.pool.end(), migrationDB === DB ? Promise.resolve() : migrationDB.pool.end()]);
-    // Do not start a partially initialized application that cannot support accounts.
-    process.exit(1);
+    // Keep serving the site: exiting here turns a database permission problem into a full outage (502).
+    // Pages load; account features may error until DATABASE_ADMIN_URL (or the role's privileges) is fixed.
+    console.error('Required KIN database migrations failed. Check DATABASE_ADMIN_URL permissions:', e?.message || e);
   }
-  if (migrationDB !== DB) await migrationDB.pool.end();
+  if (migrationDB !== DB) await migrationDB.pool.end().catch(() => {});
 
   // Import existing public page content once. This uses the runtime connection,
   // not the elevated migration connection.
