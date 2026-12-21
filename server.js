@@ -29,6 +29,7 @@ if (!DB) {
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0004_google_oauth.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0007_password_reset_tokens.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0008_database_cms_foundation.sql'));
     // Run once more to fill columns on tables created by the base migrations.
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0006_schema_repair.sql'));
 
