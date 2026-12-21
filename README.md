@@ -68,7 +68,7 @@ Set `DATABASE_URL` in the server environment. For separate least-privilege runti
 npm install
 npm start
 ```
-The server listens on `PORT` (default 8080). PostgreSQL migrations run at startup through `DATABASE_ADMIN_URL` (or `DATABASE_URL` when no separate admin URL is configured). If the migration connection cannot create or alter the required schema, the server exits rather than starting with broken account features. Normal API requests continue to use `DATABASE_URL`. Existing public HTML main content, header and footer are imported once; subsequent admin edits are served from PostgreSQL.
+The server listens on `PORT` (default 8080). At startup, an idempotent schema-repair migration first fills missing columns on existing tables, the base migrations create missing tables, and the repair migration runs again to complete the schema. These migrations use `DATABASE_ADMIN_URL` (or `DATABASE_URL` when no separate admin URL is configured). If the migration connection cannot create or alter the required schema, the server exits rather than starting with broken account features. Normal API requests continue to use `DATABASE_URL`. Existing public HTML main content, header and footer are imported once; subsequent admin edits are served from PostgreSQL.
 
 ## Safety and deployment
 - Do not configure Supabase or Cloudflare D1 for this Railway/PlanetScale application.
