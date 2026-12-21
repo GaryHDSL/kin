@@ -1,4 +1,5 @@
 import {json,hashPassword,randomToken,sha256,setCookie} from '../../_lib/auth.js';
+import {sendAdminEmail} from '../../_lib/email.js';
 
 export async function onRequestPost({request,env}) {
   let data;
@@ -50,7 +51,13 @@ export async function onRequestPost({request,env}) {
     if(typeof env.DB.batch==='function') await env.DB.batch(statements);
     else for(const statement of statements) await statement.run();
 
-    return json({ok:true,status:'active',user:{full_name:name,email,role,status}},201,{'set-cookie':setCookie(token)});
+    const notification=await sendAdminEmail({
+      subject:'New KIN '+role+' registration',
+      text:'A new account registration was submitted.\n\nName: '+name+'\nEmail: '+email+'\nPhone: '+phone+'\nAccount type: '+role+'\nAgency / business: '+agency+'\nStatus: '+status,
+      replyTo:email
+    });
+
+    return json({ok:true,status:'active',email_sent:notification.sent,user:{full_name:name,email,role,status}},201,{'set-cookie':setCookie(token)});
   } catch(error) {
     const code=String(error?.code||'');
     const message=String(error?.message||error);
