@@ -1,0 +1,42 @@
+import {json,currentUser} from '../../_lib/auth.js';
+const TABLES={pages:{table:'content_pages',fields:['slug','title','page_type','body','hero_image_url','seo_title','seo_description','status','sort_order']},services:{table:'services',fields:['category','title','description','image_url','price_from','currency','status','sort_order']},products:{table:'products',fields:['category','sku','title','description','image_url','price','currency','stock_quantity','status']}};
+const admin=async(request,env)=>{const u=await currentUser(request,env);return u?.role==='admin'?u:null;};
+export async function onRequestGet({request,env}){
+ const user=await admin(request,env);if(!user)return json({error:'Administrator access required.'},403);
+ const [pages,services,products,jobs,users,applications,enquiries,quotes,invoices,testimonials]=await Promise.all([
+  env.DB.prepare('SELECT * FROM content_pages ORDER BY sort_order,slug').all(),
+  env.DB.prepare('SELECT * FROM services ORDER BY category,sort_order,title').all(),
+  env.DB.prepare('SELECT * FROM products ORDER BY category,title').all(),
+  env.DB.prepare('SELECT id,title,location,job_type,agreed_amount,status,assigned_engineer_id,created_at FROM engineering_jobs ORDER BY created_at DESC LIMIT 200').all(),
+  env.DB.prepare('SELECT id,full_name,email,phone,role,status,created_at FROM users ORDER BY created_at DESC LIMIT 300').all(),
+  env.DB.prepare('SELECT a.id,a.agency_name,a.application_status,a.created_at,u.full_name,u.email,u.phone FROM agent_applications a JOIN users u ON u.id=a.user_id ORDER BY a.created_at DESC').all(),
+  env.DB.prepare('SELECT id,full_name,email,phone,subject,message,status,created_at FROM enquiries ORDER BY created_at DESC LIMIT 200').all(),
+  env.DB.prepare('SELECT id,quote_number,user_id,status,total,currency,created_at FROM quotations ORDER BY created_at DESC LIMIT 100').all(),
+  env.DB.prepare('SELECT id,invoice_number,user_id,status,total,amount_paid,currency,due_date,created_at FROM invoices ORDER BY created_at DESC LIMIT 100').all(),
+  env.DB.prepare('SELECT id,display_name,project_title,testimonial,status,created_at FROM testimonials ORDER BY created_at DESC LIMIT 100').all()
+ ]);
+ return json({pages:pages.results,services:services.results,products:products.results,jobs:jobs.results,users:users.results,applications:applications.results,enquiries:enquiries.results,quotations:quotes.results,invoices:invoices.results,testimonials:testimonials.results});
+}
+export async function onRequestPost({request,env}){
+ const user=await admin(request,env);if(!user)return json({error:'Administrator access required.'},403);
+ let d;try{d=await request.json();}catch{return json({error:'Invalid request.'},400);}
+ const kind=String(d.kind||''),spec=TABLES[kind];if(!spec)return json({error:'Unsupported content type.'},400);
+ const values=spec.fields.map(k=>d[k]??(k==='status'?'draft':k==='currency'?'ZAR':k==='sort_order'?0:k==='stock_quantity'?0:''));
+ if(!String(d.title||'').trim())return json({error:'A title is required.'},400);
+ const id=crypto.randomUUID(),cols=['id',...spec.fields],marks=cols.map((_,i)=>'$'+(i+1)).join(',');
+ const result=await env.DB.pool.query('INSERT INTO '+spec.table+' ('+cols.join(',')+') VALUES ('+marks+') RETURNING id',[id,...values]);
+ await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,'create',?,?)").bind(crypto.randomUUID(),user.id,kind,id).run();
+ return json({ok:true,id},201);
+}
+export async function onRequestPut({request,env}){
+ const user=await admin(request,env);if(!user)return json({error:'Administrator access required.'},403);
+ let d;try{d=await request.json();}catch{return json({error:'Invalid request.'},400);}
+ const kind=String(d.kind||''),spec=TABLES[kind],id=String(d.id||'');if(!spec||!id)return json({error:'Invalid update.'},400);
+ const fields=spec.fields.filter(k=>Object.hasOwn(d,k));if(!fields.length)return json({error:'No editable fields supplied.'},400);
+ const sets=fields.map((k,i)=>k+'=$'+(i+1));
+ if(kind!=='products')sets.push('updated_at=now()');
+ const result=await env.DB.pool.query('UPDATE '+spec.table+' SET '+sets.join(',')+' WHERE id=$'+(fields.length+1)+' RETURNING id',[...fields.map(k=>d[k]),id]);
+ if(!result.rowCount)return json({error:'Record not found.'},404);
+ await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,'update',?,?)").bind(crypto.randomUUID(),user.id,kind,id).run();
+ return json({ok:true,id});
+}
