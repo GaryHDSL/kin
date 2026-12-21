@@ -41,7 +41,7 @@ export async function onRequestPost({request,env}){
   }
   return value;
  });
- if(!String(d.title||'').trim())return json({error:'A title is required.'},400);
+ if(!String(kind==='navigation'?d.label:d.title||'').trim())return json({error:kind==='navigation'?'A navigation label is required.':'A title is required.'},400);
  const id=crypto.randomUUID(),cols=['id',...spec.fields],marks=cols.map((_,i)=>'$'+(i+1)).join(',');
  const result=await env.DB.pool.query('INSERT INTO '+spec.table+' ('+cols.join(',')+') VALUES ('+marks+') RETURNING id',[id,...values]);
  await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,'create',?,?)").bind(crypto.randomUUID(),user.id,kind,id).run();
@@ -52,9 +52,21 @@ export async function onRequestPut({request,env}){
  let d;try{d=await request.json();}catch{return json({error:'Invalid request.'},400);}
  const kind=String(d.kind||''),spec=TABLES[kind],id=String(d.id||'');if(!spec||!id)return json({error:'Invalid update.'},400);
  const fields=spec.fields.filter(k=>Object.hasOwn(d,k));if(!fields.length)return json({error:'No editable fields supplied.'},400);
- const sets=fields.map((k,i)=>k+'=$'+(i+1));
+ const sets=fields.map((k,i)=>k+'=
+ const result=await env.DB.pool.query(
+  'UPDATE '+spec.table+' SET '+sets.join(',')+' WHERE id=$'+(fields.length+1)+' RETURNING id',
+  [...updateValues,id]
+ );
+ if(!result.rowCount)return json({error:'Record not found.'},404);
+ await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,'update',?,?)").bind(crypto.randomUUID(),user.id,kind,id).run();
+ return json({ok:true,id});
+}
++(i+1));
  sets.push('updated_at=now()');
- const updateValues=fields.map(k=>d[k]===''&&['price','price_from'].includes(k)?null:d[k]===''&&['sort_order','stock_quantity'].includes(k)?0:d[k]);
+ const updateValues=fields.map(k=>d[k]===''&&['price','price_from','parent_id'].includes(k)?null:d[k]===''&&['sort_order','stock_quantity'].includes(k)?0:d[k]);
+ if(kind==='pages'){
+  await env.DB.pool.query('INSERT INTO content_page_revisions(id,page_id,title,body,header_html,footer_html,seo_title,seo_description,changed_by) SELECT $1,id,title,body,header_html,footer_html,seo_title,seo_description,$2 FROM content_pages WHERE id=$3',[crypto.randomUUID(),user.id,id]);
+ }
  const result=await env.DB.pool.query(
   'UPDATE '+spec.table+' SET '+sets.join(',')+' WHERE id=$'+(fields.length+1)+' RETURNING id',
   [...updateValues,id]
