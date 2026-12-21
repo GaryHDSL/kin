@@ -9,7 +9,7 @@ export async function onRequestGet({request,env}){
   if(doc.user_id!==user.id&&user.role!=='admin')return json({error:'Forbidden.'},403);
   if(!doc.file_data)return json({error:'Document data unavailable.'},404);
   const name=String(doc.file_name).replace(/[\r\n"]/g,'_');
-  return new Response(doc.file_data,{headers:{'content-type':doc.mime_type,'content-disposition:'attachment; filename="'+name+'"','cache-control':'private, no-store'}});
+  return new Response(doc.file_data,{headers:{'content-type':doc.mime_type,'content-disposition':'attachment; filename="'+name+'"','cache-control':'private, no-store'}});
  }
  const rows=await env.DB.prepare(user.role==='admin'?'SELECT id,user_id,title,file_name,mime_type,file_size,purpose,created_at FROM documents ORDER BY created_at DESC LIMIT 300':'SELECT id,title,file_name,mime_type,file_size,purpose,created_at FROM documents WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(...(user.role==='admin'?[]:[user.id])).all();
  return json({documents:rows.results||[]});
