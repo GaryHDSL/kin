@@ -57,8 +57,15 @@ async function handleApi(req, res, url) {
     res.writeHead(mod ? 405 : 404, { 'content-type': 'application/json' });
     return res.end(JSON.stringify({ error: mod ? 'Method not allowed.' : 'Not found.' }));
   }
-  const chunks = [];
-  for await (const c of req) chunks.push(c);
+  const chunks = []; let bodySize = 0;
+  for await (const chunk of req) {
+    bodySize += chunk.length;
+    if (bodySize > 8 * 1024 * 1024) {
+      res.writeHead(413, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ error: 'Request body is too large. Document uploads are limited to 5 MB.' }));
+    }
+    chunks.push(chunk);
+  }
   const request = new Request(url, { method: req.method, headers: req.headers,
     body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
   const response = await handler({ request, env: { DB } });
