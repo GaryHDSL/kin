@@ -25,5 +25,5 @@ After the first deployment with these variables:
 3. The token can no longer be used after the first administrator has been created.
 4. Sign in at `/admin.html`.
 
-For Google sign-in, create a Google OAuth Web application and register the exact redirect URI configured in Railway. The client ID and secret belong only in Railway Variables.
+For Google sign-in, create a Google OAuth Web application and register the exact redirect URI configured in Railway. For the current Railway app URL, the callback is https://kin-production-3eac5611.up.railway.app/api/auth/google/callback. If you later switch the production domain, update both Google Cloud Console and GOOGLE_REDIRECT_URI. The client ID and secret belong only in Railway Variables.
 
