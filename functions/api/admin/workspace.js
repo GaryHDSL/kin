@@ -1,5 +1,5 @@
 import {json,currentUser} from '../../_lib/auth.js';
-const TABLES={pages:{table:'content_pages',fields:['slug','title','page_type','body','hero_image_url','seo_title','seo_description','status','sort_order']},services:{table:'services',fields:['category','title','description','image_url','price_from','currency','status','sort_order']},products:{table:'products',fields:['category','sku','title','description','image_url','price','currency','stock_quantity','status']}};
+const TABLES={pages:{table:'content_pages',fields:['slug','title','page_type','header_html','body','footer_html','hero_image_url','seo_title','seo_description','status','sort_order']},services:{table:'services',fields:['category','title','description','image_url','price_from','currency','status','sort_order']},products:{table:'products',fields:['category','sku','title','description','image_url','price','currency','stock_quantity','status']}};
 const admin=async(request,env)=>{const u=await currentUser(request,env);return u?.role==='admin'?u:null;};
 export async function onRequestGet({request,env}){
  const user=await admin(request,env);if(!user)return json({error:'Administrator access required.'},403);
