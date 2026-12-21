@@ -11,6 +11,22 @@ const DB = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
 if (DB) {
   await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql'));
   await migrate(DB, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
+  // Import existing public page content once so the CMS starts with the current site.
+  const privatePages = new Set(['admin','admin-setup','engineer-dashboard','client-dashboard','agent-dashboard','client-login','client-register','agent-register','reset-password','update-password']);
+  for (const entry of await fs.readdir(root, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+    const slug = entry.name === 'index.html' ? 'home' : entry.name.slice(0, -5);
+    if (privatePages.has(slug)) continue;
+    const html = await fs.readFile(path.join(root, entry.name), 'utf8');
+    const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || slug;
+    const body = html.match(/<main\\b[^>]*>([\\s\\S]*?)<\\/main>/i)?.[1] || '';
+    if (!body.trim()) continue;
+    await DB.pool.query(
+      "INSERT INTO content_pages(id,slug,title,page_type,body,status) VALUES($1,$2,$3,'website',$4,'published') ON CONFLICT(slug) DO NOTHING",
+      [crypto.randomUUID(), slug, title, body]
+    );
+  }
+  console.log('KIN website pages imported into the CMS.');
 } else console.error('DATABASE_URL is not set: account features will return 503.');
 
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8',
@@ -54,7 +70,16 @@ async function handleStatic(req, res, url) {
   const type = types[path.extname(file).toLowerCase()];
   if (!type) return notFound(res);
   try {
-    const data = await fs.readFile(file);
+    let data = await fs.readFile(file);
+    if (DB && path.extname(file).toLowerCase() === '.html') {
+      const slug = path.basename(file, '.html') === 'index' ? 'home' : path.basename(file, '.html');
+      const page = await DB.pool.query("SELECT title,body FROM content_pages WHERE slug=$1 AND status='published' LIMIT 1", [slug]);
+      if (page.rows[0]?.body) {
+        let html = data.toString('utf8');
+        html = html.replace(/<main\\b([^>]*)>[\\s\\S]*?<\\/main>/i, (_match, attrs) => '<main' + attrs + '>' + page.rows[0].body + '</main>');
+        data = Buffer.from(html);
+      }
+    }
     res.writeHead(200, { 'content-type': type });
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch { notFound(res); }
