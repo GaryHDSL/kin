@@ -18,7 +18,7 @@ function render(){
  if(['pages','services','products','jobs','users','applications','enquiries','finance','testimonials','notifications','properties','documents','requests'].includes(tab)){
   html+='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Record</th><th>Details</th><th>Status</th><th>Action</th></tr></thead><tbody>'+arr.map(x=>{
    const name=x.title||x.full_name||x.display_name||x.number||x.subject||x.agency_name||x.id;
-   const details=x.slug||x.email||x.location||x.total||x.message||x.category||x.created_at||'';
+   const details=x.file_name||x.slug||x.email||x.location||x.total||x.message||x.category||x.created_at||'';
    const status=x.status||x.application_status||'';
    let action='';
    if(cols[tab])action='<button class="admin-action" data-edit="'+esc(x.id)+'">Edit</button>';
