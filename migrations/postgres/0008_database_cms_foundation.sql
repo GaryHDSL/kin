@@ -35,6 +35,16 @@ CREATE TABLE IF NOT EXISTS site_navigation (
 );
 CREATE INDEX IF NOT EXISTS idx_site_navigation_menu ON site_navigation(menu_key, is_active, sort_order);
 
+INSERT INTO site_navigation(id,menu_key,label,url,target,sort_order,is_active) VALUES
+  ('kin-nav-home','main','HOME','index.html','_self',10,TRUE),
+  ('kin-nav-buy','main','BUY','properties-sale.html','_self',20,TRUE),
+  ('kin-nav-rent','main','RENT','properties-rent.html','_self',30,TRUE),
+  ('kin-nav-sell','main','SELL','sell.html','_self',40,TRUE),
+  ('kin-nav-renovate','main','RENOVATE','renovations.html','_self',50,TRUE),
+  ('kin-nav-build','main','BUILD','construction.html','_self',60,TRUE),
+  ('kin-nav-modern-homes','main','MODERN HOMES','modern-homes.html','_self',70,TRUE)
+ON CONFLICT(id) DO NOTHING;
+
 ALTER TABLE media_assets
   ADD COLUMN IF NOT EXISTS mime_type TEXT NOT NULL DEFAULT '',
   ADD COLUMN IF NOT EXISTS file_size INTEGER NOT NULL DEFAULT 0,
