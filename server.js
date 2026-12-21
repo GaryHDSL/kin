@@ -127,6 +127,13 @@ async function handleStatic(req, res, url) {
         data = Buffer.from(html);
       }
     } catch (e) { console.error('CMS page lookup failed, serving the static file:', e.message); }
+    if (path.extname(file).toLowerCase() === '.html' && req.method !== 'HEAD') {
+      let html = data.toString('utf8');
+      if (!html.includes('js/site-chrome.js')) {
+        html = html.replace(/<\\/body>/i, '<script src="js/site-chrome.js" defer></script></body>');
+      }
+      data = Buffer.from(html);
+    }
     res.writeHead(200, { 'content-type': type });
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch { notFound(res); }
