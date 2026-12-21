@@ -1,4 +1,5 @@
 import {json,currentUser} from '../_lib/auth.js';
+import {notifyAdmins} from '../_lib/notifications.js';
 
 export async function onRequestPost({request,env}) {
   const user=await currentUser(request,env);
@@ -10,6 +11,7 @@ export async function onRequestPost({request,env}) {
   try {
     await env.DB.prepare("INSERT INTO agent_applications(id,user_id,agency_name,application_status) VALUES(?,?,?,'pending')")
       .bind(crypto.randomUUID(),user.id,agency).run();
+    await notifyAdmins(env.DB,'New agent application',user.full_name+' submitted an agent application for '+agency+'.');
     return json({ok:true,status:'pending'},201);
   } catch(error) {
     if(error?.code==='23505'||/unique/i.test(String(error?.message||''))) {
