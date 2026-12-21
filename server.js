@@ -12,6 +12,7 @@ if (DB) {
   await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql'));
   await migrate(DB, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
   await migrate(DB, path.join(root, 'migrations/postgres/0003_private_documents.sql'));
+  await migrate(DB, path.join(root, 'migrations/postgres/0004_google_oauth.sql'));
   // Import existing public page content once so the CMS starts with the current site.
   const privatePages = new Set(['admin','admin-setup','engineer-dashboard','client-dashboard','agent-dashboard','client-login','client-register','agent-register','reset-password','update-password']);
   for (const entry of await fs.readdir(root, { withFileTypes: true })) {
