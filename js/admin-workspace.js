@@ -19,7 +19,7 @@ function render(){
   html+='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Record</th><th>Details</th><th>Status</th><th>Action</th></tr></thead><tbody>'+arr.map(x=>{
    const name=x.title||x.label||x.full_name||x.display_name||x.number||x.subject||x.agency_name||x.id;
    const details=x.file_name||x.slug||x.media_url||x.url||x.email||x.location||x.total||x.message||x.category||x.created_at||'';
-   const status=x.status||x.application_status||(x.is_active?'active':'inactive')||x.media_type||'';
+   const status=x.status||x.application_status||(typeof x.is_active==='boolean'?(x.is_active?'active':'inactive'):(x.media_type||''));
    let action='';
    if(cols[tab])action='<button class="admin-action" data-edit="'+esc(x.id)+'">Edit</button>';
    if(tab==='requests'){const engineers=(state.users||[]).filter(u=>u.role==='engineer'&&u.status==='active');action='<select data-request-status="'+esc(x.id)+'">'+['new','reviewing','quoted','in_progress','completed','cancelled'].map(s=>'<option value="'+s+'" '+(x.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select> <select data-request-engineer="'+esc(x.id)+'"><option value="">Unassigned</option>'+engineers.map(u=>'<option value="'+esc(u.id)+'" '+(x.assigned_to===u.id?'selected':'')+'>'+esc(u.full_name)+'</option>').join('')+'</select> <button class="admin-action" data-request-update="'+esc(x.id)+'">Save</button>';}
