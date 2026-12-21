@@ -42,9 +42,10 @@ async function handleApi(req, res, url) {
   const request = new Request(url, { method: req.method, headers: req.headers,
     body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
   const response = await handler({ request, env: { DB } });
-  const headers = {};
-  for (const [k, v] of response.headers) headers[k] = v;
-  res.writeHead(response.status, headers);
+  const headers = [];
+  for (const [k, v] of response.headers) if (k !== 'set-cookie') headers.push([k, v]);
+  for (const c of response.headers.getSetCookie()) headers.push(['set-cookie', c]);
+  res.writeHead(response.status, headers.flat());
   res.end(Buffer.from(await response.arrayBuffer()));
 }
 
