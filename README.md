@@ -24,7 +24,8 @@ Keep all secrets in Railway Variables, never in the repository or browser code.
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 | `GOOGLE_REDIRECT_URI` | Exact OAuth callback URL ending in `/api/auth/google/callback` |
 | `OPENAI_API_KEY` | Optional key to activate the website's knowledge-grounded AI assistant |
-| `OPENAI_MODEL` | Optional Responses API model; defaults to `gpt-4.1-mini` |\n| `RESEND_API_KEY` | Resend API key used to deliver KIN enquiry and application notifications. |\n| `KIN_EMAIL_FROM` | Sender identity verified in Resend, e.g. `PLACE 2 FIND PROPERTIES <notifications@your-verified-domain>`; use your own verified domain. |
+| `OPENAI_MODEL` | Optional Responses API model; defaults to `gpt-4.1-mini` |
+| `RESEND_API_KEY` | Resend API key used to deliver KIN enquiry and application notifications. |\n| `KIN_EMAIL_FROM` | Sender identity verified in Resend, e.g. `PLACE 2 FIND PROPERTIES <notifications@your-verified-domain>`; use your own verified domain. |
 
 Generate a one-time administrator token on a computer with Node.js:
 ```powershell
