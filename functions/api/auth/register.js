@@ -23,7 +23,8 @@ export async function onRequestPost({request,env}) {
   try {
     const id=crypto.randomUUID();
     const passwordHash=await hashPassword(password);
-    const status=role==='client'?'active':'pending';
+    // Every role is active immediately after signup; administrators can disable accounts later.
+    const status='active';
     const statements=[
       env.DB.prepare('INSERT INTO users(id,full_name,email,phone,password_hash,role,status) VALUES(?,?,?,?,?,?,?)')
         .bind(id,name,email,phone,passwordHash,role,status)
@@ -32,7 +33,7 @@ export async function onRequestPost({request,env}) {
     let token=null;
     if(role==='agent') {
       statements.push(
-        env.DB.prepare("INSERT INTO agent_applications(id,user_id,agency_name,application_status) VALUES(?,?,?,'pending')")
+        env.DB.prepare("INSERT INTO agent_applications(id,user_id,agency_name,application_status) VALUES(?,?,?,'approved')")
           .bind(crypto.randomUUID(),id,agency)
       );
     }
@@ -49,15 +50,6 @@ export async function onRequestPost({request,env}) {
     if(typeof env.DB.batch==='function') await env.DB.batch(statements);
     else for(const statement of statements) await statement.run();
 
-    if(status==='pending') {
-      return json({
-        ok:true,status:'pending',
-        user:{full_name:name,email,role,status},
-        message:role==='agent'
-          ?'Your agent application has been submitted for administrator approval.'
-          :'Your engineer access request has been submitted for administrator approval.'
-      },201);
-    }
     return json({ok:true,status:'active',user:{full_name:name,email,role,status}},201,{'set-cookie':setCookie(token)});
   } catch(error) {
     const code=String(error?.code||'');
