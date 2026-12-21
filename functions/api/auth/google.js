@@ -11,5 +11,5 @@ export async function onRequestGet({request,env}){
  target.searchParams.set('client_id',clientId);target.searchParams.set('redirect_uri',callback);
  target.searchParams.set('response_type','code');target.searchParams.set('scope','openid email profile');
  target.searchParams.set('state',state);target.searchParams.set('prompt','select_account');
- return Response.redirect(target.toString(),302);
+ return new Response(null,{status:302,headers:{location:target.toString(),'set-cookie':'kin_oauth_state='+encodeURIComponent(state)+'; Path=/api/auth/google; Max-Age=600; HttpOnly; Secure; SameSite=Lax','cache-control':'no-store'}});
 }
