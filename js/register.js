@@ -29,3 +29,7 @@ form.addEventListener('submit', async event => {
     message.className = 'form-message error';
   }
 });
+
+const googleErrors={google_unavailable:'Google sign-in is not available yet.',google_cancelled:'Google sign-in was cancelled.',google_failed:'Google sign-in failed. Please try again.',google_unverified:'Your Google email is not verified.',account_inactive:'This account is not active.'};
+const googleError=googleErrors[new URLSearchParams(location.search).get('error')];
+if(googleError){const m=document.getElementById('message');m.textContent=googleError;m.className='form-message error';}

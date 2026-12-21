@@ -1,0 +1,59 @@
+import {randomToken, sha256, setCookie} from '../../../_lib/auth.js';
+import {redirectUri, STATE_COOKIE} from '../../../_lib/google.js';
+
+const redirect = (to, extra = []) => {
+  const headers = new Headers({location: to, 'cache-control': 'no-store'});
+  for (const c of extra) headers.append('set-cookie', c);
+  return new Response(null, {status: 302, headers});
+};
+const clearState = `${STATE_COOKIE}=; Path=/api/auth/google; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+
+// GET /api/auth/google/callback  -> Google sends the user back here with ?code&state.
+// Signs in the user with the matching verified email, or creates a client account.
+export async function onRequestGet({request,env}) {
+  const url = new URL(request.url);
+  const cookie = (request.headers.get('cookie') || '').split(';').map(x => x.trim()).find(x => x.startsWith(STATE_COOKIE + '='));
+  const [savedState, from = 'client-login.html'] = decodeURIComponent(cookie?.slice(STATE_COOKIE.length + 1) || '').split('.');
+  const fail = code => redirect(`/${from}?error=${code}`, [clearState]);
+
+  if (url.searchParams.get('error')) return fail('google_cancelled');
+  const code = url.searchParams.get('code');
+  if (!code || !savedState || url.searchParams.get('state') !== savedState) return fail('google_failed');
+  if (!env.DB) return fail('google_failed');
+
+  try {
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: {'content-type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({
+        code, grant_type: 'authorization_code', redirect_uri: redirectUri(request),
+        client_id: env.GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID,
+        client_secret: env.GOOGLE_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET
+      })
+    });
+    if (!tokenRes.ok) { console.error('Google token exchange failed:', tokenRes.status, await tokenRes.text()); return fail('google_failed'); }
+    const {access_token} = await tokenRes.json();
+    const infoRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {headers: {authorization: 'Bearer ' + access_token}});
+    if (!infoRes.ok) return fail('google_failed');
+    const info = await infoRes.json();
+    const email = String(info.email || '').trim().toLowerCase();
+    if (!email || info.email_verified !== true) return fail('google_unverified');
+
+    let user = await env.DB.prepare('SELECT id,full_name,email,role,status FROM users WHERE lower(email)=?').bind(email).first();
+    if (user && user.status !== 'active') return fail('account_inactive');
+    if (!user) {
+      const id = crypto.randomUUID();
+      const name = String(info.name || email.split('@')[0]).trim();
+      // 'google$' is not a valid password hash, so password sign-in stays impossible until a password is set.
+      await env.DB.prepare("INSERT INTO users(id,full_name,email,phone,password_hash,role,status) VALUES(?,?,?,'','google$','client','active')").bind(id, name, email).run();
+      user = {id, role: 'client'};
+    }
+    const token = randomToken();
+    await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,csrf_token,expires_at) VALUES(?,?,?,?,datetime('now','+7 days'))")
+      .bind(crypto.randomUUID(), user.id, await sha256(token), randomToken()).run();
+    return redirect(user.role === 'agent' ? '/agent-dashboard.html' : '/client-dashboard.html', [setCookie(token), clearState]);
+  } catch (error) {
+    console.error('Google sign-in failed:', error?.stack || error);
+    return fail('google_failed');
+  }
+}
