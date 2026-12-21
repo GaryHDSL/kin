@@ -3,7 +3,7 @@ const TABLES={pages:{table:'content_pages',fields:['slug','title','page_type','h
 const admin=async(request,env)=>{const u=await currentUser(request,env);return u?.role==='admin'?u:null;};
 export async function onRequestGet({request,env}){
  const user=await admin(request,env);if(!user)return json({error:'Administrator access required.'},403);
- const [pages,services,products,jobs,users,applications,enquiries,quotes,invoices,testimonials,notifications,properties]=await Promise.all([
+ const [pages,services,products,jobs,users,applications,enquiries,quotes,invoices,testimonials,notifications,properties,documents]=await Promise.all([
   env.DB.prepare('SELECT * FROM content_pages ORDER BY sort_order,slug').all(),
   env.DB.prepare('SELECT * FROM services ORDER BY category,sort_order,title').all(),
   env.DB.prepare('SELECT * FROM products ORDER BY category,title').all(),
@@ -15,9 +15,10 @@ export async function onRequestGet({request,env}){
   env.DB.prepare('SELECT id,invoice_number,user_id,status,total,amount_paid,currency,due_date,created_at FROM invoices ORDER BY created_at DESC LIMIT 100').all(),
   env.DB.prepare('SELECT id,display_name,project_title,testimonial,status,created_at FROM testimonials ORDER BY created_at DESC LIMIT 100').all(),
   env.DB.prepare("SELECT id,title,message,status,link_url,created_at FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(user.id).all(),
-  env.DB.prepare("SELECT p.id,p.title,p.price,p.currency,p.suburb,p.city,p.status,p.created_at,u.full_name AS owner_name,u.phone AS owner_phone FROM properties p LEFT JOIN users u ON u.id=p.owner_id ORDER BY p.created_at DESC LIMIT 200").all()
+  env.DB.prepare("SELECT p.id,p.title,p.price,p.currency,p.suburb,p.city,p.status,p.created_at,u.full_name AS owner_name,u.phone AS owner_phone FROM properties p LEFT JOIN users u ON u.id=p.owner_id ORDER BY p.created_at DESC LIMIT 200").all(),
+  env.DB.prepare('SELECT id,user_id,title,file_name,mime_type,file_size,purpose,created_at FROM documents ORDER BY created_at DESC LIMIT 300').all()
  ]);
- return json({pages:pages.results,services:services.results,products:products.results,jobs:jobs.results,users:users.results,applications:applications.results,enquiries:enquiries.results,quotations:quotes.results,invoices:invoices.results,testimonials:testimonials.results,notifications:notifications.results,properties:properties.results});
+ return json({pages:pages.results,services:services.results,products:products.results,jobs:jobs.results,users:users.results,applications:applications.results,enquiries:enquiries.results,quotations:quotes.results,invoices:invoices.results,testimonials:testimonials.results,notifications:notifications.results,properties:properties.results,documents:documents.results});
 }
 export async function onRequestPost({request,env}){
  const user=await admin(request,env);if(!user)return json({error:'Administrator access required.'},403);
