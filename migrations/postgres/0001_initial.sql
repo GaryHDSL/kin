@@ -1,7 +1,7 @@
 -- PostgreSQL (PlanetScale Postgres) port of ../0001_initial.sql
 BEGIN;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id            TEXT PRIMARY KEY,
   full_name     TEXT NOT NULL,
   email         TEXT NOT NULL,
@@ -13,9 +13,9 @@ CREATE TABLE users (
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 -- case-insensitive unique email (replaces SQLite COLLATE NOCASE)
-CREATE UNIQUE INDEX idx_users_email_lower ON users (lower(email));
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (lower(email));
 
-CREATE TABLE sessions (
+CREATE TABLE IF NOT EXISTS sessions (
   id         TEXT PRIMARY KEY,
   user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   token_hash TEXT NOT NULL UNIQUE,
@@ -23,9 +23,9 @@ CREATE TABLE sessions (
   expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_sessions_user ON sessions (user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
 
-CREATE TABLE properties (
+CREATE TABLE IF NOT EXISTS properties (
   id            TEXT PRIMARY KEY,
   owner_id      TEXT REFERENCES users(id) ON DELETE SET NULL,
   title         TEXT NOT NULL,
@@ -43,9 +43,12 @@ CREATE TABLE properties (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_properties_public ON properties (status, listing_type);
+ALTER TABLE properties ADD COLUMN IF NOT EXISTS address TEXT NOT NULL DEFAULT '';
+ALTER TABLE properties ADD COLUMN IF NOT EXISTS features TEXT NOT NULL DEFAULT '';
+ALTER TABLE properties ADD COLUMN IF NOT EXISTS image_urls TEXT NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS idx_properties_public ON properties (status, listing_type);
 
-CREATE TABLE enquiries (
+CREATE TABLE IF NOT EXISTS enquiries (
   id          TEXT PRIMARY KEY,
   user_id     TEXT REFERENCES users(id) ON DELETE SET NULL,
   property_id TEXT REFERENCES properties(id) ON DELETE SET NULL,
@@ -57,9 +60,9 @@ CREATE TABLE enquiries (
   status      TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','reviewing','responded','closed')),
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_enquiries_status ON enquiries (status);
+CREATE INDEX IF NOT EXISTS idx_enquiries_status ON enquiries (status);
 
-CREATE TABLE agent_applications (
+CREATE TABLE IF NOT EXISTS agent_applications (
   id                 TEXT PRIMARY KEY,
   user_id            TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
   agency_name        TEXT NOT NULL DEFAULT '',

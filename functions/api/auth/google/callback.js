@@ -51,7 +51,8 @@ export async function onRequestGet({request,env}) {
     const token = randomToken();
     await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,csrf_token,expires_at) VALUES(?,?,?,?,datetime('now','+7 days'))")
       .bind(crypto.randomUUID(), user.id, await sha256(token), randomToken()).run();
-    return redirect(user.role === 'agent' ? '/agent-dashboard.html' : '/client-dashboard.html', [setCookie(token), clearState]);
+    const destination = user.role === 'admin' ? '/admin.html' : user.role === 'agent' ? '/agent-dashboard.html' : user.role === 'engineer' ? '/engineer-dashboard.html' : '/client-dashboard.html';
+    return redirect(destination, [setCookie(token), clearState]);
   } catch (error) {
     console.error('Google sign-in failed:', error?.stack || error);
     return fail('google_failed');

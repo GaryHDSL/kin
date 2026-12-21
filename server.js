@@ -1,5 +1,4 @@
-// Node server: serves the static site and runs functions/api/* against Postgres.
-// The route handlers were written for Cloudflare Pages ({request, env}); db.js gives them env.DB on top of pg.
+// Node server: serves the static site and runs functions/api/* against PlanetScale Postgres.
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -11,8 +10,33 @@ const port = Number(process.env.PORT || 8080);
 const DB = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
 if (DB) {
   // A database problem must not take the whole site down: log it and keep serving pages.
-  try { await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql')); }
-  catch (e) { console.error('Database setup failed; account features will not work until this is fixed:', e.message); }
+  try {
+    await migrate(DB, path.join(root, 'migrations/postgres/0001_initial.sql'));
+    await migrate(DB, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
+    await migrate(DB, path.join(root, 'migrations/postgres/0003_private_documents.sql'));
+    await migrate(DB, path.join(root, 'migrations/postgres/0004_google_oauth.sql'));
+    await migrate(DB, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
+    // Import existing public page content once so the CMS starts with the current site.
+    const privatePages = new Set(['admin','admin-setup','engineer-dashboard','client-dashboard','agent-dashboard','client-login','client-register','agent-register','reset-password','update-password']);
+    for (const entry of await fs.readdir(root, { withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+      const slug = entry.name === 'index.html' ? 'home' : entry.name.slice(0, -5);
+      if (privatePages.has(slug)) continue;
+      const html = await fs.readFile(path.join(root, entry.name), 'utf8');
+      const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || slug;
+      const body = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
+      const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] || '';
+      const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0] || '';
+      if (!body.trim()) continue;
+      await DB.pool.query(
+        "INSERT INTO content_pages(id,slug,title,page_type,body,header_html,footer_html,status) VALUES($1,$2,$3,'website',$4,$5,$6,'published') ON CONFLICT(slug) DO NOTHING",
+        [crypto.randomUUID(), slug, title, body, header, footer]
+      );
+    }
+    console.log('KIN website pages imported into the CMS.');
+  } catch (e) {
+    console.error('Database setup failed; account features will not work until this is fixed:', e.message);
+  }
 } else console.error('DATABASE_URL is not set: account features will return 503.');
 
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8',
@@ -20,7 +44,6 @@ const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=ut
   '.webp':'image/webp', '.gif':'image/gif', '.ico':'image/x-icon', '.txt':'text/plain; charset=utf-8',
   '.xml':'application/xml', '.woff2':'font/woff2', '.woff':'font/woff', '.mp4':'video/mp4' };
 const blocked = /^\/(functions|migrations|node_modules|\.git)(\/|$)|^\/(server|db)\.js$|^\/package(-lock)?\.json$/;
-
 const routes = new Map();
 async function loadRoute(p) {
   if (!routes.has(p)) {
@@ -32,7 +55,6 @@ async function loadRoute(p) {
   }
   return routes.get(p);
 }
-
 async function handleApi(req, res, url) {
   const mod = await loadRoute(url.pathname.replace(/\/+$/, ''));
   const handler = mod?.[`onRequest${req.method[0] + req.method.slice(1).toLowerCase()}`];
@@ -40,18 +62,24 @@ async function handleApi(req, res, url) {
     res.writeHead(mod ? 405 : 404, { 'content-type': 'application/json' });
     return res.end(JSON.stringify({ error: mod ? 'Method not allowed.' : 'Not found.' }));
   }
-  const chunks = [];
-  for await (const c of req) chunks.push(c);
+  const chunks = []; let bodySize = 0;
+  for await (const chunk of req) {
+    bodySize += chunk.length;
+    if (bodySize > 8 * 1024 * 1024) {
+      res.writeHead(413, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ error: 'Request body is too large. Document uploads are limited to 5 MB.' }));
+    }
+    chunks.push(chunk);
+  }
   const request = new Request(url, { method: req.method, headers: req.headers,
     body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
   const response = await handler({ request, env: { DB } });
   const headers = [];
   for (const [k, v] of response.headers) if (k !== 'set-cookie') headers.push([k, v]);
-  for (const c of response.headers.getSetCookie()) headers.push(['set-cookie', c]);
+  for (const cookie of response.headers.getSetCookie()) headers.push(['set-cookie', cookie]);
   res.writeHead(response.status, headers.flat());
   res.end(Buffer.from(await response.arrayBuffer()));
 }
-
 async function handleStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
   if (p.endsWith('/')) p += 'index.html';
@@ -60,13 +88,53 @@ async function handleStatic(req, res, url) {
   const type = types[path.extname(file).toLowerCase()];
   if (!type) return notFound(res);
   try {
-    const data = await fs.readFile(file);
+    let data = await fs.readFile(file);
+    if (DB && path.extname(file).toLowerCase() === '.html') try {
+      const slug = path.basename(file, '.html') === 'index' ? 'home' : path.basename(file, '.html');
+      const page = await DB.pool.query("SELECT title,seo_title,seo_description,body,header_html,footer_html FROM content_pages WHERE slug=$1 AND status='published' LIMIT 1", [slug]);
+      if (page.rows[0]?.body) {
+        let html = data.toString('utf8');
+        html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => '<title>' + (page.rows[0].seo_title || page.rows[0].title) + '</title>');
+        if (page.rows[0].seo_description) {
+          const meta = '<meta name="description" content="' + String(page.rows[0].seo_description).replace(/[&"<>]/g, '') + '">';
+          if (/<meta\s+name=["']description["']/i.test(html)) html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, meta);
+          else html = html.replace(/<\/head>/i, meta + '</head>');
+        }
+        html = html.replace(/<main\b([^>]*)>[\s\S]*?<\/main>/i, (_match, attrs) => '<main' + attrs + '>' + page.rows[0].body + '</main>');
+        if (page.rows[0].header_html) html = html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i, () => page.rows[0].header_html);
+        if (page.rows[0].footer_html) html = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/i, () => page.rows[0].footer_html);
+        if (slug === 'agricultural-machinery') {
+          const [serviceRows, productRows] = await Promise.all([
+            DB.pool.query("SELECT title,description,image_url,price_from,currency FROM services WHERE status='active' AND (category ILIKE '%farm%' OR category ILIKE '%agri%' OR category ILIKE '%engineering%') ORDER BY sort_order,title LIMIT 30"),
+            DB.pool.query("SELECT title,description,image_url,price,currency,stock_quantity FROM products WHERE status='active' AND (category ILIKE '%farm%' OR category ILIKE '%agri%') ORDER BY title LIMIT 60")
+          ]);
+          const services = serviceRows.rows.map(item => '<article style="background:#fff;padding:18px;border:1px solid #e0e9e2;border-radius:12px">' +
+            (item.image_url && /^https:\/\//i.test(item.image_url) ? '<img src="' + escapeHtml(item.image_url) + '" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:8px">' : '') +
+            '<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.description) + '</p>' +
+            (item.price_from != null ? '<strong>From ' + escapeHtml(item.currency || 'ZAR') + ' ' + Number(item.price_from).toLocaleString('en-ZA') + '</strong>' : '') +
+            '<p><a href="contact.html?enquiry=' + encodeURIComponent(item.title) + '">Request a quotation ↗</a></p></article>').join('');
+          const products = productRows.rows.map(item => '<article style="background:#fff;padding:18px;border:1px solid #e0e9e2;border-radius:12px">' +
+            (item.image_url && /^https:\/\//i.test(item.image_url) ? '<img src="' + escapeHtml(item.image_url) + '" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:8px">' : '') +
+            '<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.description) + '</p>' +
+            (item.price != null ? '<strong>' + escapeHtml(item.currency || 'ZAR') + ' ' + Number(item.price).toLocaleString('en-ZA') + '</strong>' : '<strong>Price on request</strong>') +
+            '<p>' + (Number(item.stock_quantity) > 0 ? 'Stock recorded: ' + Number(item.stock_quantity) : 'Availability confirmed on request') + '</p>' +
+            '<p><a href="contact.html?enquiry=' + encodeURIComponent(item.title) + '">Enquire about this part ↗</a></p></article>').join('');
+          let catalogue = '';
+          if (services) catalogue += '<section style="max-width:1180px;margin:36px auto;padding:28px"><h2>Farm engineering services</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">' + services + '</div></section>';
+          if (products) catalogue += '<section style="max-width:1180px;margin:36px auto;padding:28px"><h2>Farm spare parts & products</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">' + products + '</div></section>';
+          if (catalogue) html = html.replace(/<\/main>/i, catalogue + '</main>');
+        }
+        data = Buffer.from(html);
+      }
+    } catch (e) { console.error('CMS page lookup failed, serving the static file:', e.message); }
     res.writeHead(200, { 'content-type': type });
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch { notFound(res); }
 }
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
 function notFound(res) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); }
-
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
