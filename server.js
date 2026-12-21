@@ -117,6 +117,16 @@ async function handleApi(req, res, url) {
 async function handleStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
   if (p.endsWith('/')) p += 'index.html';
+  // Support clean page URLs such as /client-login while retaining the
+  // existing .html files as the canonical static assets. Only resolve a
+  // clean path when its matching HTML file exists; APIs are handled earlier.
+  if (!path.extname(p)) {
+    const cleanPage = path.join(root, p + '.html');
+    try {
+      await fs.access(cleanPage);
+      p += '.html';
+    } catch {}
+  }
   const file = path.join(root, p);
   if (!file.startsWith(root + path.sep) || blocked.test(p) || p.split('/').some(s => s.startsWith('.'))) return notFound(res);
   const type = types[path.extname(file).toLowerCase()];
