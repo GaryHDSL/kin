@@ -13,7 +13,7 @@ export async function onRequestPost({request,env}) {
   const agency=String(data.agency_name||'').trim();
 
   if(name.length<2)return json({error:'Enter your full name.'},400);
-  if(!/^\\S+@\\S+\\.\\S+$/.test(email))return json({error:'Enter a valid email address.'},400);
+  if(!/^\S+@\S+\.\S+$/.test(email))return json({error:'Enter a valid email address.'},400);
   if(password.length<10)return json({error:'Use a password of at least 10 characters.'},400);
   if(!['client','agent','engineer'].includes(role))return json({error:'Choose one valid account type.'},400);
   if(role==='agent'&&!agency)return json({error:'Enter your agency or business name.'},400);
