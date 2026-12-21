@@ -1,11 +1,11 @@
-# KIN — Place to Find Properties
+# PLACE 2 FIND PROPERTIES
 
-KIN is the property discovery, farming and engineering services platform operated under Core Webber. All application code and data workflows live in this repository.
+PLACE 2 FIND PROPERTIES is the property discovery, farming and engineering services platform operated under Core Webber. All application code and data workflows live in this repository.
 
 ## Production architecture
 - Runtime: Node.js HTTP server on Railway.
 - Database: PlanetScale PostgreSQL, accessed server-side through the private `DATABASE_URL` variable.
-- Frontend: HTML, CSS and browser JavaScript served by the KIN application.
+- Frontend: HTML, CSS and browser JavaScript served by the PLACE 2 FIND PROPERTIES application.
 - API handlers: `functions/api/`.
 - Authentication: PBKDF2 password hashing, HTTP-only sessions and optional Google OAuth.
 - CMS: public page title, navigation/header, main content and footer are imported into PostgreSQL on first start and rendered from the database.
@@ -18,12 +18,12 @@ Keep all secrets in Railway Variables, never in the repository or browser code.
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | PlanetScale PostgreSQL connection string |
-| `ADMIN_EMAIL` | First administrator email; defaults to the agreed KIN administrator email |
+| `ADMIN_EMAIL` | First administrator email; defaults to the agreed administrator email |
 | `ADMIN_SETUP_TOKEN` | One-time secret for creating the first administrator; generate a random 32-byte token |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
 | `GOOGLE_REDIRECT_URI` | Exact OAuth callback URL ending in `/api/auth/google/callback` |
-| `OPENAI_API_KEY` | Optional key to activate the KIN knowledge-grounded AI assistant |
+| `OPENAI_API_KEY` | Optional key to activate the website's knowledge-grounded AI assistant |
 | `OPENAI_MODEL` | Optional Responses API model; defaults to `gpt-4.1-mini` |
 
 Generate a one-time administrator token on a computer with Node.js:
@@ -43,7 +43,7 @@ For Google sign-in, create a Google OAuth Web application and register the exact
 ## Main platform areas
 - Public property pages and property search.
 - Database-managed website pages, navigation and footer.
-- Client portal: enquiries, renovations, materials-credit requests, moving requests, private CV/profile documents and KIN AI assistant.
+- Client portal: enquiries, renovations, materials-credit requests, moving requests, private CV/profile documents and website AI assistant.
 - Agent portal: agent application, administrator approval, property submissions, listing review and private documents.
 - Engineer portal: open job board, atomic one-click job acceptance, assigned-job locking, completion, quotation and invoice generation, and a R25,000 earnings target calculator.
 - Administrator portal: CMS, users and roles, properties, agent approvals, client requests, services, farm parts/products, engineering jobs, documents, enquiries, quotes, invoices, testimonials and notifications.
