@@ -11,7 +11,7 @@ async function sendEmail({to,subject,text,html,replyTo}) {
     const response=await fetch('https://api.resend.com/emails',{
       method:'POST',
       headers:{authorization:'Bearer '+apiKey,'content-type':'application/json'},
-      body:JSON.stringify({from,to:[to||NOTIFY_TO],subject:String(subject||'PLACE 2 FIND PROPERTIES').slice(0,180),text:String(text||'').slice(0,18000),...(html?{html:String(html).slice(0,30000)}:{}),...(replyTo&&/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(replyTo)?{reply_to:replyTo}:{})})
+      body:JSON.stringify({from,to:[to||NOTIFY_TO],subject:String(subject||'PLACE 2 FIND PROPERTIES').slice(0,180),text:String(text||'').slice(0,18000),...(html?{html:String(html).slice(0,30000)}:{}),...(replyTo&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyTo)?{reply_to:replyTo}:{})})
     });
     if(!response.ok) {
       const detail=await response.text().catch(()=>'');
