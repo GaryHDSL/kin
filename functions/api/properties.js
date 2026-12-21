@@ -33,10 +33,15 @@ export async function onRequestPost({request,env}) {
   if(title.length<5||title.length>160||!['sale','rent'].includes(listingType)||!Number.isFinite(price)||price<=0||!suburb||!city||description.length<20){
     return json({error:'Complete the title, listing type, positive price, suburb, city and a description of at least 20 characters.'},400);
   }
-  const imageText=String(data.image_urls||data.image_url||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  const validImages=imageText.filter(x=>/^https:\/\//i.test(x));\n  const imageUrl=validImages[0]||'';\n  const address=String(data.address||'').trim();\n  const features=String(data.features||'').trim();
+  const imageText=String(data.image_urls||data.image_url||'').split(/\r?
+/).map(x=>x.trim()).filter(Boolean);
+  const validImages=imageText.filter(x=>/^https:\/\//i.test(x));
+  const imageUrl=validImages[0]||'';
+  const address=String(data.address||'').trim();
+  const features=String(data.features||'').trim();
   const id=crypto.randomUUID();
   await env.DB.prepare("INSERT INTO properties(id,owner_id,title,description,listing_type,property_type,price,currency,address,suburb,city,bedrooms,bathrooms,image_url,image_urls,features,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'pending')")
-    .bind(id,user.id,title,description,listingType,String(data.property_type||'house'),price,'ZAR',address,suburb,city,Math.max(0,Number(data.bedrooms)||0),Math.max(0,Number(data.bathrooms)||0),imageUrl,validImages.join('\n'),features).run();
+    .bind(id,user.id,title,description,listingType,String(data.property_type||'house'),price,'ZAR',address,suburb,city,Math.max(0,Number(data.bedrooms)||0),Math.max(0,Number(data.bathrooms)||0),imageUrl,validImages.join('
+'),features).run();
   return json({ok:true,id,status:'pending'},201);
 }
