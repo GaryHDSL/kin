@@ -20,8 +20,8 @@ if (DB) {
     const slug = entry.name === 'index.html' ? 'home' : entry.name.slice(0, -5);
     if (privatePages.has(slug)) continue;
     const html = await fs.readFile(path.join(root, entry.name), 'utf8');
-    const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || slug;
-    const body = html.match(/<main\\b[^>]*>([\\s\\S]*?)<\\/main>/i)?.[1] || '';
+    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || slug;
+    const body = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
     if (!body.trim()) continue;
     await DB.pool.query(
       "INSERT INTO content_pages(id,slug,title,page_type,body,status) VALUES($1,$2,$3,'website',$4,'published') ON CONFLICT(slug) DO NOTHING",
@@ -78,7 +78,7 @@ async function handleStatic(req, res, url) {
       const page = await DB.pool.query("SELECT title,body FROM content_pages WHERE slug=$1 AND status='published' LIMIT 1", [slug]);
       if (page.rows[0]?.body) {
         let html = data.toString('utf8');
-        html = html.replace(/<main\\b([^>]*)>[\\s\\S]*?<\\/main>/i, (_match, attrs) => '<main' + attrs + '>' + page.rows[0].body + '</main>');
+        html = html.replace(/<main\b([^>]*)>[\s\S]*?<\/main>/i, (_match, attrs) => '<main' + attrs + '>' + page.rows[0].body + '</main>');
         data = Buffer.from(html);
       }
     }
