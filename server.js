@@ -13,6 +13,7 @@ if (DB) {
   await migrate(DB, path.join(root, 'migrations/postgres/0002_platform_expansion.sql'));
   await migrate(DB, path.join(root, 'migrations/postgres/0003_private_documents.sql'));
   await migrate(DB, path.join(root, 'migrations/postgres/0004_google_oauth.sql'));
+  await migrate(DB, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
   // Import existing public page content once so the CMS starts with the current site.
   const privatePages = new Set(['admin','admin-setup','engineer-dashboard','client-dashboard','agent-dashboard','client-login','client-register','agent-register','reset-password','update-password']);
   for (const entry of await fs.readdir(root, { withFileTypes: true })) {
@@ -22,10 +23,12 @@ if (DB) {
     const html = await fs.readFile(path.join(root, entry.name), 'utf8');
     const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || slug;
     const body = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
+    const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] || '';
+    const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0] || '';
     if (!body.trim()) continue;
     await DB.pool.query(
-      "INSERT INTO content_pages(id,slug,title,page_type,body,status) VALUES($1,$2,$3,'website',$4,'published') ON CONFLICT(slug) DO NOTHING",
-      [crypto.randomUUID(), slug, title, body]
+      "INSERT INTO content_pages(id,slug,title,page_type,body,header_html,footer_html,status) VALUES($1,$2,$3,'website',$4,$5,$6,'published') ON CONFLICT(slug) DO NOTHING",
+      [crypto.randomUUID(), slug, title, body, header, footer]
     );
   }
   console.log('KIN website pages imported into the CMS.');
@@ -75,10 +78,13 @@ async function handleStatic(req, res, url) {
     let data = await fs.readFile(file);
     if (DB && path.extname(file).toLowerCase() === '.html') {
       const slug = path.basename(file, '.html') === 'index' ? 'home' : path.basename(file, '.html');
-      const page = await DB.pool.query("SELECT title,body FROM content_pages WHERE slug=$1 AND status='published' LIMIT 1", [slug]);
+      const page = await DB.pool.query("SELECT title,body,header_html,footer_html FROM content_pages WHERE slug=$1 AND status='published' LIMIT 1", [slug]);
       if (page.rows[0]?.body) {
         let html = data.toString('utf8');
+        html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, '<title>' + page.rows[0].title + '</title>');
         html = html.replace(/<main\b([^>]*)>[\s\S]*?<\/main>/i, (_match, attrs) => '<main' + attrs + '>' + page.rows[0].body + '</main>');
+        if (page.rows[0].header_html) html = html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i, page.rows[0].header_html);
+        if (page.rows[0].footer_html) html = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/i, page.rows[0].footer_html);
         data = Buffer.from(html);
       }
     }
