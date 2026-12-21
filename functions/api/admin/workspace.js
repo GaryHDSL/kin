@@ -50,12 +50,10 @@ export async function onRequestPut({request,env}){
  const sets=fields.map((k,i)=>k+'=$'+(i+1));
  sets.push('updated_at=now()');
  const updateValues=fields.map(k=>d[k]===''&&['price','price_from'].includes(k)?null:d[k]);
- const result=await env.DB.pool.query('UPDATE '+spec.table+' SET '+sets.join(',')+' WHERE id=
- if(!result.rowCount)return json({error:'Record not found.'},404);
- await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,'update',?,?)").bind(crypto.randomUUID(),user.id,kind,id).run();
- return json({ok:true,id});
-}
-+(fields.length+1)+' RETURNING id',[...updateValues,id]);
+ const result=await env.DB.pool.query(
+  'UPDATE '+spec.table+' SET '+sets.join(',')+' WHERE id=$'+(fields.length+1)+' RETURNING id',
+  [...updateValues,id]
+ );
  if(!result.rowCount)return json({error:'Record not found.'},404);
  await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,'update',?,?)").bind(crypto.randomUUID(),user.id,kind,id).run();
  return json({ok:true,id});
