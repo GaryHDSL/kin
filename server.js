@@ -33,7 +33,7 @@ if (DB) {
         [crypto.randomUUID(), slug, title, body, header, footer]
       );
     }
-    console.log('KIN website pages imported into the CMS.');
+    console.log('PLACE 2 FIND PROPERTIES website pages imported into the CMS.');
   } catch (e) {
     console.error('Database setup failed; account features will not work until this is fixed:', e.message);
   }
@@ -145,4 +145,4 @@ http.createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ error: 'Server error.' }));
   }
-}).listen(port, '0.0.0.0', () => console.log('KIN listening on ' + port));
+}).listen(port, '0.0.0.0', () => console.log('PLACE 2 FIND PROPERTIES server listening on ' + port));
