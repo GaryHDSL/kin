@@ -1,4 +1,4 @@
-import { json } from '../_lib/auth.js';
+import { json } from '../../_lib/auth.js';
 
 export async function onRequestGet({request,env}) {
   if(!env.DB)return json({error:'Database is unavailable.'},503);
