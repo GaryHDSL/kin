@@ -21,7 +21,7 @@ export async function onRequestPost({request,env}){
  const user=await admin(request,env);if(!user)return json({error:'Administrator access required.'},403);
  let d;try{d=await request.json();}catch{return json({error:'Invalid request.'},400);}
  const kind=String(d.kind||''),spec=TABLES[kind];if(!spec)return json({error:'Unsupported content type.'},400);
- const values=spec.fields.map(k=>d[k]??(k==='status'?'draft':k==='currency'?'ZAR':k==='sort_order'?0:k==='stock_quantity'?0:''));
+ const values=spec.fields.map(k=>d[k]??(k==='status'?(kind==='pages'?'draft':'active'):k==='currency'?'ZAR':k==='sort_order'||k==='stock_quantity'?0:['price','price_from'].includes(k)?null:''));
  if(!String(d.title||'').trim())return json({error:'A title is required.'},400);
  const id=crypto.randomUUID(),cols=['id',...spec.fields],marks=cols.map((_,i)=>'$'+(i+1)).join(',');
  const result=await env.DB.pool.query('INSERT INTO '+spec.table+' ('+cols.join(',')+') VALUES ('+marks+') RETURNING id',[id,...values]);
