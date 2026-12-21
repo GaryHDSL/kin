@@ -45,3 +45,16 @@ export async function onRequestPost({request,env}) {
   await notifyAdmins(env.DB,'New property awaiting approval',user.full_name+' submitted “'+title+'” in '+suburb+', '+city+'.');
   return json({ok:true,id,status:'pending'},201);
 }
+
+export async function onRequestPut({request,env}) {
+  const admin=await currentUser(request,env);
+  if(admin?.role!=='admin')return json({error:'Administrator access required.'},403);
+  let data;try{data=await request.json();}catch{return json({error:'Invalid request.'},400);}
+  const id=String(data.id||''),decision=String(data.status||'');
+  if(!id||!['published','archived'].includes(decision))return json({error:'Choose approve or reject.'},400);
+  const row=await env.DB.prepare("UPDATE properties SET status=?,updated_at=now() WHERE id=? AND status='pending' RETURNING owner_id,title").bind(decision,id).first();
+  if(!row)return json({error:'Pending property not found.'},404);
+  if(row.owner_id)await env.DB.prepare("INSERT INTO notifications(id,user_id,title,message,channel,status,link_url) VALUES(?,?,?,?,'in_app','unread','agent-dashboard.html')").bind(crypto.randomUUID(),row.owner_id,decision==='published'?'Property approved':'Property not approved',decision==='published'?'Your property “'+row.title+'” is now published.':'Your property “'+row.title+'” was not approved. Please contact KIN for details.').run();
+  await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),admin.id,decision==='published'?'approve':'reject','property',id).run();
+  return json({ok:true,status:decision});
+}
