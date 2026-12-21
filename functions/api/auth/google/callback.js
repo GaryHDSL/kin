@@ -1,7 +1,8 @@
 import {json,randomToken,sha256,setCookie} from '../../../_lib/auth.js';
 export async function onRequestGet({request,env}){
  const url=new URL(request.url),code=url.searchParams.get('code'),state=url.searchParams.get('state');
- if(!code||!state)return Response.redirect(new URL('/client-login.html?google=cancelled',url.origin).toString(),302);
+ const cookieState=(request.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('kin_oauth_state='))?.slice('kin_oauth_state='.length);
+ if(!code||!state||!cookieState||decodeURIComponent(cookieState)!==state)return Response.redirect(new URL('/client-login.html?google=cancelled',url.origin).toString(),302);
  const stateHash=await sha256(state);
  const stateRow=await env.DB.prepare("DELETE FROM oauth_states WHERE state_hash=? AND expires_at>now() RETURNING redirect_to").bind(stateHash).first();
  if(!stateRow)return Response.redirect(new URL('/client-login.html?google=invalid_state',url.origin).toString(),302);
