@@ -43,10 +43,10 @@ if (!DB) {
       const slug = entry.name === 'index.html' ? 'home' : entry.name.slice(0, -5);
       if (privatePages.has(slug)) continue;
       const html = await fs.readFile(path.join(root, entry.name), 'utf8');
-      const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || slug;
-      const body = html.match(/<main\\b[^>]*>([\\s\\S]*?)<\\/main>/i)?.[1] || '';
-      const header = html.match(/<header\\b[^>]*>[\\s\\S]*?<\\/header>/i)?.[0] || '';
-      const footer = html.match(/<footer\\b[^>]*>[\\s\\S]*?<\\/footer>/i)?.[0] || '';
+      const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || slug;
+      const body = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
+      const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] || '';
+      const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0] || '';
       if (!body.trim()) continue;
       await DB.pool.query(
         "INSERT INTO content_pages(id,slug,title,page_type,body,header_html,footer_html,status) VALUES($1,$2,$3,'website',$4,$5,$6,'published') ON CONFLICT(slug) DO NOTHING",
