@@ -40,15 +40,26 @@ async function loadTestimonials(){
   if(!list){list=document.createElement('div');list.id='testimonialList';list.className='record-list';form?.after(list);}
   list.innerHTML=rows.length?rows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.project_title||'Your testimonial')+'</strong><p>'+escapeHtml(x.testimonial)+'</p><small>Status: '+escapeHtml(x.status)+' · '+escapeHtml(date(x.created_at))+'</small></article>').join(''):'No testimonials submitted yet.';
 }
+// Verify the login session separately from dashboard data loading. A failed
+// enquiry, quotation, invoice or testimonial request must not sign out a
+// correctly authenticated client.
 try{
-  const d=await api('/api/auth/me');user=d.user;
-  if(!user)location.replace('client-login.html');
-  else{
-    document.getElementById('accountEmail').textContent=user.email;
-    document.getElementById('welcome').textContent='Welcome, '+user.full_name;
-    await Promise.all([loadEnquiries(),loadProjects(),loadTestimonials()]);
+  const d=await api('/api/auth/me');
+  user=d.user;
+}catch(error){
+  location.replace('client-login.html');
+}
+if(user){
+  document.getElementById('accountEmail').textContent=user.email;
+  document.getElementById('welcome').textContent='Welcome, '+user.full_name;
+  const results=await Promise.allSettled([loadEnquiries(),loadProjects(),loadTestimonials()]);
+  if(results[0].status==='rejected')enquiryList.textContent='Your enquiries could not be loaded. Please refresh this section later.';
+  if(results[1].status==='rejected')projectList.textContent='Your quotations and projects could not be loaded. Please refresh this section later.';
+  if(results[2].status==='rejected'){
+    const note=document.getElementById('testimonialMessage');
+    if(note)note.textContent='Your testimonials could not be loaded. Please try again later.';
   }
-}catch(error){location.replace('client-login.html');}
+}
 form?.addEventListener('submit',async event=>{
   event.preventDefault();if(!user)return;
   const data=new FormData(form);
