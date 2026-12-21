@@ -17,7 +17,7 @@ Keep all secrets in Railway Variables, never in the repository or browser code.
 
 | Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | PlanetScale PostgreSQL connection string |
+| `DATABASE_URL` | PlanetScale PostgreSQL runtime connection string; used by application APIs for normal data operations. |\n| `DATABASE_ADMIN_URL` | Optional separate PlanetScale PostgreSQL connection string for startup migrations. Its database role must be allowed to create/alter tables, columns, indexes and constraints. If omitted, `DATABASE_URL` itself must have those schema privileges. |
 | `ADMIN_EMAIL` | First administrator email; defaults to the agreed administrator email |
 | `ADMIN_SETUP_TOKEN` | One-time secret for creating the first administrator; generate a random 32-byte token |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
@@ -63,12 +63,12 @@ For Google sign-in, create a Google OAuth Web application and register the exact
 - `POST /api/assistant/chat` — requires `OPENAI_API_KEY`
 
 ## Local development
-Set `DATABASE_URL` in the server environment, then run:
+Set `DATABASE_URL` in the server environment. For separate least-privilege runtime and schema-management roles, also set `DATABASE_ADMIN_URL` to the admin-capable connection string, then run:
 ```bash
 npm install
 npm start
 ```
-The server listens on `PORT` (default 8080). PostgreSQL migrations run at startup. Existing public HTML main content, header and footer are imported once; subsequent admin edits are served from PostgreSQL.
+The server listens on `PORT` (default 8080). At startup, an idempotent schema-repair migration first fills missing columns on existing tables, the base migrations create missing tables, and the repair migration runs again to complete the schema. These migrations use `DATABASE_ADMIN_URL` (or `DATABASE_URL` when no separate admin URL is configured). If the migration connection cannot create or alter the required schema, the server exits rather than starting with broken account features. Normal API requests continue to use `DATABASE_URL`. Existing public HTML main content, header and footer are imported once; subsequent admin edits are served from PostgreSQL.
 
 ## Safety and deployment
 - Do not configure Supabase or Cloudflare D1 for this Railway/PlanetScale application.
