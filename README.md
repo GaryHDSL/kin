@@ -23,5 +23,6 @@ Set `DATABASE_URL` in the server environment, then run `npm start`. The server l
 - `POST /api/enquiries` — public enquiry submission
 - `GET /api/agent-applications` — current user's application status
 - `POST /api/agent-applications` — submit an application
+- `GET /api/admin/agent-applications` and `PUT /api/admin/agent-applications` — administrator-only agent review
 
 Never place database credentials in frontend JavaScript. Do not configure Supabase or Cloudflare D1 for the Railway/PlanetScale production architecture.
