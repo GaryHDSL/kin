@@ -36,6 +36,10 @@ export async function onRequestPost({request,env}){
    if(k==='status')return kind==='pages'?'draft':'active';
    if(k==='currency')return 'ZAR';
    if(k==='parent_id')return null;
+   if(k==='menu_key')return 'main';
+   if(k==='target')return '_self';
+   if(k==='media_type')return 'image';
+   if(k==='storage_provider')return 'url';
    if(k==='is_active')return true;
    return '';
   }
@@ -63,7 +67,7 @@ export async function onRequestPut({request,env}){
 }
 +(i+1));
  sets.push('updated_at=now()');
- const updateValues=fields.map(k=>d[k]===''&&['price','price_from','parent_id'].includes(k)?null:d[k]===''&&['sort_order','stock_quantity'].includes(k)?0:d[k]);
+ const updateValues=fields.map(k=>d[k]===''&&['price','price_from','parent_id'].includes(k)?null:d[k]===''&&['sort_order','stock_quantity'].includes(k)?0:d[k]===''&&k==='is_active'?true:d[k]);
  if(kind==='pages'){
   await env.DB.pool.query('INSERT INTO content_page_revisions(id,page_id,title,body,header_html,footer_html,seo_title,seo_description,changed_by) SELECT $1,id,title,body,header_html,footer_html,seo_title,seo_description,$2 FROM content_pages WHERE id=$3',[crypto.randomUUID(),user.id,id]);
  }
