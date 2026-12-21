@@ -22,7 +22,7 @@ form.addEventListener('submit', async event => {
     const response = await fetch('/api/auth/me');
     const result = await response.json();
     if (!response.ok || !result.user) throw new Error('Your session could not be verified. Please sign in again.');
-    window.location.href = result.user.role === 'agent' ? 'agent-dashboard.html' : 'client-dashboard.html';
+    window.location.href = result.user.role === 'admin' ? 'admin.html' : result.user.role === 'agent' ? 'agent-dashboard.html' : result.user.role === 'engineer' ? 'engineer-dashboard.html' : 'client-dashboard.html';
   } catch (error) {
     message.textContent = error.message;
     message.className = 'form-message error';

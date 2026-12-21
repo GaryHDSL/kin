@@ -1,51 +1,58 @@
-// Minimal D1-style wrapper (prepare/bind/first/all/run/batch) over node-postgres,
-// so the existing functions/api handlers run unchanged.
+// PostgreSQL adapter for the existing KIN API handlers.
 import pg from 'pg';
 import fs from 'node:fs/promises';
 
 function toPg(sql) {
-  let n = 0;
+  let n=0;
   return sql
-    .replace(/datetime\('now','\+(\d+) days'\)/g, "(now() + interval '$1 days')")
-    .replace(/datetime\('now'\)/g, 'now()')
-    .replace(/\bLIKE\b/g, 'ILIKE')
-    .replace(/\?/g, () => '$' + ++n);
+    .replace(/datetime\('now','\+(\d+) days'\)/g,"(now() + interval '$1 days')")
+    .replace(/datetime\('now'\)/g,'now()')
+    .replace(/\bLIKE\b/g,'ILIKE')
+    .replace(/\?/g,()=>'$'+(++n));
 }
 
-function stripSslmode(cs) {
-  try { const u = new URL(cs); u.searchParams.delete('sslmode'); return u.toString(); } catch { return cs; }
+function stripSslmode(connectionString) {
+  try { const url=new URL(connectionString);url.searchParams.delete('sslmode');return url.toString(); }
+  catch { return connectionString; }
 }
 
 export function createDb(connectionString) {
-  // TLS for any remote host (e.g. PlanetScale, Railway public proxy); plain for localhost and *.railway.internal.
-  const host = (() => { try { return new URL(connectionString).hostname; } catch { return ''; } })();
-  const plain = /^(localhost|127\.0\.0\.1|.*\.railway\.internal)$/.test(host) || process.env.DB_SSLMODE === 'disable';
-  const ssl = plain ? false : { rejectUnauthorized: false };
-  const pool = new pg.Pool({ connectionString: stripSslmode(connectionString), ssl });
-  const stmt = (sql, params = []) => ({
-    sql, params,
-    bind: (...p) => stmt(sql, p),
-    first: async () => (await pool.query(toPg(sql), params)).rows[0] ?? null,
-    all: async () => ({ results: (await pool.query(toPg(sql), params)).rows }),
-    run: async () => { await pool.query(toPg(sql), params); return { success: true }; },
+  const host=(()=>{try{return new URL(connectionString).hostname;}catch{return '';}})();
+  const local=/^(localhost|127\.0\.0\.1|.*\.railway\.internal)$/.test(host)||process.env.DB_SSLMODE==='disable';
+  const pool=new pg.Pool({connectionString:stripSslmode(connectionString),ssl:local?false:{rejectUnauthorized:false}});
+  const statement=(sql,params=[])=>({
+    sql,params,
+    bind:(...values)=>statement(sql,values),
+    first:async()=>(await pool.query(toPg(sql),params)).rows[0]??null,
+    all:async()=>({results:(await pool.query(toPg(sql),params)).rows}),
+    run:async()=>{await pool.query(toPg(sql),params);return {success:true};}
   });
   return {
     pool,
-    prepare: sql => stmt(sql),
-    batch: async stmts => {
-      const c = await pool.connect();
-      try {
-        await c.query('BEGIN');
-        for (const s of stmts) await c.query(toPg(s.sql), s.params);
-        await c.query('COMMIT');
-      } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
-    },
+    prepare:sql=>statement(sql),
+    batch:async statements=>{
+      const client=await pool.connect();
+      try{
+        await client.query('BEGIN');
+        for(const item of statements)await client.query(toPg(item.sql),item.params);
+        await client.query('COMMIT');
+      }catch(error){await client.query('ROLLBACK');throw error;}
+      finally{client.release();}
+    }
   };
 }
 
-export async function migrate(DB, file) {
-  const { rows } = await DB.pool.query("SELECT to_regclass('public.users') AS t");
-  if (rows[0].t) return;
-  await DB.pool.query(await fs.readFile(file, 'utf8'));
-  console.log('Applied initial schema.');
+export async function migrate(DB,file) {
+  // The initial schema uses IF NOT EXISTS throughout. Re-running it repairs a
+  // partially initialized database without dropping or rewriting existing data.
+  await DB.pool.query(await fs.readFile(file,'utf8'));
+  const required=['users','sessions','properties','enquiries','agent_applications'];
+  const result=await DB.pool.query(
+    "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name = ANY($1::text[])",
+    [required]
+  );
+  const present=new Set(result.rows.map(row=>row.table_name));
+  const missing=required.filter(name=>!present.has(name));
+  if(missing.length)throw new Error('KIN database schema is incomplete: '+missing.join(', '));
+  console.log('KIN PostgreSQL schema verified.');
 }
