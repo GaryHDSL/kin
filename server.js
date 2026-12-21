@@ -85,13 +85,18 @@ async function handleStatic(req, res, url) {
     let data = await fs.readFile(file);
     if (DB && path.extname(file).toLowerCase() === '.html') {
       const slug = path.basename(file, '.html') === 'index' ? 'home' : path.basename(file, '.html');
-      const page = await DB.pool.query("SELECT title,body,header_html,footer_html FROM content_pages WHERE slug=$1 AND status='published' LIMIT 1", [slug]);
+      const page = await DB.pool.query("SELECT title,seo_title,seo_description,body,header_html,footer_html FROM content_pages WHERE slug=$1 AND status='published' LIMIT 1", [slug]);
       if (page.rows[0]?.body) {
         let html = data.toString('utf8');
-        html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, '<title>' + page.rows[0].title + '</title>');
+        html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => '<title>' + (page.rows[0].seo_title || page.rows[0].title) + '</title>');
+        if (page.rows[0].seo_description) {
+          const meta = '<meta name="description" content="' + String(page.rows[0].seo_description).replace(/[&"<>]/g, '') + '">';
+          if (/<meta\\s+name=["']description["']/i.test(html)) html = html.replace(/<meta\\s+name=["']description["'][^>]*>/i, meta);
+          else html = html.replace(/<\\/head>/i, meta + '</head>');
+        }
         html = html.replace(/<main\b([^>]*)>[\s\S]*?<\/main>/i, (_match, attrs) => '<main' + attrs + '>' + page.rows[0].body + '</main>');
-        if (page.rows[0].header_html) html = html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i, page.rows[0].header_html);
-        if (page.rows[0].footer_html) html = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/i, page.rows[0].footer_html);
+        if (page.rows[0].header_html) html = html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i, () => page.rows[0].header_html);
+        if (page.rows[0].footer_html) html = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/i, () => page.rows[0].footer_html);
         data = Buffer.from(html);
       }
     }
