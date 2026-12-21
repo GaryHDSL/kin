@@ -24,8 +24,8 @@ export async function onRequestPost({request,env}) {
   try {
     const id=crypto.randomUUID();
     const passwordHash=await hashPassword(password);
-    // Every role is active immediately after signup; administrators can disable accounts later.
-    const status='active';
+    // Client accounts activate immediately; agent and engineer access requires approval.
+    const status=role==='client'?'active':'pending';
     const statements=[
       env.DB.prepare('INSERT INTO users(id,full_name,email,phone,password_hash,role,status) VALUES(?,?,?,?,?,?,?)')
         .bind(id,name,email,phone,passwordHash,role,status)
@@ -34,7 +34,7 @@ export async function onRequestPost({request,env}) {
     let token=null;
     if(role==='agent') {
       statements.push(
-        env.DB.prepare("INSERT INTO agent_applications(id,user_id,agency_name,application_status) VALUES(?,?,?,'approved')")
+        env.DB.prepare("INSERT INTO agent_applications(id,user_id,agency_name,application_status) VALUES(?,?,?,'pending')")
           .bind(crypto.randomUUID(),id,agency)
       );
     }
@@ -57,7 +57,7 @@ export async function onRequestPost({request,env}) {
       replyTo:email
     });
 
-    return json({ok:true,status:'active',email_sent:notification.sent,user:{full_name:name,email,role,status}},201,{'set-cookie':setCookie(token)});
+    return json({ok:true,status,email_sent:notification.sent,user:{full_name:name,email,role,status}},201,token?{'set-cookie':setCookie(token)}:{});
   } catch(error) {
     const code=String(error?.code||'');
     const message=String(error?.message||error);
