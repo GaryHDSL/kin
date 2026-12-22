@@ -12,7 +12,15 @@ function toPg(sql) {
 }
 
 function stripSslmode(connectionString) {
-  try { const url=new URL(connectionString);url.searchParams.delete('sslmode');return url.toString(); }
+  try {
+    const url=new URL(connectionString);
+    url.searchParams.delete('sslmode');
+    // libpq accepts sslrootcert=system, but node-postgres treats every
+    // sslrootcert value as a local file path and tries to read "system".
+    // TLS is configured directly on the Pool below, so drop this marker.
+    if(url.searchParams.get('sslrootcert')?.toLowerCase()==='system')url.searchParams.delete('sslrootcert');
+    return url.toString();
+  }
   catch { return connectionString; }
 }
 
