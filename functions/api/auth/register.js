@@ -38,6 +38,10 @@ export async function onRequestPost({request,env}) {
           .bind(crypto.randomUUID(),id,agency)
       );
     }
+    if(role==='engineer') {
+      statements.push(env.DB.prepare("INSERT INTO engineer_applications(id,user_id,application_status) VALUES(?,?,'pending')")
+        .bind(crypto.randomUUID(),id));
+    }
 
     if(status==='active') {
       token=randomToken();

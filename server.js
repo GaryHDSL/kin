@@ -8,7 +8,7 @@ import { createDb, migrate } from './db.js';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 8080);
 const runtimeDatabaseUrl = process.env.DATABASE_URL || '';
-const migrationDatabaseUrl = process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_ADMIN_URL || runtimeDatabaseUrl;
+const migrationDatabaseUrl = process.env.DATABASE_ADMIN_URL || process.env.MIGRATION_DATABASE_URL || runtimeDatabaseUrl;
 const DB = runtimeDatabaseUrl ? createDb(runtimeDatabaseUrl) : null;
 
 if (!DB) {
@@ -30,6 +30,9 @@ if (!DB) {
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0005_global_page_chrome.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0007_password_reset_tokens.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0008_database_cms_foundation.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0009_file_attachments.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0010_finance_workflow.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0011_engineer_verification.sql'));
     // Run once more to fill columns on tables created by the base migrations.
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0006_schema_repair.sql'));
 

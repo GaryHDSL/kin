@@ -1,5 +1,13 @@
 const form=document.getElementById('registerForm');
 const message=document.getElementById('message');
+const googleRegister=document.getElementById('googleRegister');
+form.querySelectorAll('input[name="role"]').forEach(input=>input.addEventListener('change',()=>{
+  const role=input.value;
+  googleRegister.href='/api/auth/google?from='+(role==='agent'?'register-agent':role==='engineer'?'register-engineer':'register');
+  googleRegister.textContent=role==='client'?'Continue with Google (Client account)':'Apply with Google ('+(role==='agent'?'Agent':'Engineer')+'; approval required)';
+}));
+const pendingRole=new URLSearchParams(location.search).get('pending');
+if(pendingRole){form.hidden=true;message.textContent='Your Google '+pendingRole+' account was created. An administrator must approve it before you can use KIN services.';message.className='form-message success';}
 form.addEventListener('submit',async event=>{
   event.preventDefault();
   const data=Object.fromEntries(new FormData(form));

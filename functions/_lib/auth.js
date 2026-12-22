@@ -46,9 +46,10 @@ export function getCookie(request) {
 export const setCookie = token => 'kin_session=' + encodeURIComponent(token) + '; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax';
 export const clearCookie = 'kin_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax';
 
-export async function currentUser(request, env) {
+export async function currentUser(request, env, {allowPending = false} = {}) {
   const token = getCookie(request);
   if (!token || !env?.DB) return null;
-  return env.DB.prepare("SELECT u.id,u.full_name,u.email,u.phone,u.role,u.status FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now') AND u.status='active'")
+  const statusFilter=allowPending?"u.status IN ('active','pending')":"u.status='active'";
+  return env.DB.prepare("SELECT u.id,u.full_name,u.email,u.phone,u.role,u.status FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now') AND "+statusFilter)
     .bind(await sha256(token)).first();
 }

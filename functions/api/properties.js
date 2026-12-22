@@ -53,14 +53,22 @@ export async function onRequestPost({request,env}) {
 }
 
 export async function onRequestPut({request,env}) {
-  const admin=await currentUser(request,env);
-  if(admin?.role!=='admin')return json({error:'Administrator access required.'},403);
+  const actor=await currentUser(request,env);
+  if(!actor||!['admin','agent'].includes(actor.role)||actor.role==='agent'&&actor.status!=='active')return json({error:'Approved agent or administrator access required.'},403);
   let data;try{data=await request.json();}catch{return json({error:'Invalid request.'},400);}
-  const id=String(data.id||''),decision=String(data.status||'');
-  if(!id||!['published','archived'].includes(decision))return json({error:'Choose approve or reject.'},400);
+  const id=String(data.id||'');if(!id)return json({error:'Choose a property.'},400);
+  if(actor.role==='agent'){
+    const title=String(data.title||'').trim(),listingType=String(data.listing_type||''),description=String(data.description||'').trim(),suburb=String(data.suburb||'').trim(),city=String(data.city||'').trim(),price=Number(data.price);
+    if(title.length<5||title.length>160||!['sale','rent'].includes(listingType)||!Number.isFinite(price)||price<=0||!suburb||!city||description.length<20)return json({error:'Complete the title, listing type, positive price, suburb, city and a description of at least 20 characters.'},400);
+    const row=await env.DB.prepare("UPDATE properties SET title=?,description=?,listing_type=?,property_type=?,price=?,address=?,suburb=?,city=?,bedrooms=?,bathrooms=?,features=?,status='pending',updated_at=now() WHERE id=? AND owner_id=? RETURNING id").bind(title,description,listingType,String(data.property_type||'house'),price,String(data.address||''),suburb,city,Math.max(0,Number(data.bedrooms)||0),Math.max(0,Number(data.bathrooms)||0),String(data.features||''),id,actor.id).first();
+    if(!row)return json({error:'Property not found.'},404);
+    await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),actor.id,'update','property',id).run();
+    return json({ok:true,id,status:'pending'});
+  }
+  const decision=String(data.status||'');if(!['published','archived'].includes(decision))return json({error:'Choose approve or reject.'},400);
   const row=await env.DB.prepare("UPDATE properties SET status=?,updated_at=now() WHERE id=? AND status='pending' RETURNING owner_id,title").bind(decision,id).first();
   if(!row)return json({error:'Pending property not found.'},404);
-  if(row.owner_id)await env.DB.prepare("INSERT INTO notifications(id,user_id,title,message,channel,status,link_url) VALUES(?,?,?,?,'in_app','unread','agent-dashboard.html')").bind(crypto.randomUUID(),row.owner_id,decision==='published'?'Property approved':'Property not approved',decision==='published'?'Your property “'+row.title+'” is now published.':'Your property “'+row.title+'” was not approved. Please contact KIN for details.').run();
-  await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),admin.id,decision==='published'?'approve':'reject','property',id).run();
+  if(row.owner_id)await env.DB.prepare("INSERT INTO notifications(id,user_id,title,message,channel,status,link_url) VALUES(?,?,?,?,'in_app','unread','agent-dashboard.html')").bind(crypto.randomUUID(),row.owner_id,decision==='published'?'Property approved':'Property not approved',decision==='published'?'Your property was approved and is now published.':'Your property was not approved. Please contact KIN for details.').run();
+  await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),actor.id,decision==='published'?'approve':'reject','property',id).run();
   return json({ok:true,status:decision});
 }

@@ -29,6 +29,11 @@ export async function sendAdminEmail({subject,text,replyTo}) {
   return sendEmail({to:NOTIFY_TO,subject,text,replyTo});
 }
 
+export async function sendClientEmail({to,subject,text}) {
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(to||'')))return {sent:false,reason:'invalid_recipient'};
+  return sendEmail({to,subject,text});
+}
+
 export async function sendPasswordResetEmail({to,name,resetUrl}) {
   const safeName=String(name||'there').replace(/[&<>"]/g,'');
   const subject='Reset your PLACE 2 FIND PROPERTIES password';

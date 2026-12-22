@@ -1,5 +1,10 @@
 const form=document.getElementById('agentRegisterForm');
 const message=document.getElementById('message');
+if(new URLSearchParams(location.search).get('pending')==='agent'){
+  form.hidden=true;
+  message.textContent='Your Google agent account was created. An administrator must approve it before you can use KIN services.';
+  message.className='form-message success';
+}
 
 form.addEventListener('submit',async event=>{
   event.preventDefault();

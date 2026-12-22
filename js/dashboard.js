@@ -1,5 +1,6 @@
 const api=async(path,method='GET',data)=>{const r=await fetch(path,{method,headers:data?{'content-type':'application/json'}:{},body:data?JSON.stringify(data):undefined});const d=await r.json().catch(()=>({error:'Invalid server response.'}));if(!r.ok)throw Error(d.error||'Request failed');return d;};
 const form=document.getElementById('requestForm'),message=document.getElementById('requestMessage');
+const roleRequestForm=document.getElementById('roleRequestForm'),requestedRole=document.getElementById('requestedRole'),agencyField=document.getElementById('agencyField'),roleRequestMessage=document.getElementById('roleRequestMessage');
 const enquiryList=document.getElementById('enquiryList'),projectList=document.getElementById('projectList');
 let user=null;
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,13 +24,14 @@ async function loadProjects(){
     parts.push('<h3>Service requests & projects</h3>'+requestRows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.request_type)+'</strong><p>'+escapeHtml(x.description)+'</p><small>Status: '+escapeHtml(x.status)+' · '+escapeHtml(date(x.created_at))+(x.budget?' · Budget: '+money(x.budget):'')+'</small></article>').join(''));
   }
   if(quoteRows.length){
-    parts.push('<h3>Quotations</h3>'+quoteRows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.quote_number)+'</strong><p>'+money(x.total)+' '+escapeHtml(x.currency||'ZAR')+'</p><small>Status: '+escapeHtml(x.status)+' · '+escapeHtml(date(x.created_at))+'</small>'+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+'</article>').join(''));
+    parts.push('<h3>Quotations</h3>'+quoteRows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.quote_number)+'</strong><p>'+money(x.total)+' '+escapeHtml(x.currency||'ZAR')+'</p><small>Status: '+escapeHtml(x.status)+' ? '+escapeHtml(date(x.created_at))+'</small>'+(x.items||[]).map(item=>'<p>'+escapeHtml(item.description)+' ? '+escapeHtml(item.quantity)+' ? '+money(item.unit_price)+'</p>').join('')+(x.notes?'<p>'+escapeHtml(x.notes)+'</p>':'')+(x.status==='sent'?'<p><button type="button" data-quote-action="accept" data-id="'+escapeHtml(x.id)+'">Accept quotation</button> <button type="button" data-quote-action="decline" data-id="'+escapeHtml(x.id)+'">Decline quotation</button></p>':'')+'<p><button type="button" data-print-type="quote" data-id="'+escapeHtml(x.id)+'">Download / print</button></p></article>').join(''));
   }
   if(invoiceRows.length){
-    parts.push('<h3>Invoices</h3>'+invoiceRows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.invoice_number)+'</strong><p>'+money(x.total)+' '+escapeHtml(x.currency||'ZAR')+' · Paid: '+money(x.amount_paid)+'</p><small>Status: '+escapeHtml(x.status)+' · Due: '+escapeHtml(date(x.due_date))+'</small></article>').join(''));
+    parts.push('<h3>Invoices</h3>'+invoiceRows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.invoice_number)+'</strong><p>'+money(x.total)+' '+escapeHtml(x.currency||'ZAR')+' ? Paid: '+money(x.amount_paid)+'</p><small>Status: '+escapeHtml(x.status)+' ? Due: '+escapeHtml(date(x.due_date))+'</small><p><button type="button" data-print-type="invoice" data-id="'+escapeHtml(x.id)+'">Download / print</button></p>'+(x.items||[]).map(item=>'<p>'+escapeHtml(item.description)+' ? '+escapeHtml(item.quantity)+' ? '+money(item.unit_price)+'</p>').join('')+'</article>').join(''));
   }
   projectList.innerHTML=parts.length?parts.join(''):'You do not have any service requests, quotations or invoices yet.';
 }
+projectList?.addEventListener('click',async event=>{const button=event.target.closest('[data-quote-action],[data-print-type]');if(!button)return;try{if(button.dataset.printType){const path=button.dataset.printType==='invoice'?'/api/finance/invoices':'/api/finance/quotations',data=await api(path),rows=button.dataset.printType==='invoice'?data.invoices:data.quotations,record=(rows||[]).find(x=>x.id===button.dataset.id);if(!record)throw Error('Document not found.');window.KINFinancePrint?.open(button.dataset.printType,record);return;}button.disabled=true;await api('/api/finance/quotations','PATCH',{id:button.dataset.id,action:button.dataset.quoteAction});await loadProjects();}catch(error){button.disabled=false;window.alert(error.message);}});
 async function loadTestimonials(){
   const d=await api('/api/testimonials'),rows=d.testimonials||[];
   document.getElementById('statTestimonials').textContent=rows.length;
@@ -52,7 +54,12 @@ try{
 if(user){
   document.getElementById('accountEmail').textContent=user.email;
   document.getElementById('welcome').textContent='Welcome, '+user.full_name;
-  const results=await Promise.allSettled([loadEnquiries(),loadProjects(),loadTestimonials()]);
+  if(user.status==='pending'&&user.role!=='client'){
+    document.querySelectorAll('.dashboard-grid,.client-overview').forEach(section=>section.hidden=true);
+    const notice=document.createElement('section');notice.className='dash-panel';notice.innerHTML='<span class="section-label">ADMIN APPROVAL</span><h2>Your account is awaiting approval</h2><p>Your selected dashboard is available, but KIN service functions remain locked until an administrator approves your account.</p>';
+    document.querySelector('.dashboard-heading')?.before(notice);
+  }
+  const results=user.status==='active'?await Promise.allSettled([loadEnquiries(),loadProjects(),loadTestimonials()]):[];
   if(results[0].status==='rejected')enquiryList.textContent='Your enquiries could not be loaded. Please refresh this section later.';
   if(results[1].status==='rejected')projectList.textContent='Your quotations and projects could not be loaded. Please refresh this section later.';
   if(results[2].status==='rejected'){
@@ -60,13 +67,26 @@ if(user){
     if(note)note.textContent='Your testimonials could not be loaded. Please try again later.';
   }
 }
+requestedRole?.addEventListener('change',()=>{const role=requestedRole.value;agencyField.hidden=role!=='agent';agencyField.querySelector('input').required=role==='agent';if(role==='client'){roleRequestMessage.textContent='You are already using the Client portal.';roleRequestMessage.className='form-message';roleRequestForm.querySelector('button[type="submit"]').disabled=true;}else{roleRequestMessage.textContent='';roleRequestForm.querySelector('button[type="submit"]').disabled=false;}});
+roleRequestForm?.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const data=Object.fromEntries(new FormData(roleRequestForm));
+  roleRequestMessage.textContent='Sending your approval request…';roleRequestMessage.className='form-message';
+  try{
+    await api('/api/account/role-request','POST',data);
+    if(window.KINUpload&&user?.id)await window.KINUpload.attach(roleRequestForm,'user',user.id);
+    roleRequestMessage.textContent='Request sent. Opening your '+data.role+' dashboard; service functions will unlock after admin approval.';
+    roleRequestMessage.className='form-message success';
+    window.location.replace(data.role==='agent'?'agent-dashboard.html':'engineer-dashboard.html');
+  }catch(error){roleRequestMessage.textContent=error.message;roleRequestMessage.className='form-message error';}
+});
 form?.addEventListener('submit',async event=>{
   event.preventDefault();if(!user)return;
   const data=new FormData(form);
   const subject=data.getAll('request_type').join(', ')||'Client service request';
   const details=[data.get('description')||'',data.get('property_type')?'Property type: '+data.get('property_type'):'',data.get('budget')?'Estimated budget: '+data.get('budget'):'',data.get('property_location')?'Location: '+data.get('property_location'):'',data.getAll('extra_services').join(', ')].filter(Boolean).join('\n');
   message.textContent='Submitting your request…';message.className='form-message';
-  try{await api('/api/service-requests','POST',{request_type:subject,description:details||subject,location:data.get('property_location')||'',budget:data.get('budget')||''});message.textContent='Your request has been submitted.';message.className='form-message success';form.reset();await Promise.all([loadEnquiries(),loadProjects()]);}
+  try{const saved=await api('/api/service-requests','POST',{request_type:subject,description:details||subject,location:data.get('property_location')||'',budget:data.get('budget')||''});if(window.KINUpload)await window.KINUpload.attach(form,'service_request',saved.id);message.textContent='Your request has been submitted.';message.className='form-message success';form.reset();await Promise.all([loadEnquiries(),loadProjects()]);}
   catch(error){message.textContent=error.message;message.className='form-message error';}
 });
 document.getElementById('signOutBtn')?.addEventListener('click',async()=>{try{await api('/api/auth/logout','POST');}finally{location.href='client-login.html';}});
@@ -76,7 +96,7 @@ testimonialForm?.addEventListener('submit',async event=>{
   const data=Object.fromEntries(new FormData(testimonialForm));
   testimonialMessage.textContent='Submitting your testimonial…';testimonialMessage.className='form-message';
   try{
-    await api('/api/testimonials','POST',data);
+    const saved=await api('/api/testimonials','POST',data);if(window.KINUpload)await window.KINUpload.attach(testimonialForm,'testimonial',saved.id);
     testimonialMessage.textContent='Thank you. Your testimonial has been submitted for review.';
     testimonialMessage.className='form-message success';
     testimonialForm.reset();

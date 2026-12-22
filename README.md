@@ -9,7 +9,7 @@ PLACE 2 FIND PROPERTIES is the property discovery, farming and engineering servi
 - API handlers: `functions/api/`.
 - Authentication: PBKDF2 password hashing, HTTP-only sessions and optional Google OAuth.
 - CMS: public page title, navigation/header, main content and footer are imported into PostgreSQL on first start and rendered from the database.
-- Documents: private account uploads stored in PostgreSQL (PDF, JPG, PNG, WebP and DOCX; 5 MB maximum per file).
+- Dashboard uploads: one shared multi-file component stores PDFs, DOCX files and raster images in the existing PostgreSQL `documents` table (5 MB per file; 30 MB per form). `document_links` associates files with dashboard records while private files remain owner/admin-only. Published property photos and CMS media use the same database storage.
 
 ## Railway variables
 
@@ -18,7 +18,7 @@ Keep all secrets in Railway Variables, never in the repository or browser code.
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | PlanetScale PostgreSQL runtime connection string; used by application APIs for normal data operations. |
-| `DATABASE_ADMIN_URL` | Optional separate PlanetScale PostgreSQL connection string for startup migrations. Its database role must be allowed to create/alter tables, columns, indexes and constraints. If omitted, `DATABASE_URL` itself must have those schema privileges. |
+| `DATABASE_ADMIN_URL` | Optional separate PlanetScale PostgreSQL connection string for startup migrations. Its database role must be allowed to create/alter tables, columns, indexes and constraints. It takes precedence over the legacy `MIGRATION_DATABASE_URL`. If omitted, `DATABASE_URL` itself must have those schema privileges. |
 | `ADMIN_EMAIL` | First administrator email; defaults to the agreed administrator email |
 | `ADMIN_SETUP_TOKEN` | One-time secret for creating the first administrator; generate a random 32-byte token |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
@@ -61,6 +61,7 @@ For Google sign-in, create a Google OAuth Web application and register the exact
 - `GET/POST /api/agent-applications`, `GET/PUT /api/admin/agent-applications`
 - `GET/POST /api/enquiries`, `GET/POST /api/service-requests`
 - `GET/POST /api/documents` — private upload/list/download
+- `GET/POST /api/attachments` — permission-checked references from stored documents to dashboard records
 - `GET/POST/PATCH /api/engineer/jobs`
 - `GET/POST /api/finance/quotations`, `GET/POST /api/finance/invoices`
 - `POST /api/assistant/chat` — requires `OPENAI_API_KEY`

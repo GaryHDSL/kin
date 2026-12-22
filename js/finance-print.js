@@ -1,0 +1,9 @@
+(() => {
+  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  window.KINFinancePrint={open(type,record){
+    const title=type==='invoice'?'Invoice':'Quotation',number=type==='invoice'?record.invoice_number:record.quote_number;
+    const items=(record.items||[]).map(item=>'<tr><td>'+escapeHtml(item.description)+'</td><td>'+escapeHtml(item.quantity)+'</td><td>R'+Number(item.unit_price||0).toFixed(2)+'</td><td>R'+Number(item.line_total||0).toFixed(2)+'</td></tr>').join('');
+    const page=window.open('','_blank');if(!page)return;
+    page.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+title+' '+escapeHtml(number)+'</title><style>body{font:15px Arial,sans-serif;color:#20352a;margin:48px}header{border-bottom:3px solid #287344;padding-bottom:16px}h1{color:#17452e}table{border-collapse:collapse;width:100%;margin-top:28px}th,td{padding:12px;border-bottom:1px solid #dce6e0;text-align:left}th{background:#eef5ef}.total{text-align:right;font-size:20px;margin-top:24px}.notes{white-space:pre-wrap;margin-top:30px}@media print{button{display:none}}</style></head><body><header><h1>'+title+'</h1><strong>'+escapeHtml(number)+'</strong><p>Issued '+escapeHtml(record.issued_at||record.created_at||'')+'</p></header><table><thead><tr><th>Description</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>'+items+'</tbody></table><p class="total">Subtotal R'+Number(record.subtotal||0).toFixed(2)+'<br>VAT R'+Number(record.tax_amount||0).toFixed(2)+'<br><strong>Total R'+Number(record.total||0).toFixed(2)+'</strong></p><p class="notes">'+escapeHtml(record.notes||'')+'</p><button onclick="window.print()">Print or save as PDF</button><script>window.onload=()=>window.print()<\/script></body></html>');page.document.close();
+  }};
+})();

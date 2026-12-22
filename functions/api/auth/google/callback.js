@@ -14,7 +14,7 @@ export async function onRequestGet({request,env}) {
   const url = new URL(request.url);
   const cookie = (request.headers.get('cookie') || '').split(';').map(x => x.trim()).find(x => x.startsWith(STATE_COOKIE + '='));
   const [savedState, mode = 'login'] = decodeURIComponent(cookie?.slice(STATE_COOKIE.length + 1) || '').split('.');
-  const from = mode === 'admin' ? 'admin-login.html' : mode === 'register' ? 'client-register.html' : 'client-login.html';
+  const from = mode === 'admin' ? 'admin-login.html' : mode === 'register-agent' ? 'agent-register.html' : mode.startsWith('register') ? 'client-register.html' : 'client-login.html';
   const fail = code => redirect(`/${from}?error=${code}`, [clearState]);
 
   if (url.searchParams.get('error')) return fail('google_cancelled');
@@ -41,16 +41,27 @@ export async function onRequestGet({request,env}) {
     if (!email || info.email_verified !== true) return fail('google_unverified');
 
     let user = await env.DB.prepare('SELECT id,full_name,email,role,status FROM users WHERE lower(email)=?').bind(email).first();
-    if (user && user.status !== 'active') return fail('account_inactive');
+    if (user && user.status !== 'active' && !(mode.startsWith('register') && user.status === 'pending')) return fail('account_inactive');
     if (from === 'admin-login.html' && user && user.role !== 'admin') return fail('admin_required');
     if (!user) {
       if (from === 'admin-login.html') return fail('admin_required');
       const id = crypto.randomUUID();
       const name = String(info.name || email.split('@')[0]).trim();
+      const role = mode === 'register-agent' ? 'agent' : mode === 'register-engineer' ? 'engineer' : 'client';
+      const status = role === 'client' ? 'active' : 'pending';
       // 'google$' is not a valid password hash, so password sign-in stays impossible until a password is set.
-      await env.DB.prepare("INSERT INTO users(id,full_name,email,phone,password_hash,role,status) VALUES(?,?,?,'','google$','client','active')").bind(id, name, email).run();
-      user = {id, role: 'client'};
+      await env.DB.prepare('INSERT INTO users(id,full_name,email,phone,password_hash,role,status) VALUES(?,?,?,\'\',\'google$\',?,?)').bind(id, name, email, role, status).run();
+      if (role === 'agent') {
+        await env.DB.prepare("INSERT INTO agent_applications(id,user_id,agency_name,application_status) VALUES(?,?,?,'pending')")
+          .bind(crypto.randomUUID(), id, 'Google application — business details pending').run();
+      }
+      if (role === 'engineer') {
+        await env.DB.prepare("INSERT INTO engineer_applications(id,user_id,application_status) VALUES(?,?,'pending')")
+          .bind(crypto.randomUUID(), id).run();
+      }
+      user = {id, role, status};
     }
+    if (user.status === 'disabled') return fail('account_inactive');
     const token = randomToken();
     await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,csrf_token,expires_at) VALUES(?,?,?,?,datetime('now','+7 days'))")
       .bind(crypto.randomUUID(), user.id, await sha256(token), randomToken()).run();
@@ -61,4 +72,3 @@ export async function onRequestGet({request,env}) {
     return fail('google_failed');
   }
 }
-
