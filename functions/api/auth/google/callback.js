@@ -8,12 +8,13 @@ const redirect = (to, extra = []) => {
 };
 const clearState = `${STATE_COOKIE}=; Path=/api/auth/google; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 
-// GET /api/auth/google/callback -> Google sends the user back here with ?code&state.
+// GET /api/auth/google/callback  -> Google sends the user back here with ?code&state.
+// Signs in the user with the matching verified email, or creates a client account.
 export async function onRequestGet({request,env}) {
   const url = new URL(request.url);
   const cookie = (request.headers.get('cookie') || '').split(';').map(x => x.trim()).find(x => x.startsWith(STATE_COOKIE + '='));
-  const [savedState, rawFrom = 'client-login.html'] = decodeURIComponent(cookie?.slice(STATE_COOKIE.length + 1) || '').split('.');
-  const from = ['client-login.html','client-register.html','admin-login.html'].includes(rawFrom) ? rawFrom : 'client-login.html';
+  const [savedState, mode = 'login'] = decodeURIComponent(cookie?.slice(STATE_COOKIE.length + 1) || '').split('.');
+  const from = mode === 'admin' ? 'admin-login.html' : mode === 'register' ? 'client-register.html' : 'client-login.html';
   const fail = code => redirect(`/${from}?error=${code}`, [clearState]);
 
   if (url.searchParams.get('error')) return fail('google_cancelled');
@@ -60,3 +61,4 @@ export async function onRequestGet({request,env}) {
     return fail('google_failed');
   }
 }
+
