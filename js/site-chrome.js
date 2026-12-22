@@ -1,43 +1,85 @@
-/* Shared site-wide footer and signed-in account navigation. */
+/* Shared footer and signed-in account navigation for every KIN page. */
 (() => {
-  const install = () => {
+  const links = [
+    ['Buy a property', 'properties-sale.html'],
+    ['Rent a property', 'properties-rent.html'],
+    ['Sell your property', 'sell.html'],
+    ['Join as an Agent', 'agent-register.html'],
+    ['About', 'about.html'],
+    ['Contact & support', 'contact.html'],
+    ['Sign in', 'client-login.html']
+  ];
+
+  const installFooter = () => {
     let footer = document.querySelector('footer');
     if (!footer) {
       footer = document.createElement('footer');
-      document.body.appendChild(footer);
+      document.body.append(footer);
     }
-    footer.innerHTML = footer.innerHTML.replace(/©\s*2026\s*Pace\s*2\s*Find\s*Properties/gi, '');
-    let legal = footer.querySelector('[data-core-webber-legal]');
-    if (!legal) {
-      legal = document.createElement('div');
-      legal.setAttribute('data-core-webber-legal', '');
-      legal.textContent = 'Private domain for Core Webber Pty Ltd';
-      footer.appendChild(legal);
+    footer.className = 'kin-site-footer';
+    footer.replaceChildren();
+
+    const inner = document.createElement('div');
+    inner.className = 'kin-footer-inner';
+    const brand = document.createElement('a');
+    brand.className = 'kin-footer-brand';
+    brand.href = 'index.html';
+    brand.textContent = 'Place to Find Properties';
+    const summary = document.createElement('p');
+    summary.className = 'kin-footer-summary';
+    summary.textContent = 'Property sales, rentals and services across Gauteng, South Africa.';
+    const nav = document.createElement('nav');
+    nav.className = 'kin-footer-links';
+    nav.setAttribute('aria-label', 'Footer navigation');
+    for (const [label, href] of links) {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      nav.append(link);
     }
-    Object.assign(legal.style, {display:'block',width:'100%',boxSizing:'border-box',padding:'14px 20px',textAlign:'center',fontSize:'12px',color:'#66756b',borderTop:'1px solid #e2e8e4',marginTop:'18px'});
+    const compliance = document.createElement('p');
+    compliance.className = 'kin-footer-compliance';
+    compliance.append('Gauteng, South Africa · Confirm property practitioner registration with the ');
+    const ppra = document.createElement('a');
+    ppra.href = 'https://theppra.org.za/';
+    ppra.target = '_blank';
+    ppra.rel = 'noopener noreferrer';
+    ppra.textContent = 'PPRA';
+    compliance.append(ppra, '.');
+    const bottom = document.createElement('div');
+    bottom.className = 'kin-footer-bottom';
+    bottom.textContent = 'Place to Find Properties';
+    inner.append(brand, summary, nav, compliance, bottom);
+    footer.append(inner);
+  };
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .kin-site-footer{display:block!important;width:100%;margin:0!important;padding:0!important;background:#123d5b!important;color:#fff!important;border:0!important;font:inherit!important}
+    .kin-footer-inner{width:min(1180px,100%);margin:0 auto;padding:36px 24px 16px;box-sizing:border-box}
+    .kin-footer-brand{display:inline-block;color:#fff!important;font:700 20px/1.3 Manrope,'DM Sans',Arial,sans-serif!important;text-decoration:none!important}
+    .kin-footer-summary{margin:8px 0 22px!important;color:#d9e5eb!important;font-size:14px!important;line-height:1.6!important}
+    .kin-footer-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:0!important;margin:0 0 20px!important}
+    .kin-footer-links a{color:#fff!important;font-size:14px!important;font-weight:600;text-decoration:none!important}
+    .kin-footer-links a:hover,.kin-footer-links a:focus-visible{text-decoration:underline!important}
+    .kin-footer-compliance{margin:0!important;color:#d9e5eb!important;font-size:12px!important;line-height:1.6!important}
+    .kin-footer-compliance a{color:#fff!important;text-decoration:underline!important}
+    .kin-footer-bottom{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff35;color:#d9e5eb;font-size:12px;line-height:1.5}
+    @media(max-width:600px){.kin-footer-inner{padding:28px 20px 14px}.kin-footer-links{gap:12px 18px}.kin-footer-links a{font-size:13px!important}}
+  `;
+  document.head.append(style);
+
+  const install = () => {
+    installFooter();
     const nav = document.querySelector('.nav-links');
-    if (nav && !nav.dataset.databaseNavigationLoaded) {
-      nav.dataset.databaseNavigationLoaded = 'true';
-      fetch('/api/public/navigation?menu=main').then(r => r.ok ? r.json() : null).then(data => {
-        if (!data || !Array.isArray(data.items) || !data.items.length) return;
-        const existing = Array.from(nav.querySelectorAll('a')).filter(a => ['LOGIN','CREATE ACCOUNT'].includes(a.textContent.trim().toUpperCase()));
-        nav.replaceChildren();
-        for (const item of data.items) {
-          if (!item.label || !item.url) continue;
-          const link = document.createElement('a');
-          link.textContent = item.label;
-          link.href = item.url;
-          if (item.target === '_blank') { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
-          nav.appendChild(link);
-        }
-        for (const link of existing) {
-          if (!Array.from(nav.querySelectorAll('a')).some(a => a.href === link.href)) nav.appendChild(link);
-        }
-      }).catch(() => {});
-    }
-    if (document.querySelector('.nav-links') && !document.querySelector('script[data-auth-nav]')) {
-      const s=document.createElement('script');s.src='js/auth-nav.js';s.defer=true;s.dataset.authNav='true';document.body.appendChild(s);
+    if (nav && !document.querySelector('script[data-auth-nav]')) {
+      const script = document.createElement('script');
+      script.src = 'js/auth-nav.js';
+      script.defer = true;
+      script.dataset.authNav = 'true';
+      document.body.append(script);
     }
   };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, { once: true });
+  else install();
 })();
