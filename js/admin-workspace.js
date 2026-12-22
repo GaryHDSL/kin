@@ -3,7 +3,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let state={},tab='overview';const host=document.getElementById('adminContent'),message=document.getElementById('adminMessage');
 const cols={pages:['slug','title','page_type','header_html','body','footer_html','hero_image_url','seo_title','seo_description','status','sort_order'],navigation:['menu_key','label','url','target','parent_id','sort_order','is_active'],media:['title','media_url','alt_text','media_type','page_slug','sort_order','mime_type','storage_provider','storage_key'],services:['category','title','description','image_url','price_from','currency','status','sort_order'],products:['category','sku','title','description','image_url','price','currency','stock_quantity','status']};
 const labels={pages:'Website page',navigation:'Navigation link',media:'Media asset',services:'Service',products:'Farm product or spare part'};
-async function load(){const me=await api('/api/auth/me');if(me.user?.role!=='admin'){location.replace('client-login.html');return;}document.getElementById('adminIdentity').textContent=me.user.full_name+' · '+me.user.email;state=await api('/api/admin/workspace');render();}
+async function load(){const me=await api('/api/auth/me');if(me.user?.role!=='admin'){location.replace('admin-login.html');return;}document.getElementById('adminIdentity').textContent=me.user.full_name+' Â· '+me.user.email;state=await api('/api/admin/workspace');render();}
 function render(){
  const title={overview:'Platform overview',pages:'Website content manager',navigation:'Website navigation manager',media:'Media library',services:'Services catalogue',products:'Farm parts & products',jobs:'Engineering jobs',users:'User accounts',documents:'Private documents',applications:'Agent applications',enquiries:'Customer enquiries',requests:'Client service requests',finance:'Quotes & invoices',testimonials:'Testimonial moderation',notifications:'Notifications',properties:'Property approvals'}[tab];
  let html='<h2>'+title+'</h2>';
@@ -29,7 +29,7 @@ function render(){
    if(tab==='testimonials'&&status==='pending')action='<button class="admin-action" data-testimonial="approved" data-id="'+esc(x.id)+'">Approve</button> <button class="admin-action" data-testimonial="rejected" data-id="'+esc(x.id)+'">Reject</button>';
    if(tab==='properties'&&status==='pending'){const phone=String(x.owner_phone||'').replace(/\D/g,'');action='<button class="admin-action" data-property="published" data-id="'+esc(x.id)+'">Approve</button> <button class="admin-action" data-property="archived" data-id="'+esc(x.id)+'">Reject</button>'+(phone?' <a class="admin-action" href="https://wa.me/'+phone+'" target="_blank" rel="noopener">WhatsApp agent</a>':'');}
    if(tab==='jobs'){const engineers=(state.users||[]).filter(u=>u.role==='engineer'&&u.status==='active');action='<span>'+esc(x.engineer_name||'Unassigned')+'</span> <select data-job-engineer="'+esc(x.id)+'"><option value="">Choose engineer</option>'+engineers.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.full_name)+'</option>').join('')+'</select> <button class="admin-action" data-job-reassign="'+esc(x.id)+'">Reassign</button>';}
-   return '<tr><td><strong>'+esc(name)+'</strong>'+(x.record_type?'<small> · '+esc(x.record_type)+'</small>':'')+'</td><td>'+esc(String(details).slice(0,180))+'</td><td>'+esc(status)+'</td><td>'+action+'</td></tr>';
+   return '<tr><td><strong>'+esc(name)+'</strong>'+(x.record_type?'<small> Â· '+esc(x.record_type)+'</small>':'')+'</td><td>'+esc(String(details).slice(0,180))+'</td><td>'+esc(status)+'</td><td>'+action+'</td></tr>';
   }).join('')+'</tbody></table></div>';
  }
  host.innerHTML=html||'<p>No records yet.</p>';
@@ -50,3 +50,4 @@ host.addEventListener('click',async e=>{
 });
 document.getElementById('signOutBtn').addEventListener('click',async()=>{try{await api('/api/auth/logout','POST');}finally{location.href='client-login.html';}});
 load().catch(e=>{message.textContent=e.message;message.className='admin-msg error';});
+
