@@ -36,7 +36,11 @@ if (!DB) {
     // The application uses DATABASE_URL at runtime. If migrations ran with a
     // separate admin role, explicitly grant the runtime role access to the
     // migrated tables and future tables so registration and sign-in can write.
-    const runtimeRole = decodeURIComponent(new URL(runtimeDatabaseUrl).username);
+    // PlanetScale connection usernames include a branch suffix (role.branch-id),
+    // but GRANT statements must target the SQL role name without that suffix.
+    const runtimeUsername = decodeURIComponent(new URL(runtimeDatabaseUrl).username);
+    const runtimeRole = runtimeUsername.split('.')[0];
+    if (!runtimeRole) throw new Error('Could not determine the PlanetScale runtime database role.');
     const quotedRuntimeRole = '"' + runtimeRole.replace(/"/g, '""') + '"';
     await migrationDB.pool.query('GRANT USAGE ON SCHEMA public TO ' + quotedRuntimeRole);
     await migrationDB.pool.query('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ' + quotedRuntimeRole);
