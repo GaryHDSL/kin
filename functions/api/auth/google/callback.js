@@ -8,12 +8,12 @@ const redirect = (to, extra = []) => {
 };
 const clearState = `${STATE_COOKIE}=; Path=/api/auth/google; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 
-// GET /api/auth/google/callback  -> Google sends the user back here with ?code&state.
-// Signs in the user with the matching verified email, or creates a client account.
+// GET /api/auth/google/callback -> Google sends the user back here with ?code&state.
 export async function onRequestGet({request,env}) {
   const url = new URL(request.url);
   const cookie = (request.headers.get('cookie') || '').split(';').map(x => x.trim()).find(x => x.startsWith(STATE_COOKIE + '='));
-  const [savedState, from = 'client-login.html'] = decodeURIComponent(cookie?.slice(STATE_COOKIE.length + 1) || '').split('.');
+  const [savedState, rawFrom = 'client-login.html'] = decodeURIComponent(cookie?.slice(STATE_COOKIE.length + 1) || '').split('.');
+  const from = ['client-login.html','client-register.html','admin-login.html'].includes(rawFrom) ? rawFrom : 'client-login.html';
   const fail = code => redirect(`/${from}?error=${code}`, [clearState]);
 
   if (url.searchParams.get('error')) return fail('google_cancelled');
@@ -41,7 +41,9 @@ export async function onRequestGet({request,env}) {
 
     let user = await env.DB.prepare('SELECT id,full_name,email,role,status FROM users WHERE lower(email)=?').bind(email).first();
     if (user && user.status !== 'active') return fail('account_inactive');
+    if (from === 'admin-login.html' && user && user.role !== 'admin') return fail('admin_required');
     if (!user) {
+      if (from === 'admin-login.html') return fail('admin_required');
       const id = crypto.randomUUID();
       const name = String(info.name || email.split('@')[0]).trim();
       // 'google$' is not a valid password hash, so password sign-in stays impossible until a password is set.
