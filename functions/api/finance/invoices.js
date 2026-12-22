@@ -19,6 +19,7 @@ export async function onRequestPost({request,env}){
  if(quoteId&&!q)return json({error:'Quotation not found.'},404);
  if(q&&q.status!=='accepted')return json({error:'Invoices can only be created from accepted quotations.'},409);
  if(q&&user.role!=='admin'&&q.created_by!==user.id)return json({error:'You can only invoice your own quotation.'},403);
+ if(q){const existing=await env.DB.prepare('SELECT id,invoice_number,status,total FROM invoices WHERE quotation_id=? ORDER BY created_at DESC LIMIT 1').bind(q.id).first();if(existing)return json({ok:true,id:existing.id,invoice_number:existing.invoice_number,status:existing.status,total:existing.total,existing:true});}
  if(!q&&(!Array.isArray(d.items)||!d.items.length||d.items.length>50))return json({error:'Add at least one invoice item.'},400);
  const clientRef=String(d.user_id||d.client_email||'').trim();
  const client=q?{id:q.user_id}:await env.DB.prepare("SELECT id FROM users WHERE (id=? OR lower(email)=lower(?)) AND role='client' AND status='active'").bind(clientRef,clientRef).first();

@@ -1,0 +1,53 @@
+.quote-editor{border-top:4px solid #17658c}
+.quote-editor-heading,.quote-items-heading,.quote-record-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.quote-editor-heading h2{margin:5px 0 0;color:#163e4d}
+.quote-brand{padding:10px 13px;border:1px solid #dce7ec;border-radius:9px;color:#17658c;font-weight:800;font-size:13px;white-space:nowrap}
+.quote-form h3,.quote-management h3{margin:24px 0 12px;color:#173f4d;font-size:18px}
+.quote-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:12px}
+.quote-fields label{display:grid;gap:7px;color:#465a54;font-size:13px;font-weight:700;min-width:0}
+.quote-fields input,.quote-fields textarea,.quote-vat input:not([type=checkbox]){box-sizing:border-box;width:100%;min-width:0;border:1px solid #cfdadf;border-radius:8px;padding:12px 13px;color:#22342e;background:#fff;font:inherit;font-weight:400}
+.quote-fields textarea{resize:vertical;line-height:1.55}
+.quote-fields input:focus,.quote-fields textarea:focus,.quote-vat input:focus{outline:3px solid #17658c25;border-color:#17658c}
+.quote-wide{grid-column:1/-1}
+.quote-details{margin:18px 0 4px;border:1px solid #e0e8eb;border-radius:10px;padding:12px 14px}
+.quote-details summary{font-size:13px;font-weight:800;color:#17658c;cursor:pointer}
+.quote-details .quote-fields{padding-top:4px}
+.quote-items-heading{align-items:center;margin-top:24px}
+.quote-items-heading h3{margin:0}
+.eng-button-secondary{background:#eef4f6!important;color:#17495a!important;border:1px solid #cedfe4!important}
+.quote-table-wrap{width:100%;overflow-x:auto;border:1px solid #e0e8eb;border-radius:10px;margin-top:12px}
+.quote-items-table{width:100%;border-collapse:collapse;min-width:650px}
+.quote-items-table th{padding:11px 10px;background:#f1f6f8;text-align:left;color:#48616a;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.quote-items-table td{padding:9px 8px;border-top:1px solid #e5ecef;vertical-align:middle}
+.quote-items-table input{box-sizing:border-box;width:100%;min-width:72px;padding:10px;border:1px solid #d5e0e4;border-radius:7px;font:14px Arial,sans-serif;color:#20342d}
+.quote-items-table td:first-child{width:48%}.quote-items-table td:nth-child(2){width:15%}.quote-items-table td:nth-child(3){width:19%}
+.quote-line-total{font-weight:800;white-space:nowrap;color:#183f4d}
+.quote-remove-item{border:0;background:transparent;color:#a3433c;font-weight:700;cursor:pointer;padding:8px}
+.quote-bottom-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:22px;margin-top:18px;align-items:start}
+.quote-vat{margin:0;border:1px solid #dce7ec;border-radius:10px;padding:14px;min-width:0}
+.quote-vat legend{padding:0 6px;color:#173f4d;font-weight:800}
+.quote-check{display:flex;align-items:flex-start;gap:8px;color:#334c43;font-size:13px;line-height:1.5}
+.quote-check input{margin-top:3px;accent-color:#17658c}
+.quote-vat>label:not(.quote-check){display:grid;gap:6px;margin-top:13px;font-size:12px;font-weight:700;color:#52635b}
+.quote-vat small{display:block;margin-top:9px;color:#6d7c75;font-size:11px;line-height:1.5}
+.quote-totals{padding:14px 16px;background:#f5f8f9;border:1px solid #e0e8eb;border-radius:10px}
+.quote-totals>div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;color:#586a63;font-size:13px}
+.quote-totals strong{color:#263c34;text-align:right;white-space:nowrap}
+.quote-totals .quote-grand-total{margin-top:5px;padding-top:13px;border-top:1px solid #cedde2;color:#173f4d;font-size:15px;font-weight:800}
+.quote-totals .quote-grand-total strong{font-size:19px;color:#17658c}
+.quote-terms{margin-top:18px}
+.quote-actions,.quote-record-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.quote-message{min-height:22px;margin-top:10px;color:#305967;font-size:13px}
+.quote-management{margin-top:30px;padding-top:20px;border-top:1px solid #e3eaed}
+.quote-records{display:grid;gap:12px}
+.quote-record{padding:16px;border:1px solid #e0e8eb;border-radius:10px;background:#fff;min-width:0}
+.quote-record-top{align-items:center}.quote-record h4{margin:4px 0 0;color:#173f4d;font-size:16px}
+.quote-number{font-size:11px;font-weight:800;letter-spacing:.06em;color:#17658c}
+.quote-status{display:inline-flex;padding:5px 10px;border-radius:999px;background:#edf1f3;color:#53636a;font-size:11px;font-weight:800;text-transform:capitalize}
+.quote-status-draft{background:#eef3f5;color:#4a6470}.quote-status-sent{background:#e9f4f8;color:#17658c}.quote-status-accepted{background:#e9f5ed;color:#287344}.quote-status-declined,.quote-status-expired{background:#faeeec;color:#9a433d}
+.quote-record>p{margin:10px 0;font-size:13px;line-height:1.6}.quote-record-items{margin:10px 0;padding-left:19px;color:#53635c;font-size:12px;line-height:1.7}.quote-delivery{display:block;color:#718078;font-size:11px}
+.quote-record-actions .eng-button{font-size:12px;padding:9px 11px;text-decoration:none;display:inline-flex;align-items:center}
+.quote-invoices-heading{margin-top:26px!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.record-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:14px}.record-actions button,.record-actions .btn{border:1px solid #17658c;border-radius:7px;background:#17658c;color:#fff;padding:9px 12px;font:700 12px Arial,sans-serif;cursor:pointer;text-decoration:none}.record-actions .btn-outline{background:#fff;color:#17658c}
+@media(max-width:700px){.quote-bottom-grid{grid-template-columns:1fr}.quote-fields{grid-template-columns:1fr}.quote-wide{grid-column:auto}.quote-editor-heading{display:block}.quote-brand{display:inline-block;margin-top:12px}.quote-record-top{align-items:flex-start}.quote-record-actions .eng-button{flex:1 1 auto;justify-content:center}.quote-editor{padding:17px!important}}
+@media(max-width:430px){.quote-record{padding:13px}.quote-record-actions{display:grid;grid-template-columns:1fr}.quote-items-heading{align-items:flex-start}.eng-wrap{padding-left:12px!important;padding-right:12px!important}}

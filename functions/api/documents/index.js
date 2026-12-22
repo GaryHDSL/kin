@@ -28,7 +28,8 @@ export async function onRequestGet({request,env}){
     EXISTS(SELECT 1 FROM document_links l WHERE l.document_id=$1 AND l.entity_type='media_asset') OR
     EXISTS(SELECT 1 FROM document_links l JOIN content_pages p ON l.entity_type='content_page' AND p.id=l.entity_id WHERE l.document_id=$1 AND p.status='published') OR
     EXISTS(SELECT 1 FROM document_links l JOIN services s ON l.entity_type='service' AND s.id=l.entity_id WHERE l.document_id=$1 AND s.status='active') OR
-    EXISTS(SELECT 1 FROM document_links l JOIN products p ON l.entity_type='product' AND p.id=l.entity_id WHERE l.document_id=$1 AND p.status='active') AS allowed`,[id,user?.id||'']);publicAccess=Boolean(access.rows[0]?.allowed);}catch(error){if(error?.code!=='42P01')throw error;}
+    EXISTS(SELECT 1 FROM document_links l JOIN products p ON l.entity_type='product' AND p.id=l.entity_id WHERE l.document_id=$1 AND p.status='active') OR
+    EXISTS(SELECT 1 FROM document_links l JOIN opportunity_applications a ON l.entity_type='opportunity_application' AND a.id=l.entity_id JOIN marketplace_opportunities o ON o.id=a.opportunity_id WHERE l.document_id=$1 AND o.posted_by=$2) AS allowed`,[id,user?.id||'']);publicAccess=Boolean(access.rows[0]?.allowed);}catch(error){if(error?.code!=='42P01')throw error;}
   }
   if(doc.user_id!==user?.id&&user?.role!=='admin'&&!publicAccess)return json({error:'Forbidden.'},403);
   if(!doc.file_data)return json({error:'Document data unavailable.'},404);

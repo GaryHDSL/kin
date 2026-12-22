@@ -1,7 +1,7 @@
 import {json,currentUser} from '../_lib/auth.js';
 
 const adminEntities={content_page:'content_pages',navigation:'site_navigation',media_asset:'media_assets',service:'services',product:'products',engineering_job:'engineering_jobs'};
-const ownedEntities={property:['properties',['owner_id']],service_request:['service_requests',['user_id']],testimonial:['testimonials',['user_id']],quotation:['quotations',['created_by','user_id']],invoice:['invoices',['created_by','user_id']]};
+const ownedEntities={property:['properties',['owner_id']],service_request:['service_requests',['user_id']],testimonial:['testimonials',['user_id']],quotation:['quotations',['created_by','user_id']],invoice:['invoices',['created_by','user_id']],marketplace_opportunity:['marketplace_opportunities',['posted_by']],opportunity_application:['opportunity_applications',['applicant_id']],lead_request:['lead_requests',['requested_by']]};
 const fileUrl=id=>'/api/documents?download='+encodeURIComponent(id);
 
 async function canAccess(DB,user,type,id){

@@ -1,6 +1,6 @@
 const NOTIFY_TO = 'susugorger@gmail.com';
 
-async function sendEmail({to,subject,text,html,replyTo}) {
+async function sendEmail({to,subject,text,html,replyTo,attachments}) {
   const apiKey=String(process.env.RESEND_API_KEY||'').trim();
   const from=String(process.env.KIN_EMAIL_FROM||'').trim();
   if(!apiKey||!from) {
@@ -11,7 +11,7 @@ async function sendEmail({to,subject,text,html,replyTo}) {
     const response=await fetch('https://api.resend.com/emails',{
       method:'POST',
       headers:{authorization:'Bearer '+apiKey,'content-type':'application/json'},
-      body:JSON.stringify({from,to:[to||NOTIFY_TO],subject:String(subject||'PLACE 2 FIND PROPERTIES').slice(0,180),text:String(text||'').slice(0,18000),...(html?{html:String(html).slice(0,30000)}:{}),...(replyTo&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyTo)?{reply_to:replyTo}:{})})
+      body:JSON.stringify({from,to:[to||NOTIFY_TO],subject:String(subject||'PLACE 2 FIND PROPERTIES').slice(0,180),text:String(text||'').slice(0,18000),...(html?{html:String(html).slice(0,30000)}:{}),...(Array.isArray(attachments)&&attachments.length?{attachments:attachments.slice(0,5).map(file=>({filename:String(file.filename||'attachment').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,160),content:String(file.content||'').slice(0,12000000)}))}:{}),...(replyTo&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyTo)?{reply_to:replyTo}:{})})
     });
     if(!response.ok) {
       const detail=await response.text().catch(()=>'');
@@ -29,9 +29,9 @@ export async function sendAdminEmail({subject,text,replyTo}) {
   return sendEmail({to:NOTIFY_TO,subject,text,replyTo});
 }
 
-export async function sendClientEmail({to,subject,text}) {
+export async function sendClientEmail({to,subject,text,html,attachments}) {
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(to||'')))return {sent:false,reason:'invalid_recipient'};
-  return sendEmail({to,subject,text});
+  return sendEmail({to,subject,text,html,attachments});
 }
 
 export async function sendPasswordResetEmail({to,name,resetUrl}) {

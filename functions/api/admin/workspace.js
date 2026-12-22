@@ -12,7 +12,7 @@ const admin=async(request,env)=>{const u=await currentUser(request,env);return u
 export async function onRequestGet({request,env}){
  const user=await admin(request,env);
  if(!user)return json({error:'Administrator access required.'},403);
- const [pages,services,products,jobs,users,applications,enquiries,quotes,invoices,testimonials,notifications,properties,documents,navigation,media,settings,serviceRequests]=await Promise.all([
+ const [pages,services,products,jobs,users,applications,enquiries,quotes,invoices,testimonials,notifications,properties,documents,navigation,media,settings,serviceRequests,marketplaceOpportunities,leadRequests]=await Promise.all([
   env.DB.prepare('SELECT * FROM content_pages ORDER BY sort_order,slug').all(),
   env.DB.prepare('SELECT * FROM services ORDER BY category,sort_order,title').all(),
   env.DB.prepare('SELECT * FROM products ORDER BY category,title').all(),
@@ -29,13 +29,16 @@ export async function onRequestGet({request,env}){
   env.DB.prepare('SELECT * FROM site_navigation ORDER BY menu_key,sort_order,label').all(),
   env.DB.prepare('SELECT id,title,media_url,alt_text,media_type,page_slug,sort_order,mime_type,file_size,storage_provider,created_at FROM media_assets ORDER BY created_at DESC LIMIT 500').all(),
   env.DB.prepare('SELECT setting_key,setting_value,setting_group,description,is_public,updated_at FROM system_settings ORDER BY setting_group,setting_key').all(),
-  env.DB.prepare('SELECT r.id,r.request_type,r.description,r.location,r.budget,r.status,r.assigned_to,r.created_at,u.full_name,u.email,e.full_name AS engineer_name FROM service_requests r JOIN users u ON u.id=r.user_id LEFT JOIN users e ON e.id=r.assigned_to ORDER BY r.created_at DESC LIMIT 200').all()
+  env.DB.prepare('SELECT r.id,r.request_type,r.description,r.location,r.budget,r.status,r.assigned_to,r.created_at,u.full_name,u.email,e.full_name AS engineer_name FROM service_requests r JOIN users u ON u.id=r.user_id LEFT JOIN users e ON e.id=r.assigned_to ORDER BY r.created_at DESC LIMIT 200').all(),
+  env.DB.prepare('SELECT o.*,u.full_name AS poster_name FROM marketplace_opportunities o JOIN users u ON u.id=o.posted_by ORDER BY o.created_at DESC LIMIT 200').all(),
+  env.DB.prepare('SELECT l.*,u.full_name AS account_name FROM lead_requests l JOIN users u ON u.id=l.requested_by ORDER BY l.created_at DESC LIMIT 200').all()
  ]);
  return json({
   pages:pages.results,services:services.results,products:products.results,jobs:jobs.results,users:users.results,
   applications:applications.results,enquiries:enquiries.results,quotations:quotes.results,invoices:invoices.results,
   testimonials:testimonials.results,notifications:notifications.results,properties:properties.results,documents:documents.results,
-  navigation:navigation.results,media:media.results,settings:settings.results,service_requests:serviceRequests.results
+  navigation:navigation.results,media:media.results,settings:settings.results,service_requests:serviceRequests.results,
+  marketplace_opportunities:marketplaceOpportunities.results,lead_requests:leadRequests.results
  });
 }
 

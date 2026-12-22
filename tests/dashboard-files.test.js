@@ -67,7 +67,7 @@ test('dashboard form handlers map uploaded files to their saved records',async()
  const checks=[
   ['js/dashboard.js',"attach(form,'service_request',saved.id)","attach(testimonialForm,'testimonial',saved.id)","attach(roleRequestForm,'user',user.id)"],
   ['js/agent-dashboard.js',"attach(form,'property',saved.id)"],
-  ['js/engineer-dashboard.js',"attach(quoteForm,'quotation',d.id)","attach(invoiceForm,'invoice',d.id)"],
+  ['js/engineer-dashboard.js',"attach(quoteForm,'quotation',result.id||id)","attach(invoiceForm,'invoice',d.id)"],
   ['js/admin-workspace.js',"attach(form,entity,saved.id||d.id)","attach(form,'engineering_job',saved.id)"]
  ];
  for(const [file,...mappings] of checks){const source=await fs.readFile(path.join(root,file),'utf8');for(const mapping of mappings)assert.ok(source.includes(mapping),file+': '+mapping);}
