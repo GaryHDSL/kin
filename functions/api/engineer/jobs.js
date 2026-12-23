@@ -2,7 +2,7 @@ import {json,currentUser} from '../../_lib/auth.js';
 export async function onRequestGet({request,env}){
  const user=await currentUser(request,env);if(!user)return json({error:'Please sign in.'},401);
  if(!['engineer','admin'].includes(user.role))return json({error:'Engineer access required.'},403);
- const rows=await env.DB.prepare(user.role==='admin'?'SELECT j.*,u.full_name AS engineer_name,cu.full_name AS creator_name,cu.email AS creator_email FROM engineering_jobs j LEFT JOIN users u ON u.id=j.assigned_engineer_id LEFT JOIN users cu ON cu.id=j.created_by ORDER BY j.created_at DESC LIMIT 200':'SELECT * FROM engineering_jobs WHERE status=\\'open\\' OR assigned_engineer_id=? ORDER BY created_at DESC LIMIT 200').bind(...(user.role==='admin'?[]:[user.id])).all();
+ const rows=await env.DB.prepare(user.role==='admin'?'SELECT j.*,u.full_name AS engineer_name,cu.full_name AS creator_name,cu.email AS creator_email FROM engineering_jobs j LEFT JOIN users u ON u.id=j.assigned_engineer_id LEFT JOIN users cu ON cu.id=j.created_by ORDER BY j.created_at DESC LIMIT 200':"SELECT * FROM engineering_jobs WHERE status='open' OR assigned_engineer_id=? ORDER BY created_at DESC LIMIT 200").bind(...(user.role==='admin'?[]:[user.id])).all();
  const ids=(rows.results||[]).map(job=>job.id);let updates=[];
  if(ids.length){const marks=ids.map((_,i)=>'$'+(i+1)).join(',');const result=await env.DB.pool.query('SELECT p.*,u.full_name AS author_name FROM engineering_job_updates p LEFT JOIN users u ON u.id=p.created_by WHERE p.job_id IN ('+marks+') ORDER BY p.created_at DESC',ids);updates=result.rows||[];}
  return json({jobs:rows.results||[],updates});
