@@ -1,7 +1,19 @@
-/* PLACE 2 FIND PROPERTIES shared signed-in navigation. The server session is the source of truth. */
+/* KIN shared signed-in navigation. The server session is the source of truth. */
 (() => {
   const nav = document.querySelector('.kin-main-nav, .nav-links, .inner-nav, .main-nav');
-  if (!nav) return;
+  const authPages = new Set(['client-login.html', 'client-register.html', 'agent-register.html']);
+  const pageFor = link => {
+    try {
+      return new URL(link.getAttribute('href'), location.href).pathname.split('/').pop().toLowerCase();
+    } catch {
+      return '';
+    }
+  };
+  const removePublicAccountLinks = root => {
+    root?.querySelectorAll('a[href]').forEach(link => {
+      if (authPages.has(pageFor(link))) link.remove();
+    });
+  };
 
   const dashboardByRole = {
     admin: 'admin.html',
@@ -28,71 +40,60 @@
         cache: 'no-store',
         headers: { Accept: 'application/json' }
       });
-      if (!response.ok) return;
+      if (!response.ok) throw new Error('Session check returned HTTP ' + response.status);
       const data = await response.json();
-      if (!data.user) return;
 
-      nav.querySelector('.nav-button[href="client-register.html"]')?.remove();
-      nav.querySelector('.nav-account')?.remove();
+      if (data.user) {
+        // Remove every sign-in / registration link, including links generated
+        // by page-specific markup and the shared header/footer.
+        removePublicAccountLinks(nav);
+        document.querySelectorAll('footer').forEach(removePublicAccountLinks);
+        nav?.querySelector('.nav-account')?.remove();
 
-      // Signed-in users should not see public registration or sign-in links.
-      nav.querySelectorAll('a').forEach(item => {
-        try {
-          const page = new URL(item.getAttribute('href'), location.href).pathname.split('/').pop();
-          if (page === 'client-login.html' || page === 'agent-register.html') item.remove();
-        } catch {}
-      });
+        if (nav) {
+          const user = data.user;
+          const dashboard = dashboardByRole[String(user.role || '').toLowerCase()] || 'client-dashboard.html';
+          const account = document.createElement('span');
+          account.className = 'nav-account';
 
-      // The shared footer is rebuilt on every public page; remove the same
-      // public account links there for users with an active session.
-      document.querySelectorAll('footer a').forEach(item => {
-        try {
-          const page = new URL(item.getAttribute('href'), location.href).pathname.split('/').pop();
-          if (page === 'client-login.html' || page === 'agent-register.html') item.remove();
-        } catch {}
-      });
+          const link = document.createElement('a');
+          link.className = 'nav-account-link';
+          link.href = dashboard;
+          link.textContent = (user.full_name || user.email || 'MY ACCOUNT').trim();
+          link.setAttribute('aria-label', 'Signed in. Open your account dashboard');
 
-      const user = data.user;
-      const dashboard = dashboardByRole[user.role] || 'client-dashboard.html';
-      const account = document.createElement('span');
-      account.className = 'nav-account';
-
-      const link = document.createElement('a');
-      link.className = 'nav-account-link';
-      link.href = dashboard;
-      link.textContent = (user.full_name || user.email || 'MY ACCOUNT').trim();
-      link.setAttribute('aria-label', 'Signed in. Open your account dashboard');
-
-      const logout = document.createElement('button');
-      logout.className = 'nav-logout';
-      logout.type = 'button';
-      logout.textContent = 'LOG OUT';
-      logout.addEventListener('click', async () => {
-        logout.disabled = true;
-        try {
-          const result = await fetch('/api/auth/logout', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json' }
+          const logout = document.createElement('button');
+          logout.className = 'nav-logout';
+          logout.type = 'button';
+          logout.textContent = 'LOG OUT';
+          logout.addEventListener('click', async () => {
+            logout.disabled = true;
+            try {
+              const result = await fetch('/api/auth/logout', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' }
+              });
+              if (!result.ok) throw new Error('Logout failed');
+              window.location.reload();
+            } catch {
+              logout.disabled = false;
+              logout.textContent = 'TRY LOGOUT AGAIN';
+            }
           });
-          if (!result.ok) throw new Error('Logout failed');
-          window.location.reload();
-        } catch {
-          logout.disabled = false;
-          logout.textContent = 'TRY LOGOUT AGAIN';
-        }
-      });
 
-      account.append(link, logout);
-      nav.appendChild(account);
-    } catch {
-      // Keep the normal logged-out navigation if session lookup is unavailable.
+          account.append(link, logout);
+          nav.appendChild(account);
+        }
+      }
+      // If the visitor is logged out, leave the normal public links visible.
+    } catch (error) {
+      console.warn('KIN session check failed; showing public account links.', error);
+    } finally {
+      // Never leave guest links permanently hidden if the API is unavailable.
+      document.documentElement.classList.remove('kin-auth-checking');
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', refreshAccount, { once: true });
-  } else {
-    refreshAccount();
-  }
+  refreshAccount();
 })();
