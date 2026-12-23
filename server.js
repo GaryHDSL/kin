@@ -36,6 +36,8 @@ if (!DB) {
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0012_leads_jobs_marketplace.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0013_quotation_documents.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0014_farming_navigation.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0015_invoice_document_details.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0016_engineering_job_reporting.sql'));
     // Run once more to fill columns on tables created by the base migrations.
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0006_schema_repair.sql'));
 
