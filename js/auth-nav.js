@@ -43,6 +43,15 @@
         } catch {}
       });
 
+      // The shared footer is rebuilt on every public page; remove the same
+      // public account links there for users with an active session.
+      document.querySelectorAll('footer a').forEach(item => {
+        try {
+          const page = new URL(item.getAttribute('href'), location.href).pathname.split('/').pop();
+          if (page === 'client-login.html' || page === 'agent-register.html') item.remove();
+        } catch {}
+      });
+
       const user = data.user;
       const dashboard = dashboardByRole[user.role] || 'client-dashboard.html';
       const account = document.createElement('span');
