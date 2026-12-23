@@ -51,7 +51,25 @@
     bottom.textContent = 'Place to Find Properties';
     inner.append(brand, summary, nav, compliance, bottom);
     footer.append(inner);
+    refreshFooterAccount(nav);
   };
+
+  async function refreshFooterAccount(footerNav) {
+    try {
+      const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!response.ok) return;
+      const { user } = await response.json();
+      if (!user) return;
+      footerNav.querySelectorAll('a[href="agent-register.html"],a[href="client-login.html"]').forEach(link => link.remove());
+      const dashboardByRole = { admin: 'admin.html', agent: 'agent-dashboard.html', engineer: 'engineer-dashboard.html', client: 'client-dashboard.html' };
+      const account = document.createElement('a');
+      account.href = dashboardByRole[user.role] || 'client-dashboard.html';
+      account.textContent = 'My account';
+      footerNav.append(account);
+    } catch {
+      // Keep logged-out links visible if session lookup is unavailable.
+    }
+  }
 
   const style = document.createElement('style');
   style.textContent = `
@@ -72,7 +90,7 @@
   const install = () => {
     installFooter();
     const nav = document.querySelector('.nav-links');
-    if (nav && !document.querySelector('script[data-auth-nav]')) {
+    if (nav && ![...document.scripts].some(script => /(?:^|\/)auth-nav\.js(?:\?|$)/.test(script.src))) {
       const script = document.createElement('script');
       script.src = 'js/auth-nav.js';
       script.defer = true;
