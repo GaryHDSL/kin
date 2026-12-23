@@ -19,8 +19,29 @@ export async function onRequestPost({request,env}) {
     return json({error:'Please complete all required enquiry fields.'},400);
   }
   const user=await currentUser(request,env);
+  const images=Array.isArray(data.images)?data.images:[];
+  if(images.length>5)return json({error:'Upload no more than 5 images.'},400);
+  const validImages=[];
+  for(const image of images){
+    const fileName=String(image.file_name||'').replace(/[\\r\\n/\\\\]/g,'_').slice(0,180);
+    const mime=String(image.mime_type||'').toLowerCase();
+    const base64=String(image.file_base64||'').replace(/^data:[^,]+,/,'');
+    if(!fileName||!['image/jpeg','image/png','image/webp'].includes(mime)||!base64)return json({error:'Use JPG, PNG or WebP images only.'},400);
+    let bytes;try{bytes=Buffer.from(base64,'base64');}catch{return json({error:'An image could not be read.'},400);}
+    if(!bytes.length||bytes.length>5*1024*1024)return json({error:fileName+' must be 5 MB or smaller.'},413);
+    const valid=mime==='image/jpeg'?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:
+      mime==='image/png'?bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])):
+      bytes.subarray(0,4).toString('ascii')==='RIFF'&&bytes.subarray(8,12).toString('ascii')==='WEBP';
+    if(!valid)return json({error:fileName+' is not a valid image of the selected type.'},400);
+    validImages.push({id:crypto.randomUUID(),fileName,mime,bytes});
+  }
+  const enquiryId=crypto.randomUUID();
   await env.DB.prepare('INSERT INTO enquiries(id,user_id,full_name,email,phone,subject,message) VALUES(?,?,?,?,?,?,?)')
-    .bind(crypto.randomUUID(),user?.id||null,name,email,String(data.phone||''),subject,message).run();
+    .bind(enquiryId,user?.id||null,name,email,String(data.phone||''),subject,message).run();
+  for(const image of validImages){
+    await env.DB.pool.query('INSERT INTO enquiry_images(id,enquiry_id,file_name,mime_type,file_size,file_data) VALUES($1,$2,$3,$4,$5,$6)',
+      [image.id,enquiryId,image.fileName,image.mime,image.bytes.length,image.bytes]);
+  }
   const matches=await env.DB.prepare("SELECT id,requested_by,company_name,email FROM lead_requests WHERE status='approved' AND (industry ILIKE ? OR services ILIKE ? OR opportunity_types ILIKE ?) AND (location='' OR ?='' OR ? ILIKE '%'||location||'%' OR location ILIKE ?)").bind('%'+subject+'%','%'+subject+'%','%'+subject+'%',String(data.location||''),String(data.location||''),'%'+String(data.location||'')+'%').all();
   for(const company of matches.results||[]){
     await env.DB.prepare('INSERT INTO company_leads(id,lead_request_id,subject,details,contact_name,contact_email,contact_phone) VALUES(?,?,?,?,?,?,?)').bind(crypto.randomUUID(),company.id,subject,message,name,email,String(data.phone||'')).run();
@@ -32,5 +53,5 @@ export async function onRequestPost({request,env}) {
     text:'A new enquiry was submitted on PLACE 2 FIND PROPERTIES.\n\nName: '+name+'\nEmail: '+email+'\nPhone: '+String(data.phone||'')+'\nSubject: '+subject+'\n\nMessage:\n'+message,
     replyTo:email
   });
-  return json({ok:true,email_sent:notification.sent},201);
+  return json({ok:true,email_sent:notification.sent,images_saved:validImages.length},201);
 }
