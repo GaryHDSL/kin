@@ -1,5 +1,15 @@
 /* Shared footer and signed-in account navigation for every KIN page. */
 (() => {
+  // Prevent guest account links flashing before the session check completes.
+  document.documentElement.classList.add('kin-auth-checking');
+  const authVisibility = document.createElement('style');
+  authVisibility.textContent = `
+    html.kin-auth-checking a[href*="client-login.html"],
+    html.kin-auth-checking a[href*="client-register.html"],
+    html.kin-auth-checking a[href*="agent-register.html"]{visibility:hidden!important;pointer-events:none!important}
+  `;
+  (document.head || document.documentElement).append(authVisibility);
+
   const links = [
     ['Buy a property', 'properties-sale.html'],
     ['Rent a property', 'properties-rent.html'],
@@ -156,6 +166,8 @@
       script.defer = true;
       script.dataset.authNav = 'true';
       document.body.append(script);
+    } else if (!nav) {
+      document.documentElement.classList.remove('kin-auth-checking');
     }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, { once: true });
