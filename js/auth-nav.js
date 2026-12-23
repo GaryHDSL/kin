@@ -35,6 +35,27 @@
       nav.querySelector('.nav-button[href="client-register.html"]')?.remove();
       nav.querySelector('.nav-account')?.remove();
 
+      // Reassert the two public actions on every successful session refresh.
+      const publicActions = [
+        ['Join as an Agent', 'agent-register.html'],
+        ['Sign in', 'client-login.html']
+      ];
+      for (const [label, href] of publicActions) {
+        let action = [...nav.querySelectorAll('a')].find(item => {
+          try { return new URL(item.getAttribute('href'), location.href).pathname.split('/').pop() === href; }
+          catch { return false; }
+        });
+        if (!action) {
+          action = document.createElement('a');
+          action.href = href;
+          nav.append(action);
+        }
+        action.textContent = label;
+        action.classList.toggle('login-link', href === 'client-login.html');
+        action.hidden = false;
+        action.style.removeProperty('display');
+      }
+
       const user = data.user;
       const dashboard = dashboardByRole[user.role] || 'client-dashboard.html';
       const account = document.createElement('span');
