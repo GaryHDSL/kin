@@ -6,6 +6,24 @@ const quoteForm=document.getElementById('quoteForm'),quoteMessage=document.getEl
 const financeRecords=document.getElementById('financeRecords');
 let currentUser=null,quotationRows=[],invoiceRows=[];
 
+const assignedClientsList=document.getElementById('assignedClientsList'),assignedClientsMessage=document.getElementById('assignedClientsMessage');
+function renderAssignedClients(rows){
+ if(!assignedClientsList)return;
+ if(!rows.length){assignedClientsList.innerHTML='<p class="eng-muted">No client requests have been assigned to you yet. Once an administrator assigns a client request, it will appear here.</p>';return;}
+ assignedClientsList.innerHTML=rows.map(client=>'<article class="eng-job"><h3>'+esc(client.request_type||'Client project')+'</h3><p><strong>Client:</strong> '+esc(client.full_name||'')+' · <a href="mailto:'+esc(client.email||'')+'">'+esc(client.email||'')+'</a> '+(client.phone? ' · <a href="tel:'+esc(client.phone)+'">'+esc(client.phone)+'</a>':'')+'</p><p><strong>Project details:</strong><br>'+esc(client.description||'No description supplied')+'</p><p><strong>Location:</strong> '+esc(client.location||'Not supplied')+' · <strong>Budget:</strong> '+(client.budget==null?'Not supplied':money(client.budget))+'</p><p><small>Received '+esc(client.created_at||'')+' · Request #'+esc(client.id)+'</small></p><label>Project status <select class="eng-input" data-client-status="'+esc(client.id)+'">'+['new','reviewing','quoted','in_progress','completed','cancelled'].map(v=>'<option value="'+v+'" '+(client.status===v?'selected':'')+'>'+v.replace('_',' ')+'</option>').join('')+'</select></label> <button class="eng-button" type="button" data-client-save="'+esc(client.id)+'">Save progress</button></article>').join('');
+}
+async function loadAssignedClients(){
+ const data=await api('/api/engineer/clients');
+ renderAssignedClients(data.clients||[]);
+}
+assignedClientsList?.addEventListener('click',async event=>{
+ const button=event.target.closest('button[data-client-save]');if(!button)return;
+ const id=button.dataset.clientSave,status=assignedClientsList.querySelector('[data-client-status="'+id+'"]').value;
+ button.disabled=true;assignedClientsMessage.textContent='Updating client project…';
+ try{await api('/api/engineer/clients','PATCH',{id,status});assignedClientsMessage.textContent='Client project status updated.';await loadAssignedClients();}
+ catch(error){assignedClientsMessage.textContent=error.message;button.disabled=false;}
+});
+
 function renderJobs(rows){
   if(!rows.length){jobsList.textContent='No jobs are currently available.';return;}
   jobsList.innerHTML=rows.map(job=>{
@@ -66,7 +84,7 @@ async function load(){
   currentUser=auth.user;document.getElementById('welcome').textContent='Welcome, '+currentUser.full_name;document.getElementById('accountEmail').textContent=currentUser.email;
   if(currentUser.status==='pending'&&currentUser.role==='engineer'){document.querySelectorAll('main.eng-wrap>.eng-card').forEach(section=>section.hidden=true);const notice=document.createElement('section');notice.className='eng-card';notice.innerHTML='<span class="section-label">ADMIN APPROVAL</span><h2>Your engineer dashboard is ready</h2><p>Your account is awaiting administrator approval. Job access, quotations, invoices and other engineer services will unlock after approval.</p>';document.querySelector('main.eng-wrap')?.insertBefore(notice,document.querySelector('main.eng-wrap>.eng-card'));return;}
   for(const [field,value] of [['engineer_name',currentUser.full_name],['engineer_email',currentUser.email],['engineer_phone',currentUser.phone||'']])if(!quoteForm.elements.namedItem(field).value)quoteForm.elements.namedItem(field).value=value;
-  const [jobs,quotes,invoices]=await Promise.all([api('/api/engineer/jobs'),api('/api/finance/quotations'),api('/api/finance/invoices')]);renderJobs(jobs.jobs||[]);quotationRows=quotes.quotations||[];invoiceRows=invoices.invoices||[];renderFinance();
+  const [jobs,quotes,invoices]=await Promise.all([api('/api/engineer/jobs'),api('/api/finance/quotations'),api('/api/finance/invoices')]);renderJobs(jobs.jobs||[]);quotationRows=quotes.quotations||[];invoiceRows=invoices.invoices||[];renderFinance();await loadAssignedClients();
 }
 
 document.getElementById('addQuoteItem').addEventListener('click',()=>{document.getElementById('quoteItemsBody').append(itemRow());updateTotals();});
