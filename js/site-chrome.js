@@ -162,7 +162,7 @@
     const nav = installHeaderNavigation();
     if (nav && !document.querySelector('script[data-auth-nav]')) {
       const script = document.createElement('script');
-      script.src = 'js/auth-nav.js';
+      script.src = 'js/auth-nav.js?v=20261223-3';
       script.defer = true;
       script.dataset.authNav = 'true';
       script.addEventListener('error', () => document.documentElement.classList.remove('kin-auth-checking'), { once: true });
