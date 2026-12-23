@@ -89,7 +89,7 @@ if (!DB) {
     let farmingHeadersUpdated = 0;
     for (const page of savedHeaders.rows) {
       const updatedHeader = page.header_html.replace(
-        /<a\\b(?=[^>]*href=["'][^"']*modern-homes\\.html(?:[?#][^"']*)?["'])[^>]*>[\\s\\S]*?<\\/a>/i,
+        /<a\b(?=[^>]*href=["'][^"']*modern-homes\.html(?:[?#][^"']*)?["'])[^>]*>[\s\S]*?<\/a>/i,
         link => link + farmingMenu
       );
       if (updatedHeader !== page.header_html) {
