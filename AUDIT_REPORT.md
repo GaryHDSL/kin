@@ -1,55 +1,55 @@
-# KIN technical audit
+# KIN technical audit and verification
 
 Audit date: 2026-12-23  
 Repository: `GaryHDSL/kin`  
-Checkout: `main` (local checkout; remote ref refresh was blocked by `.git/FETCH_HEAD` permissions)
+Branch: `main`
+Production deployment: not performed (separate approval required)
 
-## Summary
+## Scope and result
 
-The application is a Node.js HTTP server with static HTML/CSS/JavaScript, API handlers in `functions/api/`, and PostgreSQL migrations under `migrations/postgres/`. The working tree had pre-existing uncommitted edits in the quotation API and migration; this audit leaves them untouched.
+Integrated the latest fetched `origin/main` with the local KIN commits and preserved the existing quotation/VAT work. Completed source-level repairs for the shared navigation, farming submenu, public listing display, property enquiries, agent enquiry follow-ups, appointments, and admin management. Existing remote additions for authenticated dashboards, property approval, engineering job reports, invoice details, and secure image handling were retained.
 
-The audit repaired dashboard and enquiry defects, expanded the existing shared navigation to cover the second header type, and added regression tests. The audit cannot certify production operation: `DATABASE_URL` is not configured, the live-site browser host was unavailable, and the README says production migration/deployment requires owner approval.
+The local checkout has no configured database connection or production OAuth credentials. As a result, database migrations and writes, authenticated production journeys, Google OAuth, live image rendering, and production API/browser-console checks could not be exercised here. No production records or configuration were changed.
 
 ## Findings and disposition
 
-| Severity | Area and location | Finding | Disposition |
+| Severity | Area | Finding | Disposition / evidence |
 |---|---|---|---|
-| High | `server.js`, runtime configuration | API and persistent database journeys cannot run locally without `DATABASE_URL`. Production database state and stored records were not inspected. | Blocked by missing runtime configuration; no database mutations attempted. |
-| High | `client-dashboard.html`, `agent-dashboard.html`, `properties-sale.html`, `properties-rent.html`, `property-detail.html`, `sell.html` | Property pages use illustrative/sample listings. Dedicated client rental requirements and direct client property submission workflows are not implemented as structured property records. | Outstanding product work; existing pages and data model retained. |
-| High | `agent-dashboard.html`, `js/agent-dashboard.js`, database/API inventory | Agent CRM features for buyer/tenant management, appointments, and assigned property enquiries are absent. Existing agent features cover listing submission, review, upload, and ownership-scoped listing edits. | Outstanding; no appointment or CRM schema/API exists to safely extend without product design. |
-| High | `functions/api/admin/workspace.js`, `js/admin-workspace.js` | Enquiries were displayed with truncated message text and had no management action. | Fixed: administrators can expand full enquiry details and update status; status changes are admin-only and audit-logged. |
-| High | `js/dashboard.js` | Pending accounts created an empty results array, then the dashboard read `results[0..2].status`, which could throw before pending account messaging completed. | Fixed with safe optional checks; regression test added. |
-| High | `construction.html`, `properties-rent.html`, `properties-sale.html`, `property-detail.html`, `sell.html` | Enquiry forms used registration/detail links as their only action and did not load the shared public-enquiry handler. | Fixed by wiring the existing forms to `js/public-enquiry.js` and using submit controls. The shared handler validates name/email/message and posts to `/api/enquiries`. |
-| Medium | `js/site-chrome.js`, `js/auth-nav.js`, pages using `.inner-nav` | The shared farming menu and authenticated header behavior only targeted `.nav-links`, leaving inner pages without those controls. | Fixed: inject the Farming submenu and shared account control into `.inner-nav` pages, with mobile dropdown styling. |
-| Medium | `functions/api/enquiries.js` | Public enquiry persistence is present and inserts into the existing `enquiries` table, but a real database transaction could not be verified in this environment. | Mocked route test confirms field validation and the insert call; live database verification remains blocked. |
-| Medium | `functions/api/health.js` | Health endpoint checks a subset of required tables only; it is not a full migration or capability check for every dashboard workflow. | Existing endpoint reviewed; broader live readiness remains unverified. |
-| Medium | `admin.html`, `js/admin-workspace.js`, `functions/api/admin/workspace.js` | Admin workspace exposes CMS, users, property approvals, service requests, uploads, finance, and enquiries, but no appointment management exists. | Existing admin-only protections retained. Appointment management remains outstanding because no underlying appointment model exists. |
-| Medium | `functions/api/properties.js`, `functions/api/attachments.js`, `functions/api/documents/index.js` | Agent property uploads are stored as private documents and linked into property image records/URLs. Browser-visible property gallery rendering for live listings was not end-to-end verified. | Upload authorization, document ownership and attachment workflows are covered by existing tests; live gallery rendering remains unverified. |
-| Medium | `functions/api/auth/*`, `js/login.js`, `js/register.js`, `js/agent-register.js` | Client registration/login and role-based redirects are implemented; agent/engineer accounts require approval; Google OAuth depends on production credentials. Password reset and session behavior require a live database/provider for end-to-end verification. | Source and existing tests reviewed; live account journeys not run. |
-| Medium | `tests/quotation-workflow.test.js` | Two existing quotation tests fail against uncommitted VAT-number validation edits in `functions/api/finance/quotations.js`. | Preserved the pre-existing changes. Failures and exact output are recorded below; not attributed to this audit's files. |
-| Low | 27 HTML files | Static relative-reference scan reported only four `/api/auth/google` references, which are server API routes rather than missing files. | No broken static local file references found by the scan. |
-| Low | Farming pages/images and third-party image URLs | Farming page markup and image descriptions exist, but remote image reachability/rendering could not be inspected in a browser. | Link reachability and visual rendering remain unverified. |
+| High | Agent CRM and viewings | No appointment model or agent-owned enquiry workflow existed locally. | Added migration `0018_agent_viewings.sql`, agent enquiry and appointment endpoints, agent dashboard controls, and admin appointment management. APIs require active agent or admin roles and scope agent updates to their own assignments. Automated unit tests do not connect to PostgreSQL; migration execution remains unverified. |
+| High | Property listings | Sale/rental pages contained illustrative cards rather than records from the properties table. | Added listing and detail page fetches against `/api/properties`; the API now supports published listing ID lookup. Listings link to their own details and enquiries include the property ID. Database-backed browser behavior remains unverified without a DB. |
+| High | Property forms and uploads | Client rental enquiries supported reference images, while property listing submissions and approval needed full journey verification. | Retained existing listing submission, private document upload, attachment linking and admin approval paths. Existing upload tests verify ownership, image type/size checks, and record linking. No end-to-end live database submission was possible. |
+| High | Admin enquiry management | Enquiries needed assignment, status and follow-up management. | Admin API validates active agent assignment, records status/assignment/follow-up, and audits changes. Agent follow-up API updates only assigned enquiries. |
+| High | Admin dashboard access | Administrative data/actions must remain private. | Admin workspace and admin appointment/enquiry endpoints check the authenticated admin role. Agent API operations check active agent status and record ownership. Role behavior is source-reviewed; production session checks remain unverified. |
+| Medium | Shared navigation | Pages using different header markup risked inconsistent account controls and duplicated navigation. | Retained the shared site chrome and authenticated header behavior from the fetched branch; added Farming submenu links for poultry, livestock, fishing dams and agricultural machinery. Browser/mobile visual inspection was unavailable. |
+| Medium | Quotations and VAT | Existing quotation changes required a valid SA VAT number before VAT could be charged. | Preserved and completed the VAT number form/API/migration validation. Quotation workflow tests now cover valid and invalid VAT cases. |
+| Medium | Google sign-in | OAuth depends on environment-provided client credentials and callback configuration. | Checked source for `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and redirect URI handling. Values were not printed or available for verification; sign-in remains untested. |
+| Medium | Farming pages and images | Farming pages need valid navigation and visible imagery across devices. | Farming submenu links were retained/added. Static image reachability and mobile browser rendering were not verified because browser access was unavailable. |
+| High | Production database and API | Application persistence depends on PostgreSQL and migrations. | No local DB connection was configured. Existing records were not accessed or modified, and migrations `0014`–`0018` were not run. |
 
-## Changes made in this audit
+## Files changed
 
-- `js/dashboard.js`: avoid indexing absent data results for pending users.
-- `functions/api/admin/workspace.js`: admin-only enquiry status update with audit log.
-- `js/admin-workspace.js`: full enquiry detail disclosure and status controls.
-- `js/site-chrome.js`, `js/auth-nav.js`: support the existing `.inner-nav` header with shared Farming/account controls.
-- `construction.html`, `properties-rent.html`, `properties-sale.html`, `property-detail.html`, `sell.html`: wire enquiry forms to the shared API submission handler and submit buttons.
-- `tests/admin-enquiries.test.js`: cover admin status authorization/validation, pending dashboard handling, enquiry validation/database insert invocation, and page handler wiring.
+- Navigation and dashboard pages/scripts: `index.html`, `admin.html`, `agent-dashboard.html`, `engineer-dashboard.html`, `js/site-chrome.js`, `js/auth-nav.js`, `js/admin-workspace.js`, `js/agent-dashboard.js`, `js/engineer-dashboard.js`.
+- APIs: admin workspace, enquiries and appointments; agent enquiries, appointments and engineer clients; property enquiries, properties, enquiry image access, finance invoices and engineer jobs.
+- Database migrations: `0014_farming_navigation.sql` through `0018_agent_viewings.sql`.
+- Property pages: sale, rent and detail pages, plus `js/property-listings.js` and `js/property-detail.js`.
+- Tests: admin enquiry expectations and dashboard upload mapping.
+- Repository support files from the fetched branch: `robots.txt`, `sitemap.xml`, `server.js`.
 
-No database schema or production configuration was changed by this audit. The unrelated pre-existing quotation migration edit remains in the worktree.
+## Verification
 
-## Tests and checks
-
-- `node --test tests/admin-enquiries.test.js`: 6 passed, 0 failed.
-- `node --check` on the changed JavaScript files: passed.
+- `node --test`: 27 passed, 0 failed.
+- `node --check` for every repository JavaScript file outside `node_modules`: passed.
 - `git diff --check`: passed.
-- Static relative-reference scan across 27 HTML pages: no missing local files; 4 valid API-route references were reported as expected.
-- Full `npm.cmd test`: 23 passed, 2 failed. Both failures are in `tests/quotation-workflow.test.js`: existing dirty API edits now require a VAT number in cases where the tests omit it, producing a 400 instead of the asserted 201.
-- Live site, browser console, remote image loading, database queries, and production API responses: not verified because the browser access host was unavailable and `DATABASE_URL` is unset.
+- Google OAuth configuration values/callback: not verified (credentials unavailable).
+- Database migration execution, actual enquiry/listing writes, dashboard/API journeys, and production records: not verified (no database connection).
+- Live site browser rendering, mobile behavior, console errors and remote images: not verified (browser access unavailable).
+
+## Outstanding risks
+
+1. Apply migrations in a configured test database and run end-to-end submission, assignment, viewing, approval and upload journeys before production release.
+2. Verify OAuth credentials and callback URL in the provider and deployment environment without exposing secret values.
+3. Inspect live desktop/mobile navigation, farming images and production API behavior after a separately approved deployment.
 
 ## Deployment
 
-No production changes were deployed. `README.md` explicitly says not to deploy or run production migrations until the owner approves the release. Local changes and this report are ready for review, but production smoke tests still need a configured staging/production session and authorized deployment.
+No deployment to Railway, Cloudflare or the live website was performed.

@@ -7,6 +7,7 @@ export async function onRequestGet({request,env}) {
   const user=await currentUser(request,env);
   const mine=url.searchParams.get('mine')==='1';
   const all=url.searchParams.get('all')==='1';
+  const id=(url.searchParams.get('id')||'').trim();
   if(mine&&!user) return json({error:'Please sign in.'},401);
   if(all&&user?.role!=='admin') return json({error:'Forbidden'},403);
   let sql='SELECT id,title,description,listing_type,property_type,price,currency,address,suburb,city,bedrooms,bathrooms,image_url,image_urls,features,status,created_at FROM properties WHERE ';
@@ -14,6 +15,7 @@ export async function onRequestGet({request,env}) {
   if(mine){sql+='owner_id=?';params.push(user.id);}
   else if(all) sql+='1=1';
   else sql+="status='published'";
+  if(id){sql+=' AND id=?';params.push(id);}
   const type=url.searchParams.get('type'),loc=(url.searchParams.get('location')||'').trim();
   if(type==='sale'||type==='rent'){sql+=' AND listing_type=?';params.push(type);}
   if(loc){sql+=' AND (suburb ILIKE ? OR city ILIKE ?)';params.push('%'+loc+'%','%'+loc+'%');}
@@ -23,7 +25,7 @@ export async function onRequestGet({request,env}) {
 
 export async function onRequestPost({request,env}) {
   const user=await currentUser(request,env);
-  if(!user||!['agent','admin'].includes(user.role)) return json({error:'Agent approval is required before submitting listings.'},403);
+  if(!user||!['admin','agent'].includes(user.role)||(user.role==='agent'&&user.status!=='active')) return json({error:'Agent approval is required before submitting listings.'},403);
   let data;
   try{data=await request.json();}catch{return json({error:'Invalid request.'},400);}
   const title=String(data.title||'').trim();

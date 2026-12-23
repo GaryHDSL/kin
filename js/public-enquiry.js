@@ -1,6 +1,12 @@
 /* Sends public website enquiry forms to the KIN enquiry API. */
 (() => {
   const clean = value => String(value || '').trim();
+  const readImage = file => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({file_name:file.name,mime_type:file.type,file_base64:String(reader.result).split(',')[1]||''});
+    reader.onerror = () => reject(new Error('Could not read '+file.name+'.'));
+    reader.readAsDataURL(file);
+  });
   const labelFor = control => {
     const label = control.closest('label');
     if (!label) return clean(control.getAttribute('aria-label') || control.name || control.placeholder || 'Details');
@@ -25,6 +31,10 @@
     return node;
   };
   const submit = async form => {
+    if (form.dataset.enquiryAuthenticated !== 'true') {
+      window.location.href = 'client-register.html';
+      return;
+    }
     if (form.dataset.enquirySending === 'true') return;
     const hasName = form.querySelector('input[name="full_name"]') ||
       [...form.querySelectorAll('label')].some(label => /^(your name|full name|name)\b/i.test(clean(label.textContent)));
@@ -56,6 +66,13 @@
     const message = fields.filter(x => x !== nameField && x !== emailField && x !== phoneField)
       .map(x => x.label + ': ' + x.value).join('\n');
     const feedback = feedbackFor(form);
+    const imageInput = form.querySelector('input[name="rental_images"]');
+    const imageFiles = imageInput ? [...imageInput.files] : [];
+    if (imageFiles.length > 5 || imageFiles.some(file => !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5*1024*1024)) {
+      feedback.textContent = 'Choose up to 5 JPG, PNG or WebP images, 5 MB maximum each.';
+      feedback.className = 'form-message error';
+      return;
+    }
     if (!nameField?.value || !emailField?.value || message.length < 5) {
       feedback.textContent = 'Please enter your name, email address and enquiry details.';
       feedback.className = 'form-message error';
@@ -67,6 +84,7 @@
     const buttons = [...form.querySelectorAll('button,a.inner-btn')];
     buttons.forEach(button => { button.style.pointerEvents = 'none'; });
     try {
+      const images = await Promise.all(imageFiles.map(readImage));
       const response = await fetch('/api/enquiries', {
         method: 'POST',
         headers: {'content-type':'application/json'},
@@ -75,14 +93,16 @@
           email: emailField.value,
           phone: phoneField?.value || '',
           subject,
-          message
+          message,
+          property_id: new URLSearchParams(location.search).get('id') || null,
+          images
         })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Your enquiry could not be sent.');
       feedback.textContent = result.email_sent
         ? 'Thank you. Your enquiry has been sent successfully.'
-        : 'Your enquiry has been saved. Email notifications are awaiting mail-service setup.';
+        : 'Your message has been sent.';
       feedback.className = 'form-message success';
       buttons.forEach(button => {
         if (button.tagName === 'A') { button.textContent = 'ENQUIRY SENT'; button.removeAttribute('href'); }
@@ -96,17 +116,46 @@
       form.dataset.enquirySending = 'false';
     }
   };
+  const configureRentalForm = async () => {
+    const form = document.querySelector('form.inner-form');
+    if (!form || !form.querySelector('[name="rental_images"]')) return;
+    const send = form.querySelector('[data-rental-send]');
+    const register = form.querySelector('[data-rental-register]');
+    const setState = authenticated => {
+      form.dataset.enquiryAuthenticated = String(authenticated);
+      if (send) {
+        send.hidden = !authenticated;
+        send.style.display = authenticated ? 'inline-block' : 'none';
+      }
+      if (register) {
+        register.hidden = authenticated;
+        register.style.display = authenticated ? 'none' : 'inline-block';
+      }
+    };
+    try {
+      const response = await fetch('/api/auth/me', {
+        method: 'GET',
+        credentials: 'include',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
+      });
+      const data = response.ok ? await response.json() : {};
+      // Support both the direct session response and the common wrapped shape.
+      const authenticated = Boolean(data.user || data.data?.user || data.authenticated === true);
+      setState(authenticated);
+    } catch (error) {
+      console.warn('KIN rental form session check failed.', error);
+      setState(false);
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', configureRentalForm, { once: true });
+  else configureRentalForm();
+
   document.addEventListener('submit', event => {
     const form = event.target;
     if (form instanceof HTMLFormElement && form.classList.contains('inner-form')) {
       event.preventDefault();
       submit(form);
     }
-  });
-  document.addEventListener('click', event => {
-    const link = event.target.closest('form.inner-form a.inner-btn');
-    if (!link) return;
-    event.preventDefault();
-    submit(link.closest('form'));
   });
 })();

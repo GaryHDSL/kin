@@ -6,11 +6,32 @@ const quoteForm=document.getElementById('quoteForm'),quoteMessage=document.getEl
 const financeRecords=document.getElementById('financeRecords');
 let currentUser=null,quotationRows=[],invoiceRows=[];
 
-function renderJobs(rows){
+const assignedClientsList=document.getElementById('assignedClientsList'),assignedClientsMessage=document.getElementById('assignedClientsMessage');
+function renderAssignedClients(rows){
+ if(!assignedClientsList)return;
+ if(!rows.length){assignedClientsList.innerHTML='<p class="eng-muted">No client requests have been assigned to you yet. Once an administrator assigns a client request, it will appear here.</p>';return;}
+ assignedClientsList.innerHTML=rows.map(client=>'<article class="eng-job"><h3>'+esc(client.request_type||'Client project')+'</h3><p><strong>Client:</strong> '+esc(client.full_name||'')+' · <a href="mailto:'+esc(client.email||'')+'">'+esc(client.email||'')+'</a> '+(client.phone? ' · <a href="tel:'+esc(client.phone)+'">'+esc(client.phone)+'</a>':'')+'</p><p><strong>Project details:</strong><br>'+esc(client.description||'No description supplied')+'</p><p><strong>Location:</strong> '+esc(client.location||'Not supplied')+' · <strong>Budget:</strong> '+(client.budget==null?'Not supplied':money(client.budget))+'</p><p><small>Received '+esc(client.created_at||'')+' · Request #'+esc(client.id)+'</small></p><label>Project status <select class="eng-input" data-client-status="'+esc(client.id)+'">'+['new','reviewing','quoted','in_progress','completed','cancelled'].map(v=>'<option value="'+v+'" '+(client.status===v?'selected':'')+'>'+v.replace('_',' ')+'</option>').join('')+'</select></label> <button class="eng-button" type="button" data-client-save="'+esc(client.id)+'">Save progress</button></article>').join('');
+}
+async function loadAssignedClients(){
+ const data=await api('/api/engineer/clients');
+ renderAssignedClients(data.clients||[]);
+}
+assignedClientsList?.addEventListener('click',async event=>{
+ const button=event.target.closest('button[data-client-save]');if(!button)return;
+ const id=button.dataset.clientSave,status=assignedClientsList.querySelector('[data-client-status="'+id+'"]').value;
+ button.disabled=true;assignedClientsMessage.textContent='Updating client project…';
+ try{await api('/api/engineer/clients','PATCH',{id,status});assignedClientsMessage.textContent='Client project status updated.';await loadAssignedClients();}
+ catch(error){assignedClientsMessage.textContent=error.message;button.disabled=false;}
+});
+
+function renderJobs(rows,updates=[]){
   if(!rows.length){jobsList.textContent='No jobs are currently available.';return;}
   jobsList.innerHTML=rows.map(job=>{
-    const action=job.status==='open'?'<button data-action="accept" data-id="'+esc(job.id)+'">Accept job</button>':(job.status==='assigned'&&job.assigned_engineer_id?'<button data-action="complete" data-id="'+esc(job.id)+'">Mark completed</button>':'');
-    return '<article class="eng-job"><strong>'+esc(job.title)+'</strong><p>'+esc(job.description||'')+'</p><p>'+esc(job.location||'Location to be confirmed')+' · '+esc(job.job_type)+' · '+money(job.agreed_amount)+'</p><small>Status: '+esc(job.status)+(job.engineer_name?' · '+esc(job.engineer_name):'')+'</small><p>'+action+'</p></article>';
+    const history=updates.filter(update=>update.job_id===job.id);
+    const actions=job.status==='open'?'<button data-action="accept" data-id="'+esc(job.id)+'">Accept job</button>':'';
+    const canReport=job.assigned_engineer_id===currentUser?.id&&['assigned','in_progress'].includes(job.status);
+    const report=canReport?'<form class="job-progress-form" data-job-progress="'+esc(job.id)+'"><h4>Submit job progress</h4><label>Progress (%)<input name="progress_percent" type="number" min="0" max="99" value="'+Number(job.progress_percent||0)+'"></label><label>Work completed<textarea name="work_completed" rows="2"></textarea></label><label>Outstanding tasks<textarea name="outstanding_tasks" rows="2"></textarea></label><label>Problems / issues<textarea name="issues" rows="2"></textarea></label><label>Delay reason<textarea name="delay_reason" rows="2"></textarea></label><label>Next action<textarea name="next_action" rows="2"></textarea></label><label>Additional notes<textarea name="notes" rows="2"></textarea></label><button type="submit" data-progress-action="update_progress">Save progress update</button> <button type="submit" data-progress-action="complete">Submit completion report</button></form>':'';
+    return '<article class="eng-job"><strong>'+esc(job.title)+'</strong><p>'+esc(job.description||'')+'</p><p>'+esc(job.location||'Location to be confirmed')+' · '+esc(job.job_type)+' · '+money(job.agreed_amount)+'</p><small>Status: '+esc(job.status)+' · Progress: '+Number(job.progress_percent||0)+'%'+(job.engineer_name?' · '+esc(job.engineer_name):'')+'</small><p>'+actions+'</p>'+report+(history.length?'<details><summary>Progress history ('+history.length+')</summary>'+history.map(u=>'<p>'+esc(u.created_at)+' · '+Number(u.progress_percent||0)+'% · '+esc(u.work_completed||u.notes||u.update_type)+'</p>').join('')+'</details>':'')+'</article>';
   }).join('');
 }
 
@@ -65,8 +86,8 @@ async function load(){
   const auth=await api('/api/auth/me');if(!auth.user){location.replace('client-login.html');return;}if(!['engineer','admin'].includes(auth.user.role)){location.replace('client-dashboard.html');return;}
   currentUser=auth.user;document.getElementById('welcome').textContent='Welcome, '+currentUser.full_name;document.getElementById('accountEmail').textContent=currentUser.email;
   if(currentUser.status==='pending'&&currentUser.role==='engineer'){document.querySelectorAll('main.eng-wrap>.eng-card').forEach(section=>section.hidden=true);const notice=document.createElement('section');notice.className='eng-card';notice.innerHTML='<span class="section-label">ADMIN APPROVAL</span><h2>Your engineer dashboard is ready</h2><p>Your account is awaiting administrator approval. Job access, quotations, invoices and other engineer services will unlock after approval.</p>';document.querySelector('main.eng-wrap')?.insertBefore(notice,document.querySelector('main.eng-wrap>.eng-card'));return;}
-  for(const [field,value] of [['engineer_name',currentUser.full_name],['engineer_email',currentUser.email],['engineer_phone',currentUser.phone||'']])if(!quoteForm.elements.namedItem(field).value)quoteForm.elements.namedItem(field).value=value;
-  const [jobs,quotes,invoices]=await Promise.all([api('/api/engineer/jobs'),api('/api/finance/quotations'),api('/api/finance/invoices')]);renderJobs(jobs.jobs||[]);quotationRows=quotes.quotations||[];invoiceRows=invoices.invoices||[];renderFinance();
+  for(const [field,value] of [['engineer_name',currentUser.full_name],['engineer_email',currentUser.email],['engineer_phone',currentUser.phone||'']])if(!quoteForm.elements.namedItem(field).value)quoteForm.elements.namedItem(field).value=value;for(const [field,value] of [['engineer_name',currentUser.full_name],['engineer_email',currentUser.email],['engineer_phone',currentUser.phone||'']])if(invoiceForm.elements.namedItem(field)&&!invoiceForm.elements.namedItem(field).value)invoiceForm.elements.namedItem(field).value=value;
+  const [jobs,quotes,invoices]=await Promise.all([api('/api/engineer/jobs'),api('/api/finance/quotations'),api('/api/finance/invoices')]);renderJobs(jobs.jobs||[],jobs.updates||[]);quotationRows=quotes.quotations||[];invoiceRows=invoices.invoices||[];renderFinance();await loadAssignedClients();
 }
 
 document.getElementById('addQuoteItem').addEventListener('click',()=>{document.getElementById('quoteItemsBody').append(itemRow());updateTotals();});
@@ -100,12 +121,35 @@ financeRecords.addEventListener('click',async event=>{
   }catch(error){quoteMessage.textContent=error.message;button.disabled=false;}
 });
 
-jobsList.addEventListener('click',async event=>{const button=event.target.closest('button[data-action]');if(!button)return;button.disabled=true;jobsMessage.textContent='Saving job assignment…';try{await api('/api/engineer/jobs','PATCH',{id:button.dataset.id,action:button.dataset.action});jobsMessage.textContent=button.dataset.action==='accept'?'Job assigned to your account.':'Job marked completed.';await load();}catch(error){jobsMessage.textContent=error.message;button.disabled=false;}});
+jobsList.addEventListener('submit',async event=>{const form=event.target.closest('form[data-job-progress]');if(!form)return;event.preventDefault();const button=event.submitter,action=button?.dataset.progressAction||'update_progress';button.disabled=true;jobsMessage.textContent=action==='complete'?'Submitting completion report…':'Saving progress report…';try{await api('/api/engineer/jobs','PATCH',{id:form.dataset.jobProgress,action,...Object.fromEntries(new FormData(form))});jobsMessage.textContent=action==='complete'?'Completion report submitted.':'Progress report saved.';await load();}catch(error){jobsMessage.textContent=error.message;button.disabled=false;}});
+jobsList.addEventListener('click',async event=>{const button=event.target.closest('button[data-action]');if(!button)return;button.disabled=true;jobsMessage.textContent='Saving job assignment…';try{await api('/api/engineer/jobs','PATCH',{id:button.dataset.id,action:button.dataset.action});jobsMessage.textContent='Job assigned to your account.';await load();}catch(error){jobsMessage.textContent=error.message;button.disabled=false;}});
 const jobCount=document.getElementById('jobCount');function calculateTarget(){const count=Math.max(1,Number(jobCount.value)||1);document.getElementById('targetAverage').textContent='Average required per completed job: '+money(25000/count);}jobCount.addEventListener('input',calculateTarget);
 document.getElementById('signOutBtn').addEventListener('click',async()=>{try{await api('/api/auth/logout','POST');}finally{location.href='client-login.html';}});
 load().catch(error=>{jobsMessage.textContent=error.message;});
 window.addEventListener('focus',()=>load().catch(()=>{}));
 window.setInterval(()=>{if(document.visibilityState==='visible')load().catch(()=>{});},60000);
 
-const invoiceForm=document.getElementById('invoiceForm'),invoiceMessage=document.getElementById('invoiceMessage');
-invoiceForm?.addEventListener('submit',async event=>{event.preventDefault();const formData=new FormData(invoiceForm),quoteId=String(formData.get('quotation_id')||'').trim(),payload={quotation_id:quoteId||undefined,due_date:formData.get('due_date')||null};if(!quoteId){payload.client_email=formData.get('client_email');payload.items=[{description:formData.get('description'),quantity:Number(formData.get('quantity')||1),unit_price:Number(formData.get('unit_price')||0)}];payload.tax_amount=Number(formData.get('tax_amount')||0);}invoiceMessage.textContent='Saving invoice draft…';try{const result=await api('/api/finance/invoices','POST',payload),d=result;if(window.KINUpload)await window.KINUpload.attach(invoiceForm,'invoice',d.id);invoiceMessage.textContent='Invoice '+result.invoice_number+' saved as a draft.';invoiceForm.reset();await load();}catch(error){invoiceMessage.textContent=error.message;}});
+const invoiceForm=document.getElementById('invoiceForm'),invoiceMessage=document.getElementById('invoiceMessage'),invoiceItemsBody=document.getElementById('invoiceItemsBody');
+function invoiceItemRow(item={description:'',quantity:1,unit_price:0}){
+ const row=document.createElement('tr');row.className='quote-item-row';
+ row.innerHTML='<td><label class="sr-only">Item description</label><input class="quote-item-description" maxlength="500" value="'+esc(item.description)+'" placeholder="Professional services, materials or labour"></td><td><label class="sr-only">Quantity</label><input class="quote-item-quantity" type="number" min="0.01" max="1000000" step="0.01" value="'+esc(item.quantity)+'"></td><td><label class="sr-only">Unit price in rand</label><input class="quote-item-price" type="number" min="0" max="100000000" step="0.01" value="'+esc(item.unit_price)+'"></td><td class="quote-line-total">'+money(Number(item.quantity||0)*Number(item.unit_price||0))+'</td><td><button class="quote-remove-item" type="button" aria-label="Remove invoice item">Remove</button></td>';
+ row.addEventListener('input',updateInvoiceTotals);row.querySelector('.quote-remove-item').addEventListener('click',()=>{if(invoiceItemsBody.querySelectorAll('.quote-item-row').length<=1){row.querySelector('.quote-item-description').value='';row.querySelector('.quote-item-quantity').value='1';row.querySelector('.quote-item-price').value='0';}else row.remove();updateInvoiceTotals();});return row;
+}
+function invoiceItemPayload(){return [...invoiceItemsBody.querySelectorAll('.quote-item-row')].map(row=>({description:row.querySelector('.quote-item-description').value.trim(),quantity:Number(row.querySelector('.quote-item-quantity').value),unit_price:Number(row.querySelector('.quote-item-price').value)}));}
+function updateInvoiceTotals(){
+ let subtotal=0;const items=invoiceItemPayload();invoiceItemsBody.querySelectorAll('.quote-item-row').forEach((row,i)=>{const line=Math.round((items[i].quantity*items[i].unit_price+Number.EPSILON)*100)/100;subtotal+=Number.isFinite(line)?line:0;row.querySelector('.quote-line-total').textContent=money(line);});
+ const registered=document.getElementById('invoiceVatRegistered').checked,rate=registered?Number(document.getElementById('invoiceVatRate').value||0):0,vat=Math.round((subtotal*rate/100+Number.EPSILON)*100)/100;
+ document.getElementById('invoiceSubtotal').textContent=money(subtotal);document.getElementById('invoiceVatLabel').textContent=registered?'VAT ('+rate.toFixed(2)+'%)':'VAT (not charged)';document.getElementById('invoiceVatAmount').textContent=money(vat);document.getElementById('invoiceTotal').textContent=money(subtotal+vat);
+}
+document.getElementById('addInvoiceItem').addEventListener('click',()=>{invoiceItemsBody.append(invoiceItemRow());updateInvoiceTotals();});
+invoiceItemsBody.append(invoiceItemRow());
+document.getElementById('invoiceVatRegistered').addEventListener('change',e=>{document.getElementById('invoiceVatRate').disabled=!e.target.checked;updateInvoiceTotals();});
+document.getElementById('invoiceVatRate').addEventListener('input',updateInvoiceTotals);
+invoiceForm?.addEventListener('submit',async event=>{
+ event.preventDefault();const data=Object.fromEntries(new FormData(invoiceForm)),quoteId=String(data.quotation_id||'').trim(),items=invoiceItemPayload();
+ const registered=document.getElementById('invoiceVatRegistered').checked;
+ const payload={...data,quotation_id:quoteId||undefined,items,vat_registered:registered,vat_rate:registered?Number(data.vat_rate||0):0,due_date:data.due_date||null};
+ invoiceMessage.textContent='Saving invoice draft…';
+ try{const result=await api('/api/finance/invoices','POST',payload);if(window.KINUpload)await window.KINUpload.attach(invoiceForm,'invoice',result.id);invoiceMessage.textContent='Invoice '+result.invoice_number+' saved as a draft.';invoiceForm.reset();invoiceItemsBody.replaceChildren(invoiceItemRow());document.getElementById('invoiceVatRate').disabled=true;updateInvoiceTotals();await load();}
+ catch(error){invoiceMessage.textContent=error.message;}
+});

@@ -1,10 +1,14 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /admin-login.html
+Disallow: /admin-setup.html
 Disallow: /client-login.html
 Disallow: /client-register.html
 Disallow: /client-dashboard.html
 Disallow: /agent-dashboard.html
 Disallow: /agent-register.html
+Disallow: /engineer-dashboard.html
 Disallow: /reset-password.html
 Disallow: /update-password.html
 

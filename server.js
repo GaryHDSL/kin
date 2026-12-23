@@ -35,6 +35,11 @@ if (!DB) {
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0011_engineer_verification.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0012_leads_jobs_marketplace.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0013_quotation_documents.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0014_farming_navigation.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0015_invoice_document_details.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0016_engineering_job_reporting.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0017_enquiry_images.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0018_agent_viewings.sql'));
     // Run once more to fill columns on tables created by the base migrations.
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0006_schema_repair.sql'));
 
@@ -80,8 +85,25 @@ if (!DB) {
       );
     }
     console.log('PLACE 2 FIND PROPERTIES website pages imported into the CMS.');
+
+    // Keep the database-rendered header in step with the new Farming menu.
+    // The static HTML is not enough because published CMS rows override it.
+    const farmingMenu = '<details class="farm-nav"><summary>FARMING</summary><div class="farm-dropdown"><a href="chicken-nesting-houses.html">Chicken nesting houses</a><a href="livestock-farming.html">Livestock farming</a><a href="fishing-dams.html">Fishing dams &amp; fish farming</a><a href="agricultural-machinery.html">Agricultural machinery</a></div></details>';
+    const savedHeaders = await DB.pool.query("SELECT id,header_html FROM content_pages WHERE status='published' AND COALESCE(header_html,'') <> '' AND header_html NOT LIKE '%farm-nav%'");
+    let farmingHeadersUpdated = 0;
+    for (const page of savedHeaders.rows) {
+      const updatedHeader = page.header_html.replace(
+        /<a\b(?=[^>]*href=["'][^"']*modern-homes\.html(?:[?#][^"']*)?["'])[^>]*>[\s\S]*?<\/a>/i,
+        link => link + farmingMenu
+      );
+      if (updatedHeader !== page.header_html) {
+        await DB.pool.query('UPDATE content_pages SET header_html=$1,updated_at=now() WHERE id=$2', [updatedHeader, page.id]);
+        farmingHeadersUpdated++;
+      }
+    }
+    console.log('Farming menu synchronized to ' + farmingHeadersUpdated + ' published CMS page headers.');
   } catch (e) {
-    console.error('Website page import failed; existing database content is preserved:', e?.message || e);
+    console.error('Website page import or Farming navigation sync failed:', e?.message || e);
   }
 }
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8',
@@ -127,17 +149,30 @@ async function handleApi(req, res, url) {
 }
 async function handleStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
-  if (p.endsWith('/')) p += 'index.html';
-  // Support clean page URLs such as /client-login while retaining the
-  // existing .html files as the canonical static assets. Only resolve a
-  // clean path when its matching HTML file exists; APIs are handled earlier.
-  if (!path.extname(p)) {
-    const cleanPage = path.join(root, p + '.html');
+
+  // Keep one permanent public URL per page. Existing .html URLs remain the
+  // canonical addresses; clean URLs and /index.html permanently redirect.
+  if (p === '/index.html') {
+    res.writeHead(301, { location: '/' });
+    return res.end();
+  }
+  if (p !== '/' && p.endsWith('/')) {
+    const candidate = path.join(root, p.slice(1, -1) + '.html');
     try {
-      await fs.access(cleanPage);
-      p += '.html';
+      await fs.access(candidate);
+      res.writeHead(301, { location: p.slice(0, -1) + '.html' + url.search });
+      return res.end();
     } catch {}
   }
+  if (!path.extname(p) && p !== '/') {
+    const candidate = path.join(root, p.slice(1) + '.html');
+    try {
+      await fs.access(candidate);
+      res.writeHead(301, { location: p + '.html' + url.search });
+      return res.end();
+    } catch {}
+  }
+  if (p.endsWith('/')) p += 'index.html';
   const file = path.join(root, p);
   if (!file.startsWith(root + path.sep) || blocked.test(p) || p.split('/').some(s => s.startsWith('.'))) return notFound(res);
   const type = types[path.extname(file).toLowerCase()];
@@ -192,6 +227,27 @@ async function handleStatic(req, res, url) {
         const enquiryScript = '<script src="js/public-enquiry.js" defer></script>';
         const enquiryBodyEnd = html.toLowerCase().lastIndexOf('</body>');
         html = enquiryBodyEnd >= 0 ? html.slice(0, enquiryBodyEnd) + enquiryScript + html.slice(enquiryBodyEnd) : html + enquiryScript;
+      }
+
+      // Emit a consistent canonical URL for every HTML page. Tracking and
+      // form query strings are excluded; property detail IDs remain distinct.
+      const pageName = path.basename(file, '.html');
+      const privatePages = new Set([
+        'admin', 'admin-login', 'admin-setup', 'client-login', 'client-register',
+        'client-dashboard', 'agent-dashboard', 'agent-register',
+        'engineer-dashboard', 'reset-password', 'update-password'
+      ]);
+      if (!privatePages.has(pageName)) {
+        let canonicalPath = pageName === 'index' ? '/' : '/' + pageName + '.html';
+        if (pageName === 'property-detail' && url.searchParams.has('id')) {
+          canonicalPath += '?id=' + encodeURIComponent(url.searchParams.get('id'));
+        }
+        const canonical = '<link rel="canonical" href="https://property.zurilogisticsgroup.co.za' + canonicalPath + '">';
+        if (/<link\b[^>]*rel=["']canonical["'][^>]*>/i.test(html)) {
+          html = html.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/i, canonical);
+        } else {
+          html = html.replace(/<\/head>/i, canonical + '</head>');
+        }
       }
       data = Buffer.from(html);
     }

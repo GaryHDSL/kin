@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {onRequestPut} from '../functions/api/admin/workspace.js';
+import {onRequestPut} from '../functions/api/admin/enquiries.js';
 import {onRequestPost as submitEnquiry} from '../functions/api/enquiries.js';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const request=body=>new Request('http://localhost/api/admin/workspace',{method:'PUT',headers:{cookie:'kin_session=test','content-type':'application/json'},body:JSON.stringify(body)});
+const request=body=>new Request('http://localhost/api/admin/enquiries',{method:'PUT',headers:{cookie:'kin_session=test','content-type':'application/json'},body:JSON.stringify(body)});
 function environment(user){
  const state={updates:[],audit:[]};
  const DB={
-  prepare(sql){return {bind(...params){return {first:async()=>sql.includes('FROM sessions')?user:null,run:async()=>{state.audit.push({sql,params});return {success:true};}};}};},
+ prepare(sql){return {bind(...params){return {first:async()=>{if(sql.includes('FROM sessions'))return user;if(sql.includes('SELECT assigned_agent_id FROM enquiries'))return {assigned_agent_id:null};if(sql.startsWith('UPDATE enquiries')){state.updates.push({sql,params});return {id:params[3],status:params[0]};}return null;},run:async()=>{state.audit.push({sql,params});return {success:true};}};}};},
   pool:{async query(sql,params){state.updates.push({sql,params});return {rowCount:1,rows:[{id:params[1]}]};}}
  };
  return {env:{DB},state};
@@ -46,7 +46,7 @@ test('public enquiry validates required fields and inserts a database record',as
  const invalid=await submitEnquiry({request:new Request('http://localhost/api/enquiries',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({full_name:'Test',email:'bad',subject:'Farm',message:'A useful project enquiry'})}),env:{DB}});
  assert.equal(invalid.status,400);assert.equal(state.insert,null);
  const valid=await submitEnquiry({request:new Request('http://localhost/api/enquiries',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({full_name:'Test User',email:'test@example.com',subject:'Poultry project',message:'Please discuss poultry housing.',location:'Gauteng'})}),env:{DB}});
- assert.equal(valid.status,201);assert.match(state.insert.sql,/INSERT INTO enquiries/);assert.equal(state.insert.params[1],null);assert.equal(state.insert.params[5],'Poultry project');
+ assert.equal(valid.status,201);assert.match(state.insert.sql,/INSERT INTO enquiries/);assert.equal(state.insert.params[1],null);assert.equal(state.insert.params[6],'Poultry project');
 });
 
 test('public service enquiry pages load the database enquiry submission handler',async()=>{

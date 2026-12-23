@@ -1,5 +1,15 @@
 /* Shared footer and signed-in account navigation for every KIN page. */
 (() => {
+  // Prevent guest account links flashing before the session check completes.
+  document.documentElement.classList.add('kin-auth-checking');
+  const authVisibility = document.createElement('style');
+  authVisibility.textContent = `
+    html.kin-auth-checking a[href*="client-login.html"],
+    html.kin-auth-checking a[href*="client-register.html"],
+    html.kin-auth-checking a[href*="agent-register.html"]{visibility:hidden!important;pointer-events:none!important}
+  `;
+  (document.head || document.documentElement).append(authVisibility);
+
   const links = [
     ['Buy a property', 'properties-sale.html'],
     ['Rent a property', 'properties-rent.html'],
@@ -51,25 +61,7 @@
     bottom.textContent = 'Place to Find Properties';
     inner.append(brand, summary, nav, compliance, bottom);
     footer.append(inner);
-    refreshFooterAccount(nav);
   };
-
-  async function refreshFooterAccount(footerNav) {
-    try {
-      const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
-      if (!response.ok) return;
-      const { user } = await response.json();
-      if (!user) return;
-      footerNav.querySelectorAll('a[href="agent-register.html"],a[href="client-login.html"]').forEach(link => link.remove());
-      const dashboardByRole = { admin: 'admin.html', agent: 'agent-dashboard.html', engineer: 'engineer-dashboard.html', client: 'client-dashboard.html' };
-      const account = document.createElement('a');
-      account.href = dashboardByRole[user.role] || 'client-dashboard.html';
-      account.textContent = 'My account';
-      footerNav.append(account);
-    } catch {
-      // Keep logged-out links visible if session lookup is unavailable.
-    }
-  }
 
   const style = document.createElement('style');
   style.textContent = `
@@ -82,33 +74,136 @@
     .kin-footer-links a:hover,.kin-footer-links a:focus-visible{text-decoration:underline!important}
     .kin-footer-compliance{margin:0!important;color:#d9e5eb!important;font-size:12px!important;line-height:1.6!important}
     .kin-footer-compliance a{color:#fff!important;text-decoration:underline!important}
-    .kin-farming-nav{position:relative;display:inline-flex;align-items:center;font-size:13px;font-weight:800;letter-spacing:1px}
-    .kin-farming-nav summary{list-style:none;cursor:pointer}.kin-farming-nav summary::-webkit-details-marker{display:none}
-    .kin-farming-nav summary:after{content:" ▾";font-size:10px;color:#238fc7}
-    .kin-farming-nav>div{position:absolute;top:calc(100% + 12px);left:-12px;z-index:70;display:grid;min-width:230px;padding:8px;background:#fff;border:1px solid #e2e8e4;box-shadow:0 12px 28px rgba(10,40,55,.18)}
-    .kin-farming-nav>div a{padding:12px;color:#23414c;text-decoration:none!important;font-size:12px;font-weight:700;letter-spacing:0}
-    .kin-farming-nav>div a:hover{background:#edf8fd;color:#17658c}
     .kin-footer-bottom{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff35;color:#d9e5eb;font-size:12px;line-height:1.5}
     @media(max-width:600px){.kin-footer-inner{padding:28px 20px 14px}.kin-footer-links{gap:12px 18px}.kin-footer-links a{font-size:13px!important}}
-    @media(max-width:650px){.kin-farming-nav{position:static}.kin-farming-nav>div{position:fixed;top:125px;left:6%;right:6%;min-width:0;max-height:65vh;overflow:auto}}
   `;
   document.head.append(style);
 
+  const installHeaderNavigation = () => {
+    const header = document.querySelector('header');
+    if (!header) return null;
+    const existingMenus = [...header.querySelectorAll('.nav-links, .inner-nav, .main-nav, .kin-main-nav')];
+    let nav = existingMenus[0] || null;
+    existingMenus.slice(1).forEach(menu => menu.remove());
+    if (!nav) {
+      nav = document.createElement('nav');
+      nav.className = 'kin-main-nav';
+      nav.setAttribute('aria-label', 'Main navigation');
+      header.append(nav);
+    }
+    nav.classList.add('kin-main-nav');
+
+    const required = [
+      ['Buy a property', 'properties-sale.html'],
+      ['Rent a property', 'properties-rent.html'],
+      ['Sell your property', 'sell.html'],
+      ['Join as an Agent', 'agent-register.html'],
+      ['About', 'about.html'],
+      ['Contact & support', 'contact.html'],
+      ['Sign in', 'client-login.html']
+    ];
+    for (const [label, href] of required) {
+      let link = [...nav.querySelectorAll('a')].find(item => {
+        try { return new URL(item.getAttribute('href'), location.href).pathname.split('/').pop() === href; }
+        catch { return false; }
+      });
+      if (!link) {
+        link = document.createElement('a');
+        link.href = href;
+        nav.append(link);
+      }
+      [...nav.querySelectorAll('a')].filter(item => item !== link).forEach(item => {
+        try { if (new URL(item.getAttribute('href'), location.href).pathname.split('/').pop() === href) item.remove(); }
+        catch {}
+      });
+      link.textContent = label;
+      link.classList.toggle('login-link', href === 'client-login.html');
+    }
+
+    nav.querySelectorAll('a[href="client-register.html"]').forEach(link => link.remove());
+
+    let farming=nav.querySelector('details.farm-nav,details.kin-farming-menu,details.kin-farming-nav');
+    nav.querySelectorAll('details.farm-nav,details.kin-farming-menu,details.kin-farming-nav').forEach(item=>{if(item!==farming)item.remove();});
+    if(!farming){
+      farming=document.createElement('details');
+      farming.className='kin-farming-menu';
+      nav.insertBefore(farming,nav.querySelector('.login-link')||null);
+    }
+    farming.classList.add('kin-farming-menu');
+    let farmingSummary=farming.querySelector('summary');
+    if(!farmingSummary){farmingSummary=document.createElement('summary');farming.prepend(farmingSummary);}
+    farmingSummary.textContent='FARMING';
+    let farmingLinks=farming.querySelector('.farm-dropdown,.kin-farming-dropdown');
+    if(!farmingLinks){farmingLinks=document.createElement('div');farming.append(farmingLinks);}
+    farmingLinks.className='kin-farming-dropdown';
+    farmingLinks.replaceChildren(...[
+      ['Chicken & poultry farming','chicken-nesting-houses.html'],
+      ['Livestock farming','livestock-farming.html'],
+      ['Fishing dams & fish farming','fishing-dams.html'],
+      ['Agricultural machinery','agricultural-machinery.html']
+    ].map(([label,href])=>{const link=document.createElement('a');link.href=href;link.textContent=label;return link;}));
+
+    let toggle = header.querySelector('.kin-menu-toggle, .mobile-menu, .menu-toggle');
+    if (!toggle) {
+      toggle = document.createElement('button');
+      toggle.className = 'kin-menu-toggle';
+      toggle.type = 'button';
+      toggle.textContent = '☰';
+      toggle.setAttribute('aria-label', 'Open menu');
+      toggle.setAttribute('aria-expanded', 'false');
+      header.insertBefore(toggle, nav);
+    }
+    if (!toggle.dataset.kinMenuReady) {
+      toggle.dataset.kinMenuReady = 'true';
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('kin-menu-open');
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      });
+    }
+
+    if (!document.querySelector('style[data-kin-header]')) {
+      const headerStyle = document.createElement('style');
+      headerStyle.dataset.kinHeader = 'true';
+      headerStyle.textContent = `
+        header .kin-main-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.5vw,22px);flex-wrap:wrap;font:800 12px/1.35 Arial,Helvetica,sans-serif;letter-spacing:.25px}
+        header .kin-main-nav a{color:#173f4d;text-decoration:none;white-space:nowrap}
+        header .kin-main-nav a:hover,header .kin-main-nav a:focus-visible{color:#17658c;text-decoration:underline}
+        header .kin-main-nav a.login-link{color:#17658c;border:1px solid #9bcfe5;padding:7px 10px}
+        header .kin-farming-menu{position:relative}
+        header .kin-farming-menu>summary{cursor:pointer;list-style:none;white-space:nowrap}
+        header .kin-farming-menu>summary::-webkit-details-marker{display:none}
+        header .kin-farming-menu>summary:after{content:" ▾";font-size:10px;color:#238fc7}
+        header .kin-farming-dropdown{position:absolute;top:calc(100% + 12px);left:-12px;z-index:80;display:grid;min-width:230px;padding:8px;background:#fff;border:1px solid #e2e8e4;box-shadow:0 12px 28px rgba(10,40,55,.18)}
+        header .kin-farming-dropdown a{padding:12px;white-space:normal}
+        header .kin-menu-toggle{display:none;border:0;background:transparent;color:#17658c;font-size:24px;cursor:pointer}
+        @media(max-width:900px){
+          header .kin-menu-toggle{display:block;margin-left:auto}
+          header .kin-main-nav{display:none;position:absolute;top:100%;left:0;right:0;z-index:60;padding:18px 6%;background:#fff;box-shadow:0 12px 22px #10251b18;align-items:flex-start;flex-direction:column;gap:14px;max-height:75vh;overflow:auto}
+          header .kin-main-nav.kin-menu-open{display:flex}
+          header.topbar,header.inner-top,header.site-header{position:sticky;top:0;flex-wrap:wrap}
+          header .kin-main-nav .nav-account{align-items:flex-start;flex-direction:column}
+          header .kin-farming-menu{width:100%}
+          header .kin-farming-dropdown{position:static;min-width:0;margin-top:8px;border:0;border-left:2px solid #55b9e9;box-shadow:none}
+        }
+      `;
+      document.head.append(headerStyle);
+    }
+    return nav;
+  };
+
   const install = () => {
     installFooter();
-    const nav = document.querySelector('.nav-links, .inner-nav');
-    if (nav?.classList.contains('inner-nav') && !nav.querySelector('.kin-farming-nav')) {
-      const farming = document.createElement('details');
-      farming.className = 'kin-farming-nav';
-      farming.innerHTML = '<summary>FARMING</summary><div><a href="chicken-nesting-houses.html">Chicken &amp; poultry farming</a><a href="livestock-farming.html">Livestock farming</a><a href="fishing-dams.html">Fishing dams &amp; fish farming</a><a href="agricultural-machinery.html">Agricultural machinery</a></div>';
-      nav.insertBefore(farming, nav.querySelector('.login-link') || null);
-    }
-    if (nav && ![...document.scripts].some(script => /(?:^|\/)auth-nav\.js(?:\?|$)/.test(script.src))) {
+    const nav = installHeaderNavigation();
+    if (nav && !document.querySelector('script[data-auth-nav]')) {
       const script = document.createElement('script');
-      script.src = 'js/auth-nav.js';
+      script.src = 'js/auth-nav.js?v=20261223-3';
       script.defer = true;
       script.dataset.authNav = 'true';
+      script.addEventListener('error', () => document.documentElement.classList.remove('kin-auth-checking'), { once: true });
       document.body.append(script);
+    } else if (!nav) {
+      document.documentElement.classList.remove('kin-auth-checking');
     }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, { once: true });
