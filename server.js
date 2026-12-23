@@ -35,6 +35,7 @@ if (!DB) {
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0011_engineer_verification.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0012_leads_jobs_marketplace.sql'));
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0013_quotation_documents.sql'));
+    await migrate(migrationDB, path.join(root, 'migrations/postgres/0014_farming_navigation.sql'));
     // Run once more to fill columns on tables created by the base migrations.
     await migrate(migrationDB, path.join(root, 'migrations/postgres/0006_schema_repair.sql'));
 
@@ -80,8 +81,25 @@ if (!DB) {
       );
     }
     console.log('PLACE 2 FIND PROPERTIES website pages imported into the CMS.');
+
+    // Keep the database-rendered header in step with the new Farming menu.
+    // The static HTML is not enough because published CMS rows override it.
+    const farmingMenu = '<details class="farm-nav"><summary>FARMING</summary><div class="farm-dropdown"><a href="chicken-nesting-houses.html">Chicken nesting houses</a><a href="livestock-farming.html">Livestock farming</a><a href="fishing-dams.html">Fishing dams &amp; fish farming</a><a href="agricultural-machinery.html">Agricultural machinery</a></div></details>';
+    const savedHeaders = await DB.pool.query("SELECT id,header_html FROM content_pages WHERE status='published' AND COALESCE(header_html,'') <> '' AND header_html NOT LIKE '%farm-nav%'");
+    let farmingHeadersUpdated = 0;
+    for (const page of savedHeaders.rows) {
+      const updatedHeader = page.header_html.replace(
+        /<a\\b(?=[^>]*href=["'][^"']*modern-homes\\.html(?:[?#][^"']*)?["'])[^>]*>[\\s\\S]*?<\\/a>/i,
+        link => link + farmingMenu
+      );
+      if (updatedHeader !== page.header_html) {
+        await DB.pool.query('UPDATE content_pages SET header_html=$1,updated_at=now() WHERE id=$2', [updatedHeader, page.id]);
+        farmingHeadersUpdated++;
+      }
+    }
+    console.log('Farming menu synchronized to ' + farmingHeadersUpdated + ' published CMS page headers.');
   } catch (e) {
-    console.error('Website page import failed; existing database content is preserved:', e?.message || e);
+    console.error('Website page import or Farming navigation sync failed:', e?.message || e);
   }
 }
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8',
