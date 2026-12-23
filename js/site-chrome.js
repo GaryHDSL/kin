@@ -69,9 +69,87 @@
   `;
   document.head.append(style);
 
+  const installHeaderNavigation = () => {
+    const header = document.querySelector('header');
+    if (!header) return null;
+    let nav = header.querySelector('.nav-links, .inner-nav, .main-nav, .kin-main-nav');
+    if (!nav) {
+      nav = document.createElement('nav');
+      nav.className = 'kin-main-nav';
+      nav.setAttribute('aria-label', 'Main navigation');
+      header.append(nav);
+    }
+    nav.classList.add('kin-main-nav');
+
+    const required = [
+      ['Buy a property', 'properties-sale.html'],
+      ['Rent a property', 'properties-rent.html'],
+      ['Sell your property', 'sell.html'],
+      ['Join as an Agent', 'agent-register.html'],
+      ['About', 'about.html'],
+      ['Contact & support', 'contact.html'],
+      ['Sign in', 'client-login.html']
+    ];
+    for (const [label, href] of required) {
+      let link = [...nav.querySelectorAll('a')].find(item => {
+        try { return new URL(item.getAttribute('href'), location.href).pathname.split('/').pop() === href; }
+        catch { return false; }
+      });
+      if (!link) {
+        link = document.createElement('a');
+        link.href = href;
+        nav.append(link);
+      }
+      link.textContent = label;
+      link.classList.toggle('login-link', href === 'client-login.html');
+    }
+
+    nav.querySelectorAll('a[href="client-register.html"]').forEach(link => link.remove());
+
+    let toggle = header.querySelector('.kin-menu-toggle, .mobile-menu, .menu-toggle');
+    if (!toggle) {
+      toggle = document.createElement('button');
+      toggle.className = 'kin-menu-toggle';
+      toggle.type = 'button';
+      toggle.textContent = '☰';
+      toggle.setAttribute('aria-label', 'Open menu');
+      toggle.setAttribute('aria-expanded', 'false');
+      header.insertBefore(toggle, nav);
+    }
+    if (!toggle.dataset.kinMenuReady) {
+      toggle.dataset.kinMenuReady = 'true';
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('kin-menu-open');
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      });
+    }
+
+    if (!document.querySelector('style[data-kin-header]')) {
+      const headerStyle = document.createElement('style');
+      headerStyle.dataset.kinHeader = 'true';
+      headerStyle.textContent = `
+        header .kin-main-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.5vw,22px);flex-wrap:wrap;font:800 12px/1.35 Arial,Helvetica,sans-serif;letter-spacing:.25px}
+        header .kin-main-nav a{color:#173f4d;text-decoration:none;white-space:nowrap}
+        header .kin-main-nav a:hover,header .kin-main-nav a:focus-visible{color:#17658c;text-decoration:underline}
+        header .kin-main-nav a.login-link{color:#17658c;border:1px solid #9bcfe5;padding:7px 10px}
+        header .kin-menu-toggle{display:none;border:0;background:transparent;color:#17658c;font-size:24px;cursor:pointer}
+        @media(max-width:900px){
+          header .kin-menu-toggle{display:block;margin-left:auto}
+          header .kin-main-nav{display:none;position:absolute;top:100%;left:0;right:0;z-index:60;padding:18px 6%;background:#fff;box-shadow:0 12px 22px #10251b18;align-items:flex-start;flex-direction:column;gap:14px;max-height:75vh;overflow:auto}
+          header .kin-main-nav.kin-menu-open{display:flex}
+          header.topbar,header.inner-top,header.site-header{position:sticky;top:0;flex-wrap:wrap}
+          header .kin-main-nav .nav-account{align-items:flex-start;flex-direction:column}
+        }
+      `;
+      document.head.append(headerStyle);
+    }
+    return nav;
+  };
+
   const install = () => {
     installFooter();
-    const nav = document.querySelector('.nav-links');
+    const nav = installHeaderNavigation();
     if (nav && !document.querySelector('script[data-auth-nav]')) {
       const script = document.createElement('script');
       script.src = 'js/auth-nav.js';
