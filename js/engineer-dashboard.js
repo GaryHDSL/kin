@@ -24,11 +24,14 @@ assignedClientsList?.addEventListener('click',async event=>{
  catch(error){assignedClientsMessage.textContent=error.message;button.disabled=false;}
 });
 
-function renderJobs(rows){
+function renderJobs(rows,updates=[]){
   if(!rows.length){jobsList.textContent='No jobs are currently available.';return;}
   jobsList.innerHTML=rows.map(job=>{
-    const action=job.status==='open'?'<button data-action="accept" data-id="'+esc(job.id)+'">Accept job</button>':(job.status==='assigned'&&job.assigned_engineer_id?'<button data-action="complete" data-id="'+esc(job.id)+'">Mark completed</button>':'');
-    return '<article class="eng-job"><strong>'+esc(job.title)+'</strong><p>'+esc(job.description||'')+'</p><p>'+esc(job.location||'Location to be confirmed')+' · '+esc(job.job_type)+' · '+money(job.agreed_amount)+'</p><small>Status: '+esc(job.status)+(job.engineer_name?' · '+esc(job.engineer_name):'')+'</small><p>'+action+'</p></article>';
+    const history=updates.filter(update=>update.job_id===job.id);
+    const actions=job.status==='open'?'<button data-action="accept" data-id="'+esc(job.id)+'">Accept job</button>':'';
+    const canReport=job.assigned_engineer_id===currentUser?.id&&['assigned','in_progress'].includes(job.status);
+    const report=canReport?'<form class="job-progress-form" data-job-progress="'+esc(job.id)+'"><h4>Submit job progress</h4><label>Progress (%)<input name="progress_percent" type="number" min="0" max="99" value="'+Number(job.progress_percent||0)+'"></label><label>Work completed<textarea name="work_completed" rows="2"></textarea></label><label>Outstanding tasks<textarea name="outstanding_tasks" rows="2"></textarea></label><label>Problems / issues<textarea name="issues" rows="2"></textarea></label><label>Delay reason<textarea name="delay_reason" rows="2"></textarea></label><label>Next action<textarea name="next_action" rows="2"></textarea></label><label>Additional notes<textarea name="notes" rows="2"></textarea></label><button type="submit" data-progress-action="update_progress">Save progress update</button> <button type="submit" data-progress-action="complete">Submit completion report</button></form>':'';
+    return '<article class="eng-job"><strong>'+esc(job.title)+'</strong><p>'+esc(job.description||'')+'</p><p>'+esc(job.location||'Location to be confirmed')+' · '+esc(job.job_type)+' · '+money(job.agreed_amount)+'</p><small>Status: '+esc(job.status)+' · Progress: '+Number(job.progress_percent||0)+'%'+(job.engineer_name?' · '+esc(job.engineer_name):'')+'</small><p>'+actions+'</p>'+report+(history.length?'<details><summary>Progress history ('+history.length+')</summary>'+history.map(u=>'<p>'+esc(u.created_at)+' · '+Number(u.progress_percent||0)+'% · '+esc(u.work_completed||u.notes||u.update_type)+'</p>').join('')+'</details>':'')+'</article>';
   }).join('');
 }
 
@@ -84,7 +87,7 @@ async function load(){
   currentUser=auth.user;document.getElementById('welcome').textContent='Welcome, '+currentUser.full_name;document.getElementById('accountEmail').textContent=currentUser.email;
   if(currentUser.status==='pending'&&currentUser.role==='engineer'){document.querySelectorAll('main.eng-wrap>.eng-card').forEach(section=>section.hidden=true);const notice=document.createElement('section');notice.className='eng-card';notice.innerHTML='<span class="section-label">ADMIN APPROVAL</span><h2>Your engineer dashboard is ready</h2><p>Your account is awaiting administrator approval. Job access, quotations, invoices and other engineer services will unlock after approval.</p>';document.querySelector('main.eng-wrap')?.insertBefore(notice,document.querySelector('main.eng-wrap>.eng-card'));return;}
   for(const [field,value] of [['engineer_name',currentUser.full_name],['engineer_email',currentUser.email],['engineer_phone',currentUser.phone||'']])if(!quoteForm.elements.namedItem(field).value)quoteForm.elements.namedItem(field).value=value;for(const [field,value] of [['engineer_name',currentUser.full_name],['engineer_email',currentUser.email],['engineer_phone',currentUser.phone||'']])if(invoiceForm.elements.namedItem(field)&&!invoiceForm.elements.namedItem(field).value)invoiceForm.elements.namedItem(field).value=value;
-  const [jobs,quotes,invoices]=await Promise.all([api('/api/engineer/jobs'),api('/api/finance/quotations'),api('/api/finance/invoices')]);renderJobs(jobs.jobs||[]);quotationRows=quotes.quotations||[];invoiceRows=invoices.invoices||[];renderFinance();await loadAssignedClients();
+  const [jobs,quotes,invoices]=await Promise.all([api('/api/engineer/jobs'),api('/api/finance/quotations'),api('/api/finance/invoices')]);renderJobs(jobs.jobs||[],jobs.updates||[]);quotationRows=quotes.quotations||[];invoiceRows=invoices.invoices||[];renderFinance();await loadAssignedClients();
 }
 
 document.getElementById('addQuoteItem').addEventListener('click',()=>{document.getElementById('quoteItemsBody').append(itemRow());updateTotals();});
@@ -118,7 +121,8 @@ financeRecords.addEventListener('click',async event=>{
   }catch(error){quoteMessage.textContent=error.message;button.disabled=false;}
 });
 
-jobsList.addEventListener('click',async event=>{const button=event.target.closest('button[data-action]');if(!button)return;button.disabled=true;jobsMessage.textContent='Saving job assignment…';try{await api('/api/engineer/jobs','PATCH',{id:button.dataset.id,action:button.dataset.action});jobsMessage.textContent=button.dataset.action==='accept'?'Job assigned to your account.':'Job marked completed.';await load();}catch(error){jobsMessage.textContent=error.message;button.disabled=false;}});
+jobsList.addEventListener('submit',async event=>{const form=event.target.closest('form[data-job-progress]');if(!form)return;event.preventDefault();const button=event.submitter,action=button?.dataset.progressAction||'update_progress';button.disabled=true;jobsMessage.textContent=action==='complete'?'Submitting completion report…':'Saving progress report…';try{await api('/api/engineer/jobs','PATCH',{id:form.dataset.jobProgress,action,...Object.fromEntries(new FormData(form))});jobsMessage.textContent=action==='complete'?'Completion report submitted.':'Progress report saved.';await load();}catch(error){jobsMessage.textContent=error.message;button.disabled=false;}});
+jobsList.addEventListener('click',async event=>{const button=event.target.closest('button[data-action]');if(!button)return;button.disabled=true;jobsMessage.textContent='Saving job assignment…';try{await api('/api/engineer/jobs','PATCH',{id:button.dataset.id,action:button.dataset.action});jobsMessage.textContent='Job assigned to your account.';await load();}catch(error){jobsMessage.textContent=error.message;button.disabled=false;}});
 const jobCount=document.getElementById('jobCount');function calculateTarget(){const count=Math.max(1,Number(jobCount.value)||1);document.getElementById('targetAverage').textContent='Average required per completed job: '+money(25000/count);}jobCount.addEventListener('input',calculateTarget);
 document.getElementById('signOutBtn').addEventListener('click',async()=>{try{await api('/api/auth/logout','POST');}finally{location.href='client-login.html';}});
 load().catch(error=>{jobsMessage.textContent=error.message;});
