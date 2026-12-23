@@ -148,17 +148,30 @@ async function handleApi(req, res, url) {
 }
 async function handleStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
-  if (p.endsWith('/')) p += 'index.html';
-  // Support clean page URLs such as /client-login while retaining the
-  // existing .html files as the canonical static assets. Only resolve a
-  // clean path when its matching HTML file exists; APIs are handled earlier.
-  if (!path.extname(p)) {
-    const cleanPage = path.join(root, p + '.html');
+
+  // Keep one permanent public URL per page. Existing .html URLs remain the
+  // canonical addresses; clean URLs and /index.html permanently redirect.
+  if (p === '/index.html') {
+    res.writeHead(301, { location: '/' });
+    return res.end();
+  }
+  if (p !== '/' && p.endsWith('/')) {
+    const candidate = path.join(root, p.slice(1, -1) + '.html');
     try {
-      await fs.access(cleanPage);
-      p += '.html';
+      await fs.access(candidate);
+      res.writeHead(301, { location: p.slice(0, -1) + '.html' + url.search });
+      return res.end();
     } catch {}
   }
+  if (!path.extname(p) && p !== '/') {
+    const candidate = path.join(root, p.slice(1) + '.html');
+    try {
+      await fs.access(candidate);
+      res.writeHead(301, { location: p + '.html' + url.search });
+      return res.end();
+    } catch {}
+  }
+  if (p.endsWith('/')) p += 'index.html';
   const file = path.join(root, p);
   if (!file.startsWith(root + path.sep) || blocked.test(p) || p.split('/').some(s => s.startsWith('.'))) return notFound(res);
   const type = types[path.extname(file).toLowerCase()];
@@ -213,6 +226,27 @@ async function handleStatic(req, res, url) {
         const enquiryScript = '<script src="js/public-enquiry.js" defer></script>';
         const enquiryBodyEnd = html.toLowerCase().lastIndexOf('</body>');
         html = enquiryBodyEnd >= 0 ? html.slice(0, enquiryBodyEnd) + enquiryScript + html.slice(enquiryBodyEnd) : html + enquiryScript;
+      }
+
+      // Emit a consistent canonical URL for every HTML page. Tracking and
+      // form query strings are excluded; property detail IDs remain distinct.
+      const pageName = path.basename(file, '.html');
+      const privatePages = new Set([
+        'admin', 'admin-login', 'admin-setup', 'client-login', 'client-register',
+        'client-dashboard', 'agent-dashboard', 'agent-register',
+        'engineer-dashboard', 'reset-password', 'update-password'
+      ]);
+      if (!privatePages.has(pageName)) {
+        let canonicalPath = pageName === 'index' ? '/' : '/' + pageName + '.html';
+        if (pageName === 'property-detail' && url.searchParams.has('id')) {
+          canonicalPath += '?id=' + encodeURIComponent(url.searchParams.get('id'));
+        }
+        const canonical = '<link rel="canonical" href="https://property.zurilogisticsgroup.co.za' + canonicalPath + '">';
+        if (/<link\\b[^>]*rel=["']canonical["'][^>]*>/i.test(html)) {
+          html = html.replace(/<link\\b[^>]*rel=["']canonical["'][^>]*>/i, canonical);
+        } else {
+          html = html.replace(/<\\/head>/i, canonical + '</head>');
+        }
       }
       data = Buffer.from(html);
     }
