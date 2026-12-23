@@ -25,11 +25,19 @@ export async function onRequestPatch({request,env}){
   await env.DB.prepare("INSERT INTO job_assignment_events(id,job_id,engineer_id,action,actor_user_id) VALUES(?,?,?,'accepted',?)").bind(crypto.randomUUID(),id,user.id,user.id).run();
   return json({ok:true,status:'assigned'});
  }
- if(action==='complete'&&user.role==='engineer'){
-  const row=await env.DB.prepare("UPDATE engineering_jobs SET status='completed',updated_at=now() WHERE id=? AND assigned_engineer_id=? AND status IN ('assigned','in_progress') RETURNING id").bind(id,user.id).first();
-  if(!row)return json({error:'Only the assigned engineer can complete this job.'},403);
-  await env.DB.prepare("INSERT INTO job_assignment_events(id,job_id,engineer_id,action,actor_user_id) VALUES(?,?,?,'completed',?)").bind(crypto.randomUUID(),id,user.id,user.id).run();
-  return json({ok:true,status:'completed'});
+ if(['start','update_progress','complete'].includes(action)&&user.role==='engineer'){
+  const job=await env.DB.prepare('SELECT id,status,progress_percent FROM engineering_jobs WHERE id=? AND assigned_engineer_id=?').bind(id,user.id).first();
+  if(!job)return json({error:'Only the assigned engineer can update this job.'},403);
+  if(['completed','cancelled'].includes(job.status))return json({error:'This job is already closed.'},409);
+  const work=String(d.work_completed||'').trim(),outstanding=String(d.outstanding_tasks||'').trim(),issues=String(d.issues||'').trim(),delay=String(d.delay_reason||'').trim(),next=String(d.next_action||'').trim(),notes=String(d.notes||'').trim();
+  if(action==='update_progress'&&!work&&!outstanding&&!issues&&!delay&&!next&&!notes)return json({error:'Enter a progress update before saving.'},400);
+  if(action==='complete'&&!work&&!notes)return json({error:'Enter the completion summary before completing this job.'},400);
+  const percent=action==='complete'?100:Math.max(0,Math.min(99,Math.round(Number(d.progress_percent??job.progress_percent??0))));
+  const status=action==='complete'?'completed':(action==='start'||job.status==='assigned'?'in_progress':job.status);
+  await env.DB.prepare("UPDATE engineering_jobs SET status=?,progress_percent=?,started_at=CASE WHEN ?='in_progress' THEN COALESCE(started_at,now()) ELSE started_at END,completed_at=CASE WHEN ?='completed' THEN now() ELSE completed_at END,completion_notes=CASE WHEN ?='completed' THEN ? ELSE completion_notes END,last_update_at=now(),updated_at=now() WHERE id=?").bind(status,percent,status,status,status,work||notes,id).run();
+  await env.DB.prepare('INSERT INTO engineering_job_updates(id,job_id,created_by,update_type,status,progress_percent,work_completed,outstanding_tasks,issues,delay_reason,next_action,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),id,user.id,action==='complete'?'completed':(action==='start'?'started':'progress'),status,percent,work,outstanding,issues,delay,next,notes).run();
+  if(action==='complete')await env.DB.prepare("INSERT INTO job_assignment_events(id,job_id,engineer_id,action,actor_user_id,notes) VALUES(?,?,?,'completed',?,?)").bind(crypto.randomUUID(),id,user.id,user.id,work||notes).run();
+  return json({ok:true,status,progress_percent:percent});
  }
  if(action==='reassign'&&user.role==='admin'){
   const engineerId=String(d.engineer_id||'');
