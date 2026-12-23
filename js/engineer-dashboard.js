@@ -39,7 +39,7 @@ function startEdit(quote){
   if(quote.status!=='draft')return;
   document.getElementById('quoteId').value=quote.id;
   for(const key of ['project_name','project_location','project_description','client_name','client_email','client_phone','valid_until','engineer_name','engineer_company','engineer_email','engineer_phone','terms','notes']){const field=quoteForm.elements.namedItem(key);if(field)field.value=quote[key]||'';}
-  document.getElementById('quoteVatRegistered').checked=Boolean(quote.vat_registered);document.getElementById('quoteVatRate').disabled=!quote.vat_registered;document.getElementById('quoteVatRate').value=Number(quote.vat_rate||15);
+  document.getElementById('quoteVatRegistered').checked=Boolean(quote.vat_registered);document.getElementById('quoteVatNumber').disabled=!quote.vat_registered;document.getElementById('quoteVatNumber').value=quote.vat_number||'';document.getElementById('quoteVatRate').disabled=!quote.vat_registered;document.getElementById('quoteVatRate').value=Number(quote.vat_rate||15);
   document.getElementById('quoteItemsBody').replaceChildren(...(quote.items||[]).map(itemRow));
   document.getElementById('saveQuoteButton').textContent='Save draft changes';document.getElementById('sendQuoteButton').hidden=false;document.getElementById('cancelQuoteEdit').hidden=false;quoteMessage.textContent='Editing draft '+quote.quote_number+'.';updateTotals();document.getElementById('quotationEditor').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -71,7 +71,7 @@ async function load(){
 
 document.getElementById('addQuoteItem').addEventListener('click',()=>{document.getElementById('quoteItemsBody').append(itemRow());updateTotals();});
 document.getElementById('quoteItemsBody').append(itemRow());
-document.getElementById('quoteVatRegistered').addEventListener('change',event=>{document.getElementById('quoteVatRate').disabled=!event.target.checked;updateTotals();});
+document.getElementById('quoteVatRegistered').addEventListener('change',event=>{document.getElementById('quoteVatNumber').disabled=!event.target.checked;document.getElementById('quoteVatRate').disabled=!event.target.checked;updateTotals();});
 document.getElementById('quoteVatRate').addEventListener('input',updateTotals);
 quoteForm.addEventListener('input',event=>{if(event.target.matches('.quote-item-quantity,.quote-item-price'))updateTotals();});
 document.getElementById('cancelQuoteEdit').addEventListener('click',clearQuoteForm);

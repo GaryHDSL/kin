@@ -23,14 +23,16 @@ export function normalizeDraft(data) {
   });
   const subtotal = roundMoney(cleanItems.reduce((sum, item) => sum + item.line_total, 0));
   const vatRegistered = booleanValue(data.vat_registered);
-  if (cleanItems.length && !vatRegistered && Number(data.vat_rate || 0) !== 0) throw new Error('VAT rate must be zero when the engineer is not VAT registered.');
+  if (!vatRegistered && Number(data.vat_rate || 0) !== 0) throw new Error('VAT rate must be zero when the engineer is not VAT registered.');
+  const vatNumber = vatRegistered ? cleanText(data.vat_number, 30).replace(/\s/g,'') : '';
+  if (vatRegistered && !/^4\d{9}$/.test(vatNumber)) throw new Error('Enter a 10-digit South African VAT registration number before charging VAT.');
   const vatRate = vatRegistered ? Number(data.vat_rate) : 0;
   if (!Number.isFinite(vatRate) || vatRate < 0 || vatRate > 100) throw new Error('Enter a VAT rate between 0 and 100 percent.');
   const taxAmount = roundMoney(subtotal * vatRate / 100);
   const validUntil = data.valid_until ? String(data.valid_until) : null;
   if (validUntil && (!/^\d{4}-\d{2}-\d{2}$/.test(validUntil) || Number.isNaN(Date.parse(validUntil)) || new Date(validUntil).toISOString().slice(0,10) !== validUntil)) throw new Error('Enter a valid quotation expiry date.');
   return {
-    items: cleanItems, subtotal, vat_registered: vatRegistered, vat_rate: vatRate, tax_amount: taxAmount,
+    items: cleanItems, subtotal, vat_registered: vatRegistered, vat_number:vatNumber, vat_rate: vatRate, tax_amount: taxAmount,
     total: roundMoney(subtotal + taxAmount), valid_until: validUntil,
     project_name: cleanText(data.project_name, 180), project_description: cleanText(data.project_description, 5000),
     project_location: cleanText(data.project_location, 300), client_email: cleanText(data.client_email, 254).toLowerCase(),
@@ -113,8 +115,8 @@ export async function onRequestPost({request,env}) {
   const db = await env.DB.pool.connect();
   try {
     await db.query('BEGIN');
-    await db.query("INSERT INTO quotations(id,quote_number,user_id,created_by,status,currency,subtotal,tax_amount,total,notes,valid_until,project_name,project_description,project_location,client_name,client_email,client_phone,engineer_name,engineer_company,engineer_email,engineer_phone,vat_registered,vat_rate,terms,delivery_status) VALUES($1,$2,$3,$4,'draft','ZAR',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,'not_sent')",
-      [id,number,client?.id||null,user.id,draft.subtotal,draft.tax_amount,draft.total,draft.notes,draft.valid_until,draft.project_name,draft.project_description,draft.project_location,snapshot.client_name,snapshot.client_email,snapshot.client_phone,snapshot.engineer_name,snapshot.engineer_company,snapshot.engineer_email,snapshot.engineer_phone,draft.vat_registered,draft.vat_rate,draft.terms]);
+    await db.query("INSERT INTO quotations(id,quote_number,user_id,created_by,status,currency,subtotal,tax_amount,total,notes,valid_until,project_name,project_description,project_location,client_name,client_email,client_phone,engineer_name,engineer_company,engineer_email,engineer_phone,vat_registered,vat_number,vat_rate,terms,delivery_status) VALUES($1,$2,$3,$4,'draft','ZAR',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,'not_sent')",
+      [id,number,client?.id||null,user.id,draft.subtotal,draft.tax_amount,draft.total,draft.notes,draft.valid_until,draft.project_name,draft.project_description,draft.project_location,snapshot.client_name,snapshot.client_email,snapshot.client_phone,snapshot.engineer_name,snapshot.engineer_company,snapshot.engineer_email,snapshot.engineer_phone,draft.vat_registered,draft.vat_number,draft.vat_rate,draft.terms]);
     await replaceItems(db, id, draft.items);
     await db.query('COMMIT');
   } catch (error) { await db.query('ROLLBACK'); throw error; } finally { db.release(); }
@@ -163,8 +165,8 @@ export async function onRequestPatch({request,env}) {
     const db = await env.DB.pool.connect();
     try {
       await db.query('BEGIN');
-      await db.query("UPDATE quotations SET user_id=$1,subtotal=$2,tax_amount=$3,total=$4,notes=$5,valid_until=$6,project_name=$7,project_description=$8,project_location=$9,client_name=$10,client_email=$11,client_phone=$12,engineer_name=$13,engineer_company=$14,engineer_email=$15,engineer_phone=$16,vat_registered=$17,vat_rate=$18,terms=$19,updated_at=now() WHERE id=$20 AND status='draft'",
-        [client?.id||null,draft.subtotal,draft.tax_amount,draft.total,draft.notes,draft.valid_until,draft.project_name,draft.project_description,draft.project_location,draft.client_name||client?.full_name||'',client?.email||draft.client_email,draft.client_phone||client?.phone||'',draft.engineer_name||user.full_name,draft.engineer_company,draft.engineer_email||user.email,draft.engineer_phone||user.phone||'',draft.vat_registered,draft.vat_rate,draft.terms,id]);
+      await db.query("UPDATE quotations SET user_id=$1,subtotal=$2,tax_amount=$3,total=$4,notes=$5,valid_until=$6,project_name=$7,project_description=$8,project_location=$9,client_name=$10,client_email=$11,client_phone=$12,engineer_name=$13,engineer_company=$14,engineer_email=$15,engineer_phone=$16,vat_registered=$17,vat_number=$18,vat_rate=$19,terms=$20,updated_at=now() WHERE id=$21 AND status='draft'",
+        [client?.id||null,draft.subtotal,draft.tax_amount,draft.total,draft.notes,draft.valid_until,draft.project_name,draft.project_description,draft.project_location,draft.client_name||client?.full_name||'',client?.email||draft.client_email,draft.client_phone||client?.phone||'',draft.engineer_name||user.full_name,draft.engineer_company,draft.engineer_email||user.email,draft.engineer_phone||user.phone||'',draft.vat_registered,draft.vat_number,draft.vat_rate,draft.terms,id]);
       await replaceItems(db,id,draft.items); await db.query('COMMIT');
     } catch (error) { await db.query('ROLLBACK'); throw error; } finally { db.release(); }
     return json({ok:true,id,quote_number:q.quote_number,total:draft.total,status:'draft'});
@@ -175,8 +177,8 @@ export async function onRequestPatch({request,env}) {
     const db = await env.DB.pool.connect();
     try {
       await db.query('BEGIN');
-      await db.query("INSERT INTO quotations(id,quote_number,user_id,created_by,status,currency,subtotal,tax_amount,total,notes,valid_until,project_name,project_description,project_location,client_name,client_email,client_phone,engineer_name,engineer_company,engineer_email,engineer_phone,vat_registered,vat_rate,terms,delivery_status,duplicated_from) VALUES($1,$2,$3,$4,'draft','ZAR',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,'not_sent',$23)",
-        [newId,number,copy.user_id,user.id,copy.subtotal,copy.tax_amount,copy.total,copy.notes,copy.valid_until,copy.project_name,copy.project_description,copy.project_location,copy.client_name,copy.client_email,copy.client_phone,copy.engineer_name,copy.engineer_company,copy.engineer_email,copy.engineer_phone,copy.vat_registered,copy.vat_rate,copy.terms,id]);
+      await db.query("INSERT INTO quotations(id,quote_number,user_id,created_by,status,currency,subtotal,tax_amount,total,notes,valid_until,project_name,project_description,project_location,client_name,client_email,client_phone,engineer_name,engineer_company,engineer_email,engineer_phone,vat_registered,vat_number,vat_rate,terms,delivery_status,duplicated_from) VALUES($1,$2,$3,$4,'draft','ZAR',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,'not_sent',$24)",
+        [newId,number,copy.user_id,user.id,copy.subtotal,copy.tax_amount,copy.total,copy.notes,copy.valid_until,copy.project_name,copy.project_description,copy.project_location,copy.client_name,copy.client_email,copy.client_phone,copy.engineer_name,copy.engineer_company,copy.engineer_email,copy.engineer_phone,copy.vat_registered,copy.vat_number,copy.vat_rate,copy.terms,id]);
       await replaceItems(db,newId,copy.items.map(item=>({...item,line_total:Number(item.line_total)}))); await db.query('COMMIT');
     } catch (error) { await db.query('ROLLBACK'); throw error; } finally { db.release(); }
     return json({ok:true,id:newId,quote_number:number,status:'draft'},201);

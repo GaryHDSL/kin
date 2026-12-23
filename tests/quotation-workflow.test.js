@@ -33,7 +33,7 @@ function financeDb(){
       async query(sql,params=[]){
         state.transactions.push(sql);
         if(sql.startsWith('INSERT INTO quotations')){
-          state.quote={id:params[0],quote_number:params[1],user_id:params[2],created_by:params[3],status:'draft',currency:'ZAR',subtotal:params[4],tax_amount:params[5],total:params[6],notes:params[7],valid_until:params[8],project_name:params[9],project_description:params[10],project_location:params[11],client_name:params[12],client_email:params[13],client_phone:params[14],engineer_name:params[15],engineer_company:params[16],engineer_email:params[17],engineer_phone:params[18],vat_registered:params[19],vat_rate:params[20],terms:params[21],created_at:'2026-12-22T00:00:00.000Z',updated_at:'2026-12-22T00:00:00.000Z'};
+          state.quote={id:params[0],quote_number:params[1],user_id:params[2],created_by:params[3],status:'draft',currency:'ZAR',subtotal:params[4],tax_amount:params[5],total:params[6],notes:params[7],valid_until:params[8],project_name:params[9],project_description:params[10],project_location:params[11],client_name:params[12],client_email:params[13],client_phone:params[14],engineer_name:params[15],engineer_company:params[16],engineer_email:params[17],engineer_phone:params[18],vat_registered:params[19],vat_number:params[20],vat_rate:params[21],terms:params[22],created_at:'2026-12-22T00:00:00.000Z',updated_at:'2026-12-22T00:00:00.000Z'};
         }else if(sql.startsWith('INSERT INTO quotation_items'))state.items.push({id:params[0],quotation_id:params[1],description:params[2],quantity:params[3],unit_price:params[4],line_total:params[5]});
         else if(sql.startsWith('DELETE FROM quotation_items'))state.items=[];
         else if(sql.includes("SET user_id=$2,status='sent'")){state.quote.user_id=params[1];state.quote.status='sent';state.quote.sent_at='2026-12-22T00:00:00.000Z';state.quote.issued_at=state.quote.sent_at;state.quote.delivery_status='dashboard_sent';return{rows:[{id:state.quote.id}]};}
@@ -50,8 +50,10 @@ function financeDb(){
 }
 
 test('server calculates item totals and VAT itself and permits VAT-free drafts',()=>{
-  const result=normalizeDraft({items:[{description:'Inspection',quantity:2,unit_price:125.5},{description:'Materials',quantity:1,unit_price:80}],vat_registered:true,vat_rate:15});
+  const result=normalizeDraft({items:[{description:'Inspection',quantity:2,unit_price:125.5},{description:'Materials',quantity:1,unit_price:80}],vat_registered:true,vat_number:'4123456789',vat_rate:15});
   assert.equal(result.subtotal,331);assert.equal(result.tax_amount,49.65);assert.equal(result.total,380.65);
+  assert.equal(result.vat_number,'4123456789');
+  assert.throws(()=>normalizeDraft({items:[{description:'VAT',quantity:1,unit_price:10}],vat_registered:true,vat_number:'1234567890',vat_rate:15}),/10-digit South African VAT registration number/);
   const noVat=normalizeDraft({items:[],vat_registered:false,vat_rate:0});
   assert.equal(noVat.tax_amount,0);assert.equal(noVat.vat_rate,0);
   assert.throws(()=>normalizeDraft({items:[{description:'Invalid',quantity:-1,unit_price:15}]}),/Check each item/);
@@ -60,7 +62,7 @@ test('server calculates item totals and VAT itself and permits VAT-free drafts',
 
 test('engineer can save an incomplete draft, send it, client can accept, and accepted quote converts to one invoice',async()=>{
   const {DB,state}=financeDb(),env={DB};
-  const draftResponse=await createQuote({request:request('POST',{items:[{description:'Site inspection',quantity:2,unit_price:125.5},{description:'Materials',quantity:1,unit_price:80}],client_email:client.email,client_name:client.full_name,project_name:'Riverside repair',project_location:'Johannesburg',vat_registered:true,vat_rate:15}),env});
+  const draftResponse=await createQuote({request:request('POST',{items:[{description:'Site inspection',quantity:2,unit_price:125.5},{description:'Materials',quantity:1,unit_price:80}],client_email:client.email,client_name:client.full_name,project_name:'Riverside repair',project_location:'Johannesburg',vat_registered:true,vat_number:'4123456789',vat_rate:15}),env});
   assert.equal(draftResponse.status,201);const draft=await draftResponse.json();assert.equal(draft.total,380.65);assert.equal(state.items.length,2);
   const incompleteDb=financeDb();const incomplete=await createQuote({request:request('POST',{items:[]}),env:{DB:incompleteDb.DB}});assert.equal(incomplete.status,201);
   const sentResponse=await changeQuote({request:request('PATCH',{id:draft.id,action:'send'}),env});assert.equal(sentResponse.status,200);const sent=await sentResponse.json();assert.equal(sent.status,'sent');assert.equal(sent.email_sent,false);assert.equal(state.quote.status,'sent');assert.equal(state.quote.user_id,client.id);
@@ -95,7 +97,7 @@ test('existing email service receives a base64 PDF attachment and reports provid
 
 test('engineer form, management actions, client response, VAT disclosure and mobile layouts are present',async()=>{
   const [html,script,css]=await Promise.all([fs.readFile(path.join(root,'engineer-dashboard.html'),'utf8'),fs.readFile(path.join(root,'js/engineer-dashboard.js'),'utf8'),fs.readFile(path.join(root,'quotation.css'),'utf8')]);
-  assert.equal((html.match(/id="quoteForm"/g)||[]).length,1);assert.match(html,/id="quoteItemsBody"/);assert.match(html,/id="quoteVatRegistered"/);
+  assert.equal((html.match(/id="quoteForm"/g)||[]).length,1);assert.match(html,/id="quoteItemsBody"/);assert.match(html,/id="quoteVatRegistered"/);assert.match(html,/name="vat_number"/);
   for(const token of ['action:\'save\'','action:\'duplicate\'','action:\'send\'','data-quote-action="invoice"','data-quote-action="edit"'])assert.ok(script.includes(token),token);
   assert.match(css,/@media\(max-width:700px\)/);assert.match(css,/@media\(max-width:430px\)/);
 });
