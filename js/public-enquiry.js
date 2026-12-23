@@ -1,6 +1,12 @@
 /* Sends public website enquiry forms to the KIN enquiry API. */
 (() => {
   const clean = value => String(value || '').trim();
+  const readImage = file => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({file_name:file.name,mime_type:file.type,file_base64:String(reader.result).split(',')[1]||''});
+    reader.onerror = () => reject(new Error('Could not read '+file.name+'.'));
+    reader.readAsDataURL(file);
+  });
   const labelFor = control => {
     const label = control.closest('label');
     if (!label) return clean(control.getAttribute('aria-label') || control.name || control.placeholder || 'Details');
@@ -56,6 +62,13 @@
     const message = fields.filter(x => x !== nameField && x !== emailField && x !== phoneField)
       .map(x => x.label + ': ' + x.value).join('\n');
     const feedback = feedbackFor(form);
+    const imageInput = form.querySelector('input[name="rental_images"]');
+    const imageFiles = imageInput ? [...imageInput.files] : [];
+    if (imageFiles.length > 5 || imageFiles.some(file => !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5*1024*1024)) {
+      feedback.textContent = 'Choose up to 5 JPG, PNG or WebP images, 5 MB maximum each.';
+      feedback.className = 'form-message error';
+      return;
+    }
     if (!nameField?.value || !emailField?.value || message.length < 5) {
       feedback.textContent = 'Please enter your name, email address and enquiry details.';
       feedback.className = 'form-message error';
@@ -67,6 +80,7 @@
     const buttons = [...form.querySelectorAll('button,a.inner-btn')];
     buttons.forEach(button => { button.style.pointerEvents = 'none'; });
     try {
+      const images = await Promise.all(imageFiles.map(readImage));
       const response = await fetch('/api/enquiries', {
         method: 'POST',
         headers: {'content-type':'application/json'},
@@ -75,7 +89,8 @@
           email: emailField.value,
           phone: phoneField?.value || '',
           subject,
-          message
+          message,
+          images
         })
       });
       const result = await response.json().catch(() => ({}));
