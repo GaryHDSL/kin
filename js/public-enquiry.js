@@ -31,6 +31,10 @@
     return node;
   };
   const submit = async form => {
+    if (form.dataset.enquiryAuthenticated !== 'true') {
+      window.location.href = 'client-register.html';
+      return;
+    }
     if (form.dataset.enquirySending === 'true') return;
     const hasName = form.querySelector('input[name="full_name"]') ||
       [...form.querySelectorAll('label')].some(label => /^(your name|full name|name)\b/i.test(clean(label.textContent)));
@@ -111,17 +115,32 @@
       form.dataset.enquirySending = 'false';
     }
   };
+  const configureRentalForm = async () => {
+    const form = document.querySelector('form.inner-form');
+    if (!form || !form.querySelector('[name="rental_images"]')) return;
+    const send = form.querySelector('[data-rental-send]');
+    const register = form.querySelector('[data-rental-register]');
+    try {
+      const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
+      const data = response.ok ? await response.json() : {};
+      const authenticated = Boolean(data.user);
+      form.dataset.enquiryAuthenticated = String(authenticated);
+      if (send) send.hidden = !authenticated;
+      if (register) register.hidden = authenticated;
+    } catch {
+      form.dataset.enquiryAuthenticated = 'false';
+      if (send) send.hidden = true;
+      if (register) register.hidden = false;
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', configureRentalForm, { once: true });
+  else configureRentalForm();
+
   document.addEventListener('submit', event => {
     const form = event.target;
     if (form instanceof HTMLFormElement && form.classList.contains('inner-form')) {
       event.preventDefault();
       submit(form);
     }
-  });
-  document.addEventListener('click', event => {
-    const link = event.target.closest('form.inner-form a.inner-btn');
-    if (!link) return;
-    event.preventDefault();
-    submit(link.closest('form'));
   });
 })();
