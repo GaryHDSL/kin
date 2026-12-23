@@ -125,5 +125,27 @@ load().catch(error=>{jobsMessage.textContent=error.message;});
 window.addEventListener('focus',()=>load().catch(()=>{}));
 window.setInterval(()=>{if(document.visibilityState==='visible')load().catch(()=>{});},60000);
 
-const invoiceForm=document.getElementById('invoiceForm'),invoiceMessage=document.getElementById('invoiceMessage');
-invoiceForm?.addEventListener('submit',async event=>{event.preventDefault();const formData=new FormData(invoiceForm),quoteId=String(formData.get('quotation_id')||'').trim(),payload={quotation_id:quoteId||undefined,due_date:formData.get('due_date')||null};if(!quoteId){payload.client_email=formData.get('client_email');payload.items=[{description:formData.get('description'),quantity:Number(formData.get('quantity')||1),unit_price:Number(formData.get('unit_price')||0)}];payload.tax_amount=Number(formData.get('tax_amount')||0);}invoiceMessage.textContent='Saving invoice draft…';try{const result=await api('/api/finance/invoices','POST',payload),d=result;if(window.KINUpload)await window.KINUpload.attach(invoiceForm,'invoice',d.id);invoiceMessage.textContent='Invoice '+result.invoice_number+' saved as a draft.';invoiceForm.reset();await load();}catch(error){invoiceMessage.textContent=error.message;}});
+const invoiceForm=document.getElementById('invoiceForm'),invoiceMessage=document.getElementById('invoiceMessage'),invoiceItemsBody=document.getElementById('invoiceItemsBody');
+function invoiceItemRow(item={description:'',quantity:1,unit_price:0}){
+ const row=document.createElement('tr');row.className='quote-item-row';
+ row.innerHTML='<td><label class="sr-only">Item description</label><input class="quote-item-description" maxlength="500" value="'+esc(item.description)+'" placeholder="Professional services, materials or labour"></td><td><label class="sr-only">Quantity</label><input class="quote-item-quantity" type="number" min="0.01" max="1000000" step="0.01" value="'+esc(item.quantity)+'"></td><td><label class="sr-only">Unit price in rand</label><input class="quote-item-price" type="number" min="0" max="100000000" step="0.01" value="'+esc(item.unit_price)+'"></td><td class="quote-line-total">'+money(Number(item.quantity||0)*Number(item.unit_price||0))+'</td><td><button class="quote-remove-item" type="button" aria-label="Remove invoice item">Remove</button></td>';
+ row.addEventListener('input',updateInvoiceTotals);row.querySelector('.quote-remove-item').addEventListener('click',()=>{if(invoiceItemsBody.querySelectorAll('.quote-item-row').length<=1){row.querySelector('.quote-item-description').value='';row.querySelector('.quote-item-quantity').value='1';row.querySelector('.quote-item-price').value='0';}else row.remove();updateInvoiceTotals();});return row;
+}
+function invoiceItemPayload(){return [...invoiceItemsBody.querySelectorAll('.quote-item-row')].map(row=>({description:row.querySelector('.quote-item-description').value.trim(),quantity:Number(row.querySelector('.quote-item-quantity').value),unit_price:Number(row.querySelector('.quote-item-price').value)}));}
+function updateInvoiceTotals(){
+ let subtotal=0;const items=invoiceItemPayload();invoiceItemsBody.querySelectorAll('.quote-item-row').forEach((row,i)=>{const line=Math.round((items[i].quantity*items[i].unit_price+Number.EPSILON)*100)/100;subtotal+=Number.isFinite(line)?line:0;row.querySelector('.quote-line-total').textContent=money(line);});
+ const registered=document.getElementById('invoiceVatRegistered').checked,rate=registered?Number(document.getElementById('invoiceVatRate').value||0):0,vat=Math.round((subtotal*rate/100+Number.EPSILON)*100)/100;
+ document.getElementById('invoiceSubtotal').textContent=money(subtotal);document.getElementById('invoiceVatLabel').textContent=registered?'VAT ('+rate.toFixed(2)+'%)':'VAT (not charged)';document.getElementById('invoiceVatAmount').textContent=money(vat);document.getElementById('invoiceTotal').textContent=money(subtotal+vat);
+}
+document.getElementById('addInvoiceItem').addEventListener('click',()=>{invoiceItemsBody.append(invoiceItemRow());updateInvoiceTotals();});
+invoiceItemsBody.append(invoiceItemRow());
+document.getElementById('invoiceVatRegistered').addEventListener('change',e=>{document.getElementById('invoiceVatRate').disabled=!e.target.checked;updateInvoiceTotals();});
+document.getElementById('invoiceVatRate').addEventListener('input',updateInvoiceTotals);
+invoiceForm?.addEventListener('submit',async event=>{
+ event.preventDefault();const data=Object.fromEntries(new FormData(invoiceForm)),quoteId=String(data.quotation_id||'').trim(),items=invoiceItemPayload();
+ const registered=document.getElementById('invoiceVatRegistered').checked;
+ const payload={...data,quotation_id:quoteId||undefined,items,vat_registered:registered,vat_rate:registered?Number(data.vat_rate||0):0,due_date:data.due_date||null};
+ invoiceMessage.textContent='Saving invoice draft…';
+ try{const result=await api('/api/finance/invoices','POST',payload);if(window.KINUpload)await window.KINUpload.attach(invoiceForm,'invoice',result.id);invoiceMessage.textContent='Invoice '+result.invoice_number+' saved as a draft.';invoiceForm.reset();invoiceItemsBody.replaceChildren(invoiceItemRow());document.getElementById('invoiceVatRate').disabled=true;updateInvoiceTotals();await load();}
+ catch(error){invoiceMessage.textContent=error.message;}
+});
