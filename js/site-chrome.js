@@ -165,6 +165,7 @@
       script.src = 'js/auth-nav.js';
       script.defer = true;
       script.dataset.authNav = 'true';
+      script.addEventListener('error', () => document.documentElement.classList.remove('kin-auth-checking'), { once: true });
       document.body.append(script);
     } else if (!nav) {
       document.documentElement.classList.remove('kin-auth-checking');
