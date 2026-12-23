@@ -117,7 +117,7 @@
       toggle.textContent = '☰';
       toggle.setAttribute('aria-label', 'Open menu');
       toggle.setAttribute('aria-expanded', 'false');
-      header.insertBefore(toggle, nav);
+      nav.parentNode.insertBefore(toggle, nav);
     }
     if (!toggle.dataset.kinMenuReady) {
       toggle.dataset.kinMenuReady = 'true';
