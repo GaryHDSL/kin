@@ -35,15 +35,11 @@
       nav.querySelector('.nav-button[href="client-register.html"]')?.remove();
       nav.querySelector('.nav-account')?.remove();
 
-      // Keep agent registration visible, but remove Sign in once authenticated.
+      // Reassert the two public actions on every successful session refresh.
       const publicActions = [
-        ['Join as an Agent', 'agent-register.html']
+        ['Join as an Agent', 'agent-register.html'],
+        ['Sign in', 'client-login.html']
       ];
-      nav.querySelectorAll('a').forEach(item => {
-        try {
-          if (new URL(item.getAttribute('href'), location.href).pathname.split('/').pop() === 'client-login.html') item.remove();
-        } catch {}
-      });
       for (const [label, href] of publicActions) {
         let action = [...nav.querySelectorAll('a')].find(item => {
           try { return new URL(item.getAttribute('href'), location.href).pathname.split('/').pop() === href; }
