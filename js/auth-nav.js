@@ -1,6 +1,6 @@
 /* PLACE 2 FIND PROPERTIES shared signed-in navigation. The server session is the source of truth. */
 (() => {
-  const nav = document.querySelector('.nav-links');
+  const nav = document.querySelector('.kin-main-nav, .nav-links, .inner-nav, .main-nav');
   if (!nav) return;
 
   const dashboardByRole = {
@@ -32,7 +32,6 @@
       const data = await response.json();
       if (!data.user) return;
 
-      nav.querySelector('.login-link')?.remove();
       nav.querySelector('.nav-button[href="client-register.html"]')?.remove();
       nav.querySelector('.nav-account')?.remove();
 
