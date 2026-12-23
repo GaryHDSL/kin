@@ -72,15 +72,12 @@
   const installHeaderNavigation = () => {
     const header = document.querySelector('header');
     if (!header) return null;
-    const actionArea = header.querySelector('.dash-header-actions');
     let nav = header.querySelector('.nav-links, .inner-nav, .main-nav, .kin-main-nav');
     if (!nav) {
       nav = document.createElement('nav');
       nav.className = 'kin-main-nav';
       nav.setAttribute('aria-label', 'Main navigation');
-      (actionArea || header).append(nav);
-    } else if (actionArea && !actionArea.contains(nav)) {
-      actionArea.append(nav);
+      header.append(nav);
     }
     nav.classList.add('kin-main-nav');
 
@@ -117,7 +114,7 @@
       toggle.textContent = '☰';
       toggle.setAttribute('aria-label', 'Open menu');
       toggle.setAttribute('aria-expanded', 'false');
-      nav.parentNode.insertBefore(toggle, nav);
+      header.insertBefore(toggle, nav);
     }
     if (!toggle.dataset.kinMenuReady) {
       toggle.dataset.kinMenuReady = 'true';
@@ -133,7 +130,6 @@
       headerStyle.dataset.kinHeader = 'true';
       headerStyle.textContent = `
         header .kin-main-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.5vw,22px);flex-wrap:wrap;font:800 12px/1.35 Arial,Helvetica,sans-serif;letter-spacing:.25px}
-        header .dash-header-actions .kin-main-nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
         header .kin-main-nav a{color:#173f4d;text-decoration:none;white-space:nowrap}
         header .kin-main-nav a:hover,header .kin-main-nav a:focus-visible{color:#17658c;text-decoration:underline}
         header .kin-main-nav a.login-link{color:#17658c;border:1px solid #9bcfe5;padding:7px 10px}
@@ -141,7 +137,6 @@
         @media(max-width:900px){
           header .kin-menu-toggle{display:block;margin-left:auto}
           header .kin-main-nav{display:none;position:absolute;top:100%;left:0;right:0;z-index:60;padding:18px 6%;background:#fff;box-shadow:0 12px 22px #10251b18;align-items:flex-start;flex-direction:column;gap:14px;max-height:75vh;overflow:auto}
-          header .dash-header-actions .kin-main-nav.kin-menu-open{display:flex}
           header .kin-main-nav.kin-menu-open{display:flex}
           header.topbar,header.inner-top,header.site-header{position:sticky;top:0;flex-wrap:wrap}
           header .kin-main-nav .nav-account{align-items:flex-start;flex-direction:column}
