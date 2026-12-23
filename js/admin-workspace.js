@@ -22,7 +22,15 @@ function render(){
  if(tab==='documents')arr=state.documents||[];
  if(tab==='requests')arr=state.service_requests||[];
  if(tab==='finance')arr=[...(state.quotations||[]).map(x=>({...x,record_type:'Quotation',number:x.quote_number})),...(state.invoices||[]).map(x=>({...x,record_type:'Invoice',number:x.invoice_number}))];
- if(['pages','navigation','media','services','products','jobs','users','applications','enquiries','finance','testimonials','notifications','properties','documents','requests'].includes(tab)){
+ if(tab==='enquiries'){
+  const enquiries=state.enquiries||[];
+  html+='<p class="admin-muted">All customer enquiries are listed below with complete contact details and full messages. Use the status selector to track each enquiry.</p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Received</th><th>Customer</th><th>Contact</th><th>Subject / property</th><th>Full message</th><th>Status & action</th></tr></thead><tbody>'+enquiries.map(x=>{
+   const status=x.status||'new';
+   return '<tr><td>'+esc(x.created_at||'')+'</td><td><strong>'+esc(x.full_name||'Unknown')+'</strong></td><td><a href="mailto:'+esc(x.email||'')+'">'+esc(x.email||'')+'</a><br>'+esc(x.phone||'No phone provided')+'</td><td><strong>'+esc(x.subject||'No subject')+'</strong><br><small>Property ID: '+esc(x.property_id||'General enquiry')+'</small></td><td style="min-width:280px;max-width:520px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(x.message||'No message supplied')+'</td><td><select data-enquiry-status="'+esc(x.id)+'">'+['new','reviewing','responded','closed'].map(v=>'<option value="'+v+'" '+(status===v?'selected':'')+'>'+v+'</option>').join('')+'</select><br><button class="admin-action admin-primary" data-enquiry-update="'+esc(x.id)+'">Save status</button></td></tr>';
+  }).join('')+'</tbody></table></div>';
+  if(!enquiries.length)html+='<p>No customer enquiries have been received yet.</p>';
+ }
+ if(['pages','navigation','media','services','products','jobs','users','applications','finance','testimonials','notifications','properties','documents','requests'].includes(tab)){
   html+='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Record</th><th>Details</th><th>Status</th><th>Action</th></tr></thead><tbody>'+arr.map(x=>{
    const name=x.title||x.label||x.full_name||x.display_name||x.number||x.subject||x.agency_name||x.id;
    const details=tab==='users'?'Role: '+(x.role||'unknown')+' · '+(x.email||''):tab==='documents'?(x.linked_records||'Not linked to a dashboard record')+' · '+(x.file_name||''):(x.file_name||x.slug||x.media_url||x.url||x.email||x.location||x.total||x.message||x.category||x.created_at||'');
@@ -51,6 +59,8 @@ host.addEventListener('click',async e=>{
  if(openTab){tab=openTab.dataset.openTab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));render();return;}
  const edit=e.target.closest('button[data-edit]');
  if(edit){const row=(state[tab]||[]).find(x=>x.id===edit.dataset.edit),form=document.getElementById('recordForm');if(!row||!form)return;for(const [k,v] of Object.entries(row)){const input=form.elements.namedItem(k);if(input)input.value=v??'';}form.elements.id.value=row.id;document.getElementById('recordFormTitle').textContent='Edit '+labels[tab];document.getElementById('recordSave').textContent='Save changes';document.getElementById('recordCancel').hidden=false;form.scrollIntoView({behavior:'smooth'});return;}
+ const enquiryButton=e.target.closest('button[data-enquiry-update]');
+ if(enquiryButton){try{const id=enquiryButton.dataset.enquiryUpdate;const status=host.querySelector('[data-enquiry-status="'+id+'"]').value;await api('/api/admin/enquiries','PUT',{id,status});message.textContent='Customer enquiry status updated.';message.className='admin-msg success';await load();}catch(err){message.textContent=err.message;message.className='admin-msg error';}return;}
  const b=e.target.closest('button[data-review],button[data-testimonial],button[data-property],button[data-user-update],button[data-request-update],button[data-job-reassign],button[data-marketplace-update]');if(!b)return;
  try{if(b.dataset.jobReassign){const engineer_id=host.querySelector('[data-job-engineer="'+b.dataset.jobReassign+'"]').value;if(!engineer_id)throw Error('Choose an engineer before reassigning.');await api('/api/engineer/jobs','PATCH',{id:b.dataset.jobReassign,action:'reassign',engineer_id});}
  if(b.dataset.requestUpdate){const status=host.querySelector('[data-request-status="'+b.dataset.requestUpdate+'"]').value;const assigned_to=host.querySelector('[data-request-engineer="'+b.dataset.requestUpdate+'"]').value;await api('/api/admin/service-requests','PUT',{id:b.dataset.requestUpdate,status,assigned_to});}
