@@ -60,9 +60,9 @@ if(user){
     document.querySelector('.dashboard-heading')?.before(notice);
   }
   const results=user.status==='active'?await Promise.allSettled([loadEnquiries(),loadProjects(),loadTestimonials()]):[];
-  if(results[0].status==='rejected')enquiryList.textContent='Your enquiries could not be loaded. Please refresh this section later.';
-  if(results[1].status==='rejected')projectList.textContent='Your quotations and projects could not be loaded. Please refresh this section later.';
-  if(results[2].status==='rejected'){
+  if(results[0]?.status==='rejected')enquiryList.textContent='Your enquiries could not be loaded. Please refresh this section later.';
+  if(results[1]?.status==='rejected')projectList.textContent='Your quotations and projects could not be loaded. Please refresh this section later.';
+  if(results[2]?.status==='rejected'){
     const note=document.getElementById('testimonialMessage');
     if(note)note.textContent='Your testimonials could not be loaded. Please try again later.';
   }

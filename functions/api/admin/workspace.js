@@ -71,6 +71,14 @@ export async function onRequestPut({request,env}){
  if(!user)return json({error:'Administrator access required.'},403);
  let d;try{d=await request.json();}catch{return json({error:'Invalid request.'},400);}
  const kind=String(d.kind||''),spec=TABLES[kind],id=String(d.id||'');
+ if(kind==='enquiry'){
+  const status=String(d.status||'');
+  if(!id||!['new','reviewing','responded','closed'].includes(status))return json({error:'Choose a valid enquiry status.'},400);
+  const row=await env.DB.pool.query('UPDATE enquiries SET status=$1 WHERE id=$2 RETURNING id',[status,id]);
+  if(!row.rowCount)return json({error:'Enquiry not found.'},404);
+  await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,details) VALUES(?,?, 'update','enquiry',?,?::jsonb)").bind(crypto.randomUUID(),user.id,id,JSON.stringify({status})).run();
+  return json({ok:true,id,status});
+ }
  if(!spec||!id)return json({error:'Invalid update.'},400);
  const fields=spec.fields.filter(k=>Object.hasOwn(d,k));
  if(!fields.length)return json({error:'No editable fields supplied.'},400);

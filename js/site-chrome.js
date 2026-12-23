@@ -82,14 +82,27 @@
     .kin-footer-links a:hover,.kin-footer-links a:focus-visible{text-decoration:underline!important}
     .kin-footer-compliance{margin:0!important;color:#d9e5eb!important;font-size:12px!important;line-height:1.6!important}
     .kin-footer-compliance a{color:#fff!important;text-decoration:underline!important}
+    .kin-farming-nav{position:relative;display:inline-flex;align-items:center;font-size:13px;font-weight:800;letter-spacing:1px}
+    .kin-farming-nav summary{list-style:none;cursor:pointer}.kin-farming-nav summary::-webkit-details-marker{display:none}
+    .kin-farming-nav summary:after{content:" ▾";font-size:10px;color:#238fc7}
+    .kin-farming-nav>div{position:absolute;top:calc(100% + 12px);left:-12px;z-index:70;display:grid;min-width:230px;padding:8px;background:#fff;border:1px solid #e2e8e4;box-shadow:0 12px 28px rgba(10,40,55,.18)}
+    .kin-farming-nav>div a{padding:12px;color:#23414c;text-decoration:none!important;font-size:12px;font-weight:700;letter-spacing:0}
+    .kin-farming-nav>div a:hover{background:#edf8fd;color:#17658c}
     .kin-footer-bottom{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff35;color:#d9e5eb;font-size:12px;line-height:1.5}
     @media(max-width:600px){.kin-footer-inner{padding:28px 20px 14px}.kin-footer-links{gap:12px 18px}.kin-footer-links a{font-size:13px!important}}
+    @media(max-width:650px){.kin-farming-nav{position:static}.kin-farming-nav>div{position:fixed;top:125px;left:6%;right:6%;min-width:0;max-height:65vh;overflow:auto}}
   `;
   document.head.append(style);
 
   const install = () => {
     installFooter();
-    const nav = document.querySelector('.nav-links');
+    const nav = document.querySelector('.nav-links, .inner-nav');
+    if (nav?.classList.contains('inner-nav') && !nav.querySelector('.kin-farming-nav')) {
+      const farming = document.createElement('details');
+      farming.className = 'kin-farming-nav';
+      farming.innerHTML = '<summary>FARMING</summary><div><a href="chicken-nesting-houses.html">Chicken &amp; poultry farming</a><a href="livestock-farming.html">Livestock farming</a><a href="fishing-dams.html">Fishing dams &amp; fish farming</a><a href="agricultural-machinery.html">Agricultural machinery</a></div>';
+      nav.insertBefore(farming, nav.querySelector('.login-link') || null);
+    }
     if (nav && ![...document.scripts].some(script => /(?:^|\/)auth-nav\.js(?:\?|$)/.test(script.src))) {
       const script = document.createElement('script');
       script.src = 'js/auth-nav.js';
