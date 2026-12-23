@@ -48,6 +48,19 @@
         // by page-specific markup and the shared header/footer.
         removePublicAccountLinks(nav);
         document.querySelectorAll('footer').forEach(removePublicAccountLinks);
+
+        // The rental requirements form is also an account-aware action.
+        // Use this shared, already-successful session check so the CTA cannot
+        // remain on CREATE CLIENT ACCOUNT for an authenticated visitor.
+        document.querySelectorAll('[data-rental-register]').forEach(link => link.remove());
+        document.querySelectorAll('[data-rental-send]').forEach(button => {
+          button.hidden = false;
+          button.style.display = 'inline-block';
+        });
+        document.querySelectorAll('form.inner-form[data-enquiry-authenticated]').forEach(form => {
+          form.dataset.enquiryAuthenticated = 'true';
+        });
+
         nav?.querySelector('.nav-account')?.remove();
 
         if (nav) {
