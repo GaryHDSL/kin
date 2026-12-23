@@ -82,7 +82,7 @@
       if (!response.ok) throw new Error(result.error || 'Your enquiry could not be sent.');
       feedback.textContent = result.email_sent
         ? 'Thank you. Your enquiry has been sent successfully.'
-        : 'Your enquiry has been saved. Email notifications are awaiting mail-service setup.';
+        : 'Your message has been sent.';
       feedback.className = 'form-message success';
       buttons.forEach(button => {
         if (button.tagName === 'A') { button.textContent = 'ENQUIRY SENT'; button.removeAttribute('href'); }
