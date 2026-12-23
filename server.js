@@ -242,10 +242,10 @@ async function handleStatic(req, res, url) {
           canonicalPath += '?id=' + encodeURIComponent(url.searchParams.get('id'));
         }
         const canonical = '<link rel="canonical" href="https://property.zurilogisticsgroup.co.za' + canonicalPath + '">';
-        if (/<link\\b[^>]*rel=["']canonical["'][^>]*>/i.test(html)) {
-          html = html.replace(/<link\\b[^>]*rel=["']canonical["'][^>]*>/i, canonical);
+        if (/<link\b[^>]*rel=["']canonical["'][^>]*>/i.test(html)) {
+          html = html.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/i, canonical);
         } else {
-          html = html.replace(/<\\/head>/i, canonical + '</head>');
+          html = html.replace(/<\/head>/i, canonical + '</head>');
         }
       }
       data = Buffer.from(html);
