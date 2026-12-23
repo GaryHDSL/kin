@@ -12,11 +12,13 @@ const admin=async(request,env)=>{const u=await currentUser(request,env);return u
 export async function onRequestGet({request,env}){
  const user=await admin(request,env);
  if(!user)return json({error:'Administrator access required.'},403);
- const [pages,services,products,jobs,users,applications,enquiries,quotes,invoices,testimonials,notifications,properties,documents,navigation,media,settings,serviceRequests,marketplaceOpportunities,leadRequests]=await Promise.all([
+ const [pages,services,products,jobs,jobUpdates,jobEvents,users,applications,enquiries,quotes,invoices,testimonials,notifications,properties,documents,navigation,media,settings,serviceRequests,marketplaceOpportunities,leadRequests]=await Promise.all([
   env.DB.prepare('SELECT * FROM content_pages ORDER BY sort_order,slug').all(),
   env.DB.prepare('SELECT * FROM services ORDER BY category,sort_order,title').all(),
   env.DB.prepare('SELECT * FROM products ORDER BY category,title').all(),
-  env.DB.prepare('SELECT j.id,j.title,j.location,j.job_type,j.agreed_amount,j.status,j.assigned_engineer_id,j.created_at,u.full_name AS engineer_name FROM engineering_jobs j LEFT JOIN users u ON u.id=j.assigned_engineer_id ORDER BY j.created_at DESC LIMIT 200').all(),
+  env.DB.prepare('SELECT j.*,u.full_name AS engineer_name,cu.full_name AS creator_name,cu.email AS creator_email FROM engineering_jobs j LEFT JOIN users u ON u.id=j.assigned_engineer_id LEFT JOIN users cu ON cu.id=j.created_by ORDER BY j.created_at DESC LIMIT 200').all(),
+  env.DB.prepare('SELECT p.*,u.full_name AS author_name,u.email AS author_email FROM engineering_job_updates p LEFT JOIN users u ON u.id=p.created_by ORDER BY p.created_at DESC LIMIT 1000').all(),
+  env.DB.prepare('SELECT e.*,u.full_name AS engineer_name,a.full_name AS actor_name FROM job_assignment_events e LEFT JOIN users u ON u.id=e.engineer_id LEFT JOIN users a ON a.id=e.actor_user_id ORDER BY e.created_at DESC LIMIT 1000').all(),
   env.DB.prepare('SELECT id,full_name,email,phone,role,status,created_at FROM users ORDER BY created_at DESC LIMIT 300').all(),
   env.DB.prepare("SELECT a.id,a.agency_name,a.application_status,a.created_at,u.full_name,u.email,u.phone,'agent' AS role FROM agent_applications a JOIN users u ON u.id=a.user_id UNION ALL SELECT a.id,'' AS agency_name,a.application_status,a.created_at,u.full_name,u.email,u.phone,'engineer' AS role FROM engineer_applications a JOIN users u ON u.id=a.user_id ORDER BY created_at DESC").all(),
   env.DB.prepare('SELECT id,property_id,full_name,email,phone,subject,message,status,created_at FROM enquiries ORDER BY created_at DESC LIMIT 200').all(),
@@ -34,7 +36,7 @@ export async function onRequestGet({request,env}){
   env.DB.prepare('SELECT l.*,u.full_name AS account_name FROM lead_requests l JOIN users u ON u.id=l.requested_by ORDER BY l.created_at DESC LIMIT 200').all()
  ]);
  return json({
-  pages:pages.results,services:services.results,products:products.results,jobs:jobs.results,users:users.results,
+  pages:pages.results,services:services.results,products:products.results,jobs:jobs.results,job_updates:jobUpdates.results,job_events:jobEvents.results,users:users.results,
   applications:applications.results,enquiries:enquiries.results,quotations:quotes.results,invoices:invoices.results,
   testimonials:testimonials.results,notifications:notifications.results,properties:properties.results,documents:documents.results,
   navigation:navigation.results,media:media.results,settings:settings.results,service_requests:serviceRequests.results,
