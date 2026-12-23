@@ -120,17 +120,31 @@
     if (!form || !form.querySelector('[name="rental_images"]')) return;
     const send = form.querySelector('[data-rental-send]');
     const register = form.querySelector('[data-rental-register]');
-    try {
-      const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
-      const data = response.ok ? await response.json() : {};
-      const authenticated = Boolean(data.user);
+    const setState = authenticated => {
       form.dataset.enquiryAuthenticated = String(authenticated);
-      if (send) send.hidden = !authenticated;
-      if (register) register.hidden = authenticated;
-    } catch {
-      form.dataset.enquiryAuthenticated = 'false';
-      if (send) send.hidden = true;
-      if (register) register.hidden = false;
+      if (send) {
+        send.hidden = !authenticated;
+        send.style.display = authenticated ? 'inline-block' : 'none';
+      }
+      if (register) {
+        register.hidden = authenticated;
+        register.style.display = authenticated ? 'none' : 'inline-block';
+      }
+    };
+    try {
+      const response = await fetch('/api/auth/me', {
+        method: 'GET',
+        credentials: 'include',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
+      });
+      const data = response.ok ? await response.json() : {};
+      // Support both the direct session response and the common wrapped shape.
+      const authenticated = Boolean(data.user || data.data?.user || data.authenticated === true);
+      setState(authenticated);
+    } catch (error) {
+      console.warn('KIN rental form session check failed.', error);
+      setState(false);
     }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', configureRentalForm, { once: true });
