@@ -35,31 +35,13 @@
       nav.querySelector('.nav-button[href="client-register.html"]')?.remove();
       nav.querySelector('.nav-account')?.remove();
 
-      // Keep public browsing and agent registration available, but do not
-      // show a Sign in link to a user who already has an active session.
+      // Signed-in users should not see public registration or sign-in links.
       nav.querySelectorAll('a').forEach(item => {
         try {
-          if (new URL(item.getAttribute('href'), location.href).pathname.split('/').pop() === 'client-login.html') item.remove();
+          const page = new URL(item.getAttribute('href'), location.href).pathname.split('/').pop();
+          if (page === 'client-login.html' || page === 'agent-register.html') item.remove();
         } catch {}
       });
-      const publicActions = [
-        ['Join as an Agent', 'agent-register.html']
-      ];
-      for (const [label, href] of publicActions) {
-        let action = [...nav.querySelectorAll('a')].find(item => {
-          try { return new URL(item.getAttribute('href'), location.href).pathname.split('/').pop() === href; }
-          catch { return false; }
-        });
-        if (!action) {
-          action = document.createElement('a');
-          action.href = href;
-          nav.append(action);
-        }
-        action.textContent = label;
-        action.classList.toggle('login-link', href === 'client-login.html');
-        action.hidden = false;
-        action.style.removeProperty('display');
-      }
 
       const user = data.user;
       const dashboard = dashboardByRole[user.role] || 'client-dashboard.html';
