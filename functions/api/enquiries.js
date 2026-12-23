@@ -50,7 +50,7 @@ export async function onRequestPost({request,env}) {
   }
   const notification=await sendAdminEmail({
     subject:'New KIN enquiry: '+subject,
-    text:'A new enquiry was submitted on PLACE 2 FIND PROPERTIES.\n\nName: '+name+'\nEmail: '+email+'\nPhone: '+String(data.phone||'')+'\nSubject: '+subject+'\nImages uploaded: '+validImages.length+(validImages.length?' ('+validImages.map(image=>image.fileName).join(', ')+')':'')+'\nEnquiry ID: '+enquiryId+'\n\nMessage:\n'+message,
+    text:'A new enquiry was submitted on PLACE 2 FIND PROPERTIES.\n\nName: '+name+'\nEmail: '+email+'\nPhone: '+String(data.phone||'')+'\nSubject: '+subject+'\nImages uploaded: '+validImages.length+(validImages.length?'\\n'+validImages.map(image=>image.fileName+': '+new URL('/api/enquiry-images?id='+encodeURIComponent(image.id),request.url).toString()).join('\\n'):'')+'\nEnquiry ID: '+enquiryId+'\n\nMessage:\n'+message,
     replyTo:email
   });
   return json({ok:true,email_sent:notification.sent,images_saved:validImages.length},201);
