@@ -166,7 +166,7 @@
       const headerStyle = document.createElement('style');
       headerStyle.dataset.kinHeader = 'true';
       headerStyle.textContent = `
-        header .kin-main-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.5vw,22px);flex-wrap:wrap;font:800 12px/1.35 Arial,Helvetica,sans-serif;letter-spacing:.25px}
+        header .kin-main-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.5vw,22px);flex-wrap:wrap;font:600 14px/1.5 Arial,Helvetica,sans-serif;letter-spacing:0}
         header .kin-main-nav a{color:#173f4d;text-decoration:none;white-space:nowrap}
         header .kin-main-nav a:hover,header .kin-main-nav a:focus-visible{color:#17658c;text-decoration:underline}
         header .kin-main-nav a.login-link{color:#17658c;border:1px solid #9bcfe5;padding:7px 10px}
