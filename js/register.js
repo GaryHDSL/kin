@@ -1,11 +1,15 @@
 const form=document.getElementById('registerForm');
 const message=document.getElementById('message');
 const googleRegister=document.getElementById('googleRegister');
-form.querySelectorAll('input[name="role"]').forEach(input=>input.addEventListener('change',()=>{
-  const role=input.value;
+const agencyInput=form.querySelector('input[name="agency_name"]');
+function syncAccountType(){
+  const role=form.querySelector('input[name="role"]:checked')?.value||'client';
+  if(agencyInput) agencyInput.required=role==='agent';
   googleRegister.href='/api/auth/google?from='+(role==='agent'?'register-agent':'register');
-  googleRegister.textContent=role==='client'?'Continue with Google (Client account)':'Apply with Google ('+('Property Agent')+'; approval required)';
-}));
+  googleRegister.textContent=role==='client'?'Continue with Google (Client account)':'Apply with Google (Property Agent; approval required)';
+}
+form.querySelectorAll('input[name="role"]').forEach(input=>input.addEventListener('change',syncAccountType));
+syncAccountType();
 const pendingRole=new URLSearchParams(location.search).get('pending');
 if(pendingRole){form.hidden=true;message.textContent='Your Google '+pendingRole+' account was created. An administrator must approve it before you can use KIN services.';message.className='form-message success';}
 form.addEventListener('submit',async event=>{
