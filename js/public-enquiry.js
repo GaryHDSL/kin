@@ -31,10 +31,8 @@
     return node;
   };
   const submit = async form => {
-    if (form.dataset.enquiryAuthenticated !== 'true') {
-      window.location.href = 'client-register.html';
-      return;
-    }
+    // Public enquiries are allowed for guests as well as signed-in clients.
+    // The API associates an enquiry with a session when one exists.
     if (form.dataset.enquirySending === 'true') return;
     const hasName = form.querySelector('input[name="full_name"]') ||
       [...form.querySelectorAll('label')].some(label => /^(your name|full name|name)\b/i.test(clean(label.textContent)));
@@ -94,6 +92,7 @@
           phone: phoneField?.value || '',
           subject,
           message,
+          location: locationField?.value || '',
           property_id: new URLSearchParams(location.search).get('id') || null,
           images
         })
@@ -121,16 +120,15 @@
     if (!form || !form.querySelector('[name="rental_images"]')) return;
     const send = form.querySelector('[data-rental-send]');
     const register = form.querySelector('[data-rental-register]');
-    const setState = authenticated => {
-      form.dataset.enquiryAuthenticated = String(authenticated);
+    const setState = () => {
+      // Do not block rental enquiries behind account creation. Guests may
+      // submit; signed-in users are linked automatically by the session API.
+      form.dataset.enquiryAuthenticated = 'true';
       if (send) {
-        send.hidden = !authenticated;
-        send.style.display = authenticated ? 'inline-block' : 'none';
+        send.hidden = false;
+        send.style.display = 'inline-block';
       }
-      if (register) {
-        register.hidden = authenticated;
-        register.style.display = authenticated ? 'none' : 'inline-block';
-      }
+      if (register) register.remove();
     };
     try {
       const response = await fetch('/api/auth/me', {
@@ -139,13 +137,12 @@
         cache: 'no-store',
         headers: { Accept: 'application/json' }
       });
-      const data = response.ok ? await response.json() : {};
-      // Support both the direct session response and the common wrapped shape.
-      const authenticated = Boolean(data.user || data.data?.user || data.authenticated === true);
-      setState(authenticated);
+      // Session lookup is optional; the enquiry endpoint supports guests.
+      if (response.ok) await response.json().catch(() => ({}));
+      setState();
     } catch (error) {
-      console.warn('KIN rental form session check failed.', error);
-      setState(false);
+      console.warn('KIN rental session check unavailable; keeping public form enabled.', error);
+      setState();
     }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', configureRentalForm, { once: true });
