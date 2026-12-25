@@ -3,8 +3,8 @@ const message=document.getElementById('message');
 const googleRegister=document.getElementById('googleRegister');
 form.querySelectorAll('input[name="role"]').forEach(input=>input.addEventListener('change',()=>{
   const role=input.value;
-  googleRegister.href='/api/auth/google?from='+(role==='agent'?'register-agent':role==='engineer'?'register-engineer':'register');
-  googleRegister.textContent=role==='client'?'Continue with Google (Client account)':'Apply with Google ('+(role==='agent'?'Agent':'Engineer')+'; approval required)';
+  googleRegister.href='/api/auth/google?from='+(role==='agent'?'register-agent':'register');
+  googleRegister.textContent=role==='client'?'Continue with Google (Client account)':'Apply with Google ('+('Property Agent')+'; approval required)';
 }));
 const pendingRole=new URLSearchParams(location.search).get('pending');
 if(pendingRole){form.hidden=true;message.textContent='Your Google '+pendingRole+' account was created. An administrator must approve it before you can use KIN services.';message.className='form-message success';}
@@ -19,11 +19,11 @@ form.addEventListener('submit',async event=>{
     if(!response.ok)throw new Error(result.error||'Registration failed. Please try again.');
     if(result.status==='pending'){
       form.hidden=true;
-      message.textContent=data.role==='agent'?'Your agent application has been submitted. An administrator must approve your account before agent dashboard access is enabled.':'Your engineer access request has been submitted. An administrator must approve your account before engineer dashboard access is enabled.';
+      message.textContent='Your Property Agent application has been submitted. An administrator must approve your account before Agent dashboard access is enabled.';
       message.className='form-message success';
       return;
     }
-    const destination=result.user?.role==='admin'?'admin.html':result.user?.role==='agent'?'agent-dashboard.html':result.user?.role==='engineer'?'engineer-dashboard.html':'client-dashboard.html';
+    const destination=result.user?.role==='admin'?'admin.html':result.user?.role==='agent'?'agent-dashboard.html':'client-dashboard.html';
     window.location.replace(destination);
   }catch(error){message.textContent=error.message;message.className='form-message error';}
 });
