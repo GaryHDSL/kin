@@ -47,7 +47,7 @@ export async function onRequestGet({request,env}) {
       if (from === 'admin-login.html') return fail('admin_required');
       const id = crypto.randomUUID();
       const name = String(info.name || email.split('@')[0]).trim();
-      const role = mode === 'register-agent' ? 'agent' : mode === 'register-engineer' ? 'engineer' : 'client';
+      const role = mode === 'register-agent' ? 'agent' : 'client';
       const status = role === 'client' ? 'active' : 'pending';
       // 'google$' is not a valid password hash, so password sign-in stays impossible until a password is set.
       await env.DB.prepare('INSERT INTO users(id,full_name,email,phone,password_hash,role,status) VALUES(?,?,?,\'\',\'google$\',?,?)').bind(id, name, email, role, status).run();
