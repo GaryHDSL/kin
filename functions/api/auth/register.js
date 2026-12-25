@@ -16,7 +16,7 @@ export async function onRequestPost({request,env}) {
   if(name.length<2)return json({error:'Enter your full name.'},400);
   if(!/^\S+@\S+\.\S+$/.test(email))return json({error:'Enter a valid email address.'},400);
   if(password.length<10)return json({error:'Use a password of at least 10 characters.'},400);
-  if(!['client','agent','engineer'].includes(role))return json({error:'Choose one valid account type.'},400);
+  if(!['client','agent'].includes(role))return json({error:'Choose Client or Property Agent.'},400);
   if(role==='agent'&&!agency)return json({error:'Enter your agency or business name.'},400);
   if(agency.length>160)return json({error:'Agency name must be 160 characters or fewer.'},400);
   if(!env.DB)return json({error:'Account service is temporarily unavailable. Please try again later.'},503);
@@ -37,10 +37,6 @@ export async function onRequestPost({request,env}) {
         env.DB.prepare("INSERT INTO agent_applications(id,user_id,agency_name,application_status) VALUES(?,?,?,'pending')")
           .bind(crypto.randomUUID(),id,agency)
       );
-    }
-    if(role==='engineer') {
-      statements.push(env.DB.prepare("INSERT INTO engineer_applications(id,user_id,application_status) VALUES(?,?,'pending')")
-        .bind(crypto.randomUUID(),id));
     }
 
     if(status==='active') {
