@@ -1,10 +1,11 @@
 const api=async(path,method='GET',data)=>{const r=await fetch(path,{method,headers:data?{'content-type':'application/json'}:{},body:data?JSON.stringify(data):undefined});const d=await r.json().catch(()=>({error:'Invalid response'}));if(!r.ok)throw Error(d.error||'Request failed');return d;};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state={},tab='overview';const host=document.getElementById('adminContent'),message=document.getElementById('adminMessage');
+let state={},tab='overview';const normalizeTab=value=>({'content':'pages','content-manager':'pages','website-content':'pages','website-content-manager':'pages','cms':'pages'}[value]||value);const host=document.getElementById('adminContent'),message=document.getElementById('adminMessage');
 const cols={pages:['slug','title','page_type','header_html','body','footer_html','hero_image_url','seo_title','seo_description','status','sort_order'],navigation:['menu_key','label','url','target','parent_id','sort_order','is_active'],media:['title','media_url','alt_text','media_type','page_slug','sort_order','mime_type','storage_provider','storage_key'],services:['category','title','description','image_url','price_from','currency','status','sort_order'],products:['category','sku','title','description','image_url','price','currency','stock_quantity','status']};
 const labels={pages:'Website page',navigation:'Navigation link',media:'Media asset',services:'Service',products:'Farm product or spare part'};
 async function load(){const me=await api('/api/auth/me');if(me.user?.role!=='admin'){location.replace('admin-login.html');return;}document.getElementById('adminIdentity').textContent=me.user.full_name+' · '+me.user.email;state=await api('/api/admin/workspace');render();}
 function render(){
+ tab=normalizeTab(tab);
  const title={overview:'Platform overview',pages:'Website content manager',navigation:'Website navigation manager',media:'Media library',services:'Services catalogue',products:'Farm parts & products',jobs:'Engineering jobs',inprogress:'Jobs in progress',jobreports:'Engineering job reports',marketplace:'Leads & Jobs marketplace',users:'User accounts',documents:'Private documents',applications:'Agent & Engineer applications',enquiries:'Customer enquiries',appointments:'Property viewings',requests:'Client service requests',finance:'Quotes & invoices',testimonials:'Testimonial moderation',notifications:'Notifications',properties:'Property approvals'}[tab];
  const supportedTabs=['overview','pages','navigation','media','services','products','users','applications','enquiries','properties'];
  if(!supportedTabs.includes(tab)){
@@ -84,10 +85,10 @@ function render(){
  document.getElementById('recordCancel')?.addEventListener('click',()=>render());
  document.getElementById('jobForm')?.addEventListener('submit',async e=>{e.preventDefault();try{const form=e.currentTarget,saved=await api('/api/engineer/jobs','POST',Object.fromEntries(new FormData(form)));if(window.KINUpload)await window.KINUpload.attach(form,'engineering_job',saved.id);message.textContent='Engineering job created.';message.className='admin-msg success';await load();}catch(err){message.textContent=err.message;message.className='admin-msg error';}});
 }
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render();}));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=normalizeTab(b.dataset.tab);document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render();}));
 host.addEventListener('click',async e=>{
  const openTab=e.target.closest('[data-open-tab]');
- if(openTab){tab=openTab.dataset.openTab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));render();return;}
+ if(openTab){tab=normalizeTab(openTab.dataset.openTab);document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));render();return;}
  const edit=e.target.closest('button[data-edit]');
  if(edit){const row=(state[tab]||[]).find(x=>x.id===edit.dataset.edit),form=document.getElementById('recordForm');if(!row||!form)return;for(const [k,v] of Object.entries(row)){const input=form.elements.namedItem(k);if(input)input.value=v??'';}form.elements.id.value=row.id;document.getElementById('recordFormTitle').textContent='Edit '+labels[tab];document.getElementById('recordSave').textContent='Save changes';document.getElementById('recordCancel').hidden=false;form.scrollIntoView({behavior:'smooth'});return;}
  const enquiryButton=e.target.closest('button[data-enquiry-update]');
