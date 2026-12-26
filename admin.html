@@ -1,11 +1,123 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Place to Find Properties | Administration</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="portal.css"><style>
-.admin-wrap{max-width:1400px;margin:40px auto;padding:0 22px}.admin-head,.admin-card{background:#fff;border:1px solid #e2e8e4;border-radius:16px;padding:24px;margin-bottom:20px}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.admin-tabs button,.admin-action{border:0;border-radius:8px;padding:10px 14px;background:#e9f1ec;color:#173b27;font-weight:700;cursor:pointer}.admin-tabs button.active,.admin-primary{background:#287344!important;color:white!important}.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.admin-grid label{display:block;font-weight:600;font-size:13px}.admin-grid input,.admin-grid textarea,.admin-grid select{display:block;width:100%;padding:11px;margin-top:6px;border:1px solid #cbd5ce;border-radius:8px}.admin-table{width:100%;border-collapse:collapse}.admin-table th,.admin-table td{padding:11px;border-bottom:1px solid #e7ece8;text-align:left;vertical-align:top}.admin-table-wrap{overflow:auto}.admin-muted{color:#66756b}.admin-msg{margin:12px 0;font-weight:600}.admin-msg.error{color:#a52d2d}.admin-msg.success{color:#287344}
-/* The shared account menu provides the single sign-out action. */
-.dashboard-page #signOutBtn{display:none!important}
-</style></head><body class="dashboard-page"><header class="site-header"><a class="brand" href="index.html"><img class="site-logo" src="assets/logo.png" alt="Place to Find Properties"></a><div class="dash-header-actions"><a class="back-link" href="index.html">Website</a><button id="signOutBtn" class="signout-btn">Sign out</button></div></header>
-<main class="admin-wrap"><section class="admin-head"><div class="section-label">CENTRAL CONTROL</div><h1>Place to Find Properties Administration</h1><p class="admin-muted">Manage website content, users, properties, farming services, products, engineering jobs and customer activity from one workspace.</p><strong id="adminIdentity">Checking administrator session…</strong><div id="adminMessage" class="admin-msg" role="status"></div></section>
-<nav class="admin-tabs" aria-label="Admin sections"><button class="active" data-tab="overview">Overview</button><button data-tab="pages">Website pages</button><button data-tab="navigation">Navigation</button><button data-tab="media">Media library</button><button data-tab="services">Services</button><button data-tab="products">Farm parts & products</button><button data-tab="properties">Property approvals</button><button data-tab="jobs">Engineering jobs</button><button data-tab="inprogress">Jobs in progress</button><button data-tab="jobreports">Job reports</button><button data-tab="marketplace">Leads & Jobs</button><button data-tab="users">Users</button><button data-tab="documents">Documents</button><button data-tab="applications">Agent approvals</button><button data-tab="requests">Client requests</button><button data-tab="enquiries">Enquiries</button><button data-tab="appointments">Appointments</button><button data-tab="finance">Quotes & invoices</button><button data-tab="testimonials">Testimonials</button></nav>
-<section class="admin-card" id="adminContent"><h2>Loading workspace…</h2></section></main>
-<script src="js/file-upload.js" defer></script><script type="module" src="js/admin-workspace.js"></script><script src="js/site-chrome.js" defer></script>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102f3a">
+<title>Administration | Place to Find Properties</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="portal.css">
+<style>
+:root{--admin-ink:#173b46;--admin-muted:#6d7d7d;--admin-line:#e4eae8;--admin-paper:#fff;--admin-bg:#f3f6f5;--admin-green:#287344;--admin-navy:#102f3a}
+body.dashboard-page{background:var(--admin-bg);color:var(--admin-ink)}
+.site-header{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--admin-line);padding:12px clamp(18px,4vw,54px);min-height:74px}
+.site-header .site-logo{height:43px;max-width:190px}
+.admin-header-label{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#7a8985;text-transform:uppercase}
+.dash-header-actions{gap:12px}.dash-header-actions .back-link{padding:10px 14px;border:1px solid var(--admin-line);border-radius:9px;text-decoration:none;color:var(--admin-ink)}
+.admin-wrap{max-width:1600px;margin:0 auto;padding:30px clamp(16px,3vw,42px) 64px}
+.admin-head{position:relative;overflow:hidden;background:linear-gradient(115deg,#102f3a 0%,#1c5360 70%,#287344 100%);color:white;border:0;border-radius:18px;padding:30px 34px;margin-bottom:22px;box-shadow:0 14px 35px #173b4618}
+.admin-head:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff20;border-radius:50%;right:-60px;top:-120px;box-shadow:0 0 0 35px #ffffff09,0 0 0 70px #ffffff06}
+.admin-head .section-label{color:#c3dfd0;font-size:11px;letter-spacing:2px;font-weight:800}
+.admin-head h1{color:white;font-size:clamp(26px,3vw,38px);margin:9px 0 8px;line-height:1.12}
+.admin-head p{color:#d6e4e4;max-width:760px;font-size:14px;line-height:1.7;margin:0 0 16px}
+#adminIdentity{display:inline-flex;align-items:center;gap:8px;color:#fff;background:#ffffff17;border:1px solid #ffffff2b;padding:8px 12px;border-radius:30px;font-size:13px}
+#adminMessage{position:relative;z-index:1;color:#e6f5eb}.admin-msg.error{color:#ffd7d7}
+.admin-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+.admin-tabs{display:flex;flex-direction:column;gap:5px;position:sticky;top:92px;background:#fff;border:1px solid var(--admin-line);border-radius:15px;padding:12px;margin:0;max-height:calc(100vh - 112px);overflow:auto}
+.admin-tabs:before{content:"WORKSPACE";font-size:10px;letter-spacing:1.5px;color:#899690;font-weight:800;padding:9px 11px 7px}
+.admin-tabs button{width:100%;text-align:left;border:0;border-radius:9px;padding:11px 12px;background:transparent;color:#52645f;font-size:13px;font-weight:650;cursor:pointer;transition:background .15s,color .15s}
+.admin-tabs button:hover{background:#f0f5f2;color:var(--admin-green)}
+.admin-tabs button.active{background:#e8f2eb;color:#205e38;box-shadow:inset 3px 0 #287344}
+#adminContent{min-width:0;background:transparent;border:0;padding:0;margin:0;display:grid;gap:16px}
+#adminContent>h2{font-size:24px;color:var(--admin-ink);margin:4px 0 0}
+#adminContent>h3{font-size:17px;color:var(--admin-ink);margin:12px 0 0}
+#adminContent>.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:13px}
+#adminContent .admin-card{background:#fff;border:1px solid var(--admin-line);border-radius:13px;padding:19px;margin:0;box-shadow:0 5px 18px #153b4d08}
+#adminContent .admin-grid>.admin-card{min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px}
+#adminContent .admin-grid>.admin-card strong{font-size:12px;color:#72817b;font-weight:750}
+#adminContent .admin-grid>.admin-card h2{font-size:29px;color:var(--admin-ink);margin:0;line-height:1}
+#adminContent .admin-grid>.admin-card[data-open-tab]{border-top:3px solid var(--admin-green)}
+.admin-action,.admin-tabs button{font-family:inherit}
+.admin-action{border:1px solid #dce7df;border-radius:8px;padding:9px 12px;background:#edf4ef;color:#205d38;font-size:12px;font-weight:750;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.admin-action:hover{filter:brightness(.97)}
+.admin-primary{background:#287344!important;color:#fff!important;border-color:#287344!important}
+#adminContent form.admin-card{padding:22px}
+#adminContent form h3{font-size:17px;margin:0 0 16px}
+.admin-grid label{display:block;font-weight:700;font-size:12px;color:#53665f}
+.admin-grid input,.admin-grid textarea,.admin-grid select,#adminContent select,#adminContent input[type=datetime-local]{display:block;width:100%;min-width:0;padding:10px 11px;margin-top:6px;border:1px solid #d8e2dd;border-radius:8px;background:#fff;color:#263f46;font-family:inherit;font-size:13px}
+.admin-grid textarea{resize:vertical}
+
+.admin-overview-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px}
+.admin-chart-card,.admin-quick-card{min-width:0}
+.admin-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.admin-card-heading h3{font-size:17px;color:var(--admin-ink);margin:0}
+.admin-card-heading .admin-muted{margin:5px 0 0;font-size:11px}
+.admin-chart-key{font-size:10px;font-weight:800;color:#287344;background:#e8f4eb;border-radius:30px;padding:6px 9px;white-space:nowrap}
+.admin-chart{display:grid;gap:13px;margin-top:18px}
+.admin-chart-row{display:grid;grid-template-columns:115px minmax(40px,1fr) 42px;align-items:center;gap:10px;border:0;background:transparent;padding:0;text-align:left;cursor:pointer;color:var(--admin-ink)}
+.admin-chart-label{font-size:12px;font-weight:650;color:#52645f}
+.admin-chart-track{height:13px;background:#edf2f0;border-radius:20px;overflow:hidden}
+.admin-chart-bar{display:block;height:100%;border-radius:20px;min-width:0;transition:width .25s ease}
+.admin-chart-row strong{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.admin-chart-row:hover .admin-chart-label{text-decoration:underline}
+.admin-chart-note{font-size:10px;line-height:1.6;color:#83908b;margin:17px 0 0}
+.admin-stat-card{width:100%;text-align:left;cursor:pointer;color:inherit}
+.admin-stat-link{font-size:10px;color:#287344;font-weight:750}
+.admin-stat-card:hover{border-color:#9abca6!important;transform:translateY(-1px)}
+.admin-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-quick-grid button{min-height:78px;border:1px solid #e2eae5;border-radius:10px;background:#f7faf8;color:#287344;font-size:22px;font-weight:800;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:12px;cursor:pointer;text-align:left}
+.admin-quick-grid button span{font-size:11px;color:#29434a;font-weight:700}
+.admin-quick-grid button:hover{background:#edf5ef;border-color:#b8d2c0}
+
+.admin-table-wrap{overflow:auto;background:#fff;border:1px solid var(--admin-line);border-radius:13px}
+.admin-table{width:100%;border-collapse:collapse;min-width:680px}
+.admin-table th{background:#f5f8f6;color:#63746d;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:800}
+.admin-table th,.admin-table td{padding:13px 14px;border-bottom:1px solid #edf1ef;text-align:left;vertical-align:top;font-size:12px;line-height:1.55}
+.admin-table td strong{color:#203e47;font-size:13px}
+.admin-table td small{display:block;color:#7a8982;margin-top:4px;font-size:11px}
+.admin-table tr:last-child td{border-bottom:0}
+.admin-muted{color:var(--admin-muted);font-size:13px;line-height:1.65}
+#adminContent details{background:#f8faf9;border:1px solid var(--admin-line);border-radius:9px;padding:12px;margin-top:10px}
+#adminContent summary{cursor:pointer;font-weight:750;font-size:12px}
+#adminContent button:focus-visible,#adminContent a:focus-visible,#adminContent select:focus-visible{outline:3px solid #8dbba0;outline-offset:2px}
+#adminContent [hidden]{display:none!important}
+.dashboard-page #signOutBtn{display:inline-flex!important}
+@media(max-width:900px){.admin-layout{grid-template-columns:1fr}.admin-tabs{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.admin-tabs:before{grid-column:1/-1}.admin-tabs button{font-size:12px;padding:10px}.admin-head{padding:25px 22px}}
+@media(max-width:520px){.admin-wrap{padding:18px 12px 44px}.admin-head{border-radius:13px;padding:22px 18px}.admin-tabs{grid-template-columns:1fr 1fr;padding:8px}.admin-tabs button{font-size:11px;padding:9px 8px}.admin-header-label{display:none}.dash-header-actions .back-link{padding:8px 10px}.admin-table{min-width:620px}#adminContent .admin-card{padding:15px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+.admin-tabs{gap:13px}
+.admin-menu-group{display:grid;gap:3px}
+.admin-menu-label{display:block;padding:8px 11px 4px;color:#899690;font-size:10px;line-height:1.3;letter-spacing:1.2px;font-weight:800;text-transform:uppercase}
+.admin-tabs button{font-size:13px;line-height:1.35;padding:10px 12px;min-height:38px}
+.admin-tabs button.active{font-weight:750}
+@media(max-width:900px){.admin-menu-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.admin-menu-label{grid-column:1/-1}.admin-tabs{gap:10px}}
+@media(max-width:520px){.admin-menu-group{grid-template-columns:1fr 1fr}.admin-menu-label{font-size:10px}.admin-tabs button{font-size:12px;min-height:36px}}
+
+</style>
+</head>
+<body class="dashboard-page">
+<header class="site-header">
+<a class="brand" href="index.html" aria-label="Place to Find Properties home"><img class="site-logo" src="assets/logo.png" alt="Place to Find Properties"></a>
+<div class="dash-header-actions"><span class="admin-header-label">Administrator workspace</span><a class="back-link" href="index.html">View website</a><button id="signOutBtn" class="signout-btn" type="button">Sign out</button></div>
+</header>
+<main class="admin-wrap">
+<section class="admin-head">
+<div class="section-label">CENTRAL CONTROL · ADMINISTRATOR</div>
+<h1>Good day, Administrator</h1>
+<p>Manage the property platform, people, listings, customer activity, projects and website operations from one central workspace.</p>
+<strong id="adminIdentity">Checking administrator session…</strong>
+<div id="adminMessage" class="admin-msg" role="status" aria-live="polite"></div>
+</section>
+<div class="admin-layout">
+<nav class="admin-tabs" aria-label="Administrator workspace sections">
+<div class="admin-menu-group"><span class="admin-menu-label">Overview</span><button class="active" data-tab="overview">Dashboard overview</button></div>
+<div class="admin-menu-group"><span class="admin-menu-label">People & property</span><button data-tab="applications">Agent approvals</button><button data-tab="users">Users & access</button><button data-tab="properties">Property approvals</button><button data-tab="enquiries">Customer enquiries</button><button data-tab="appointments">Appointments</button><button data-tab="requests">Client requests</button></div>
+<div class="admin-menu-group"><span class="admin-menu-label">Operations</span><button data-tab="jobs">Engineering jobs</button><button data-tab="inprogress">Jobs in progress</button><button data-tab="jobreports">Job reports</button><button data-tab="marketplace">Leads & Jobs</button><button data-tab="finance">Quotes & invoices</button><button data-tab="documents">Documents</button></div>
+<div class="admin-menu-group"><span class="admin-menu-label">Website management</span><button data-tab="pages">Website pages</button><button data-tab="navigation">Navigation</button><button data-tab="media">Media library</button><button data-tab="services">Services</button><button data-tab="products">Farm parts & products</button><button data-tab="testimonials">Testimonials</button><button data-tab="notifications">Notifications</button></div>
+</nav>
+<section class="admin-card" id="adminContent" aria-live="polite"><h2>Loading administrator workspace…</h2></section>
+</div>
+</main>
+<script src="js/file-upload.js" defer></script>
+<script type="module" src="js/admin-workspace.js"></script>
+<script src="js/site-chrome.js" defer></script>
 </body></html>

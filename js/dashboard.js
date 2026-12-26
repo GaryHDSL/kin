@@ -6,9 +6,17 @@ let user=null;
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>'R'+Number(value||0).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date=value=>value?new Date(value).toLocaleDateString('en-ZA'):'—';
+
+function renderClientActivity(values){
+ const host=document.getElementById('clientActivityChart');if(!host)return;
+ const max=Math.max(1,...values.map(x=>x.value));
+ host.innerHTML=values.map(x=>'<div class="portal-chart-row"><span>'+escapeHtml(x.label)+'</span><div class="portal-chart-track"><i style="width:'+Math.max(x.value?3:0,x.value/max*100)+'%;background:'+x.color+'"></i></div><strong>'+x.value+'</strong></div>').join('');
+}
+
 async function loadEnquiries(){
   const d=await api('/api/enquiries'),rows=d.enquiries||[];
   document.getElementById('statEnquiries').textContent=rows.length;
+  renderClientActivity([{label:'Enquiries',value:rows.length,color:'#17658c'},{label:'Quotations',value:Number(document.getElementById('statQuotes').textContent)||0,color:'#238b75'},{label:'Active projects',value:Number(document.getElementById('statProjects').textContent)||0,color:'#b58a42'}]);
   if(!rows.length){enquiryList.textContent='You have not submitted any enquiries yet.';return;}
   enquiryList.innerHTML=rows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.subject)+'</strong><p>'+escapeHtml(x.message)+'</p><small>'+escapeHtml(x.status)+' · '+escapeHtml(date(x.created_at))+'</small></article>').join('');
 }
@@ -19,6 +27,7 @@ async function loadProjects(){
   const requestRows=requests.requests||[],quoteRows=quotes.quotations||[],invoiceRows=invoices.invoices||[];
   document.getElementById('statProjects').textContent=requestRows.filter(x=>['in_progress','quoted','reviewing'].includes(x.status)).length;
   document.getElementById('statQuotes').textContent=quoteRows.length;
+  renderClientActivity([{label:'Enquiries',value:Number(document.getElementById('statEnquiries').textContent)||0,color:'#17658c'},{label:'Quotations',value:quoteRows.length,color:'#238b75'},{label:'Active projects',value:Number(document.getElementById('statProjects').textContent)||0,color:'#b58a42'}]);
   const parts=[];
   if(requestRows.length){
     parts.push('<h3>Service requests & projects</h3>'+requestRows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.request_type)+'</strong><p>'+escapeHtml(x.description)+'</p><small>Status: '+escapeHtml(x.status)+' · '+escapeHtml(date(x.created_at))+(x.budget?' · Budget: '+money(x.budget):'')+'</small></article>').join(''));
