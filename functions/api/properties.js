@@ -68,7 +68,7 @@ export async function onRequestPut({request,env}) {
     return json({ok:true,id,status:'pending'});
   }
   const decision=String(data.status||'');if(!['published','archived'].includes(decision))return json({error:'Choose approve or reject.'},400);
-  const row=await env.DB.prepare("UPDATE properties SET status=?,updated_at=now() WHERE id=? AND status='pending' RETURNING owner_id,title").bind(decision,id).first();
+  const row=await env.DB.prepare("UPDATE properties SET status=?,updated_at=now() WHERE id=? AND status IN ('pending','draft','archived') RETURNING owner_id,title").bind(decision,id).first();
   if(!row)return json({error:'Pending property not found.'},404);
   await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),actor.id,decision==='published'?'approve':'reject','property',id).run();
   return json({ok:true,status:decision});
