@@ -13,6 +13,12 @@ test('engineers cannot publish company opportunities',async()=>{
  const user={id:'eng-1',full_name:'Engineer',email:'eng@example.com',role:'engineer',status:'active'};
  const response=await onRequestPost({request:request({action:'opportunity',title:'Project',industry:'Construction',description:'A sufficiently detailed description.',location:'Cape Town'}),env:envFor(user)});assert.equal(response.status,403);
 });
+test('active clients can apply for approved marketplace jobs',async()=>{
+ const user={id:'client-1',full_name:'Client',email:'client@example.com',role:'client',status:'active'};
+ const DB={prepare(sql){return {bind(){return {first:async()=>sql.includes('FROM sessions')?user:sql.includes('FROM marketplace_opportunities')?{id:'opp-1',posted_by:'employer-1'}:null,run:async()=>({success:true})};}};}};
+ const response=await onRequestPost({request:request({action:'apply',opportunity_id:'opp-1',message:'I have the relevant experience for this role.'}),env:{DB}});
+ assert.equal(response.status,201);
+});
 test('only administrators can approve a marketplace opportunity',async()=>{
  const user={id:'client-1',full_name:'Client',email:'client@example.com',role:'client',status:'active'};
  const response=await onRequestPatch({request:patchRequest({id:'opp-1',kind:'opportunity',status:'approved'}),env:envFor(user)});assert.equal(response.status,403);
