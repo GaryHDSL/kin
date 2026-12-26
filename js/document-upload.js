@@ -11,9 +11,9 @@ async function loadDocs(){
   if(!r.ok)throw Error(d.error||'Could not load documents');
   const docs=d.documents||[];
   const needed=required[user?.role]||[];
-  const uploaded=new Set(docs.map(x=>x.purpose));
+  const uploaded=new Set(docs.filter(x=>Boolean(x.linked_to_account)).map(x=>x.purpose));
   const progress=needed.map(key=>(uploaded.has(key)?'✓ ':'○ ')+labels[key]).join(' · ');
-  list.innerHTML=(docs.length?docs.map(x=>'<p><a href="/api/documents?download='+encodeURIComponent(x.id)+'">'+esc(x.title)+'</a> <small>· '+esc(x.file_name)+' · '+esc(labels[x.purpose]||x.purpose)+' · '+Math.ceil(Number(x.file_size||0)/1024)+' KB</small></p>').join(''):'<p class="muted">No documents uploaded yet.</p>')+(needed.length?'<p class="muted"><strong>Verification checklist:</strong> '+esc(progress)+'</p>':'');
+  list.innerHTML=(docs.length?docs.map(x=>'<p><a href="/api/documents?download='+encodeURIComponent(x.id)+'">'+esc(x.title)+'</a> <small>· '+esc(x.file_name)+' · '+esc(labels[x.purpose]||x.purpose)+' · '+Math.ceil(Number(x.file_size||0)/1024)+' KB · '+(x.linked_to_account?'linked to account':'waiting for secure account link')+'</small></p>').join(''):'<p class="muted">No documents uploaded yet.</p>')+(needed.length?'<p class="muted"><strong>Verification checklist:</strong> '+esc(progress)+'</p>':'');
  }catch(error){list.textContent=error.message;}
 }
 document.getElementById('documentsForm')?.addEventListener('kin:files-uploaded',event=>{
