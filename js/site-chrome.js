@@ -107,6 +107,13 @@
       ['SIGN IN', 'client-login.html'],
       ['CREATE ACCOUNT', 'client-register.html']
     ];
+    const firstBreak = document.createElement('span');
+    firstBreak.className = 'kin-nav-break';
+    firstBreak.setAttribute('aria-hidden', 'true');
+    const secondBreak = document.createElement('span');
+    secondBreak.className = 'kin-nav-break';
+    secondBreak.setAttribute('aria-hidden', 'true');
+
     for (const [label, href] of required) {
       let link = [...nav.querySelectorAll('a')].find(item => {
         try { return new URL(item.getAttribute('href'), location.href).pathname.split('/').pop() === href; }
@@ -123,6 +130,7 @@
       });
       link.textContent = label;
       link.classList.toggle('login-link', href === 'client-login.html');
+      if (href === 'sell.html') link.after(firstBreak);
     }
 
     nav.querySelectorAll('a[href="client-register.html"]').forEach(link => link.remove());
@@ -147,6 +155,13 @@
       ['Fishing dams & fish farming','fishing-dams.html'],
       ['Agricultural machinery','agricultural-machinery.html']
     ].map(([label,href])=>{const link=document.createElement('a');link.href=href;link.textContent=label;return link;}));
+    const aboutLink = nav.querySelector('a[href="about.html"]');
+    if (aboutLink) {
+      farming.after(secondBreak);
+      secondBreak.after(aboutLink);
+      const contactLink = nav.querySelector('a[href="contact.html"]');
+      if (contactLink) aboutLink.after(contactLink);
+    }
 
     let toggle = header.querySelector('.kin-menu-toggle, .mobile-menu, .menu-toggle');
     header.querySelectorAll('.kin-menu-toggle, .mobile-menu, .menu-toggle').forEach(item => { if (item !== toggle) item.remove(); });
@@ -173,6 +188,8 @@
       headerStyle.dataset.kinHeader = 'true';
       headerStyle.textContent = `
         header .kin-main-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.5vw,22px);flex-wrap:wrap;font:700 14px/1.5 Manrope,'DM Sans',Arial,Helvetica,sans-serif;letter-spacing:.25px}
+        header .kin-main-nav .kin-nav-break{display:block;flex:0 0 100%;height:0;min-height:0;margin:0;padding:0}
+        @media(max-width:900px){header .kin-main-nav .kin-nav-break{display:none}}
         header .kin-main-nav a,header .kin-farming-menu>summary{color:#173f4d;text-decoration:none;font-weight:700;white-space:nowrap}
         header .kin-main-nav a:hover,header .kin-main-nav a:focus-visible{color:#17658c;text-decoration:underline}
         header .kin-main-nav a.login-link{color:#17658c;border:1px solid #9bcfe5;padding:7px 10px;border-radius:4px}\n        header .kin-main-nav a[href="client-register.html"]{color:#fff;background:#17658c;padding:8px 12px;border-radius:4px}
