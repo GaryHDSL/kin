@@ -97,10 +97,8 @@
       ['Buy a property', 'properties-sale.html'],
       ['Rent a property', 'properties-rent.html'],
       ['Sell your property', 'sell.html'],
-      ['Join as an Agent', 'agent-register.html'],
       ['About', 'about.html'],
-      ['Contact & support', 'contact.html'],
-      ['Sign in', 'client-login.html']
+      ['Contact & support', 'contact.html']
     ];
     for (const [label, href] of required) {
       let link = [...nav.querySelectorAll('a')].find(item => {
