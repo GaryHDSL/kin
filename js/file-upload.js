@@ -4,7 +4,7 @@
   const extMime={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
   const states=new WeakMap();
   const style=document.createElement('style');
-  style.textContent='.kin-upload{margin:12px 0;padding:12px;border:1px dashed #aab9ae;border-radius:10px;background:#f8fbf9}.kin-upload-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.kin-upload-button{border:1px solid #287344;border-radius:8px;padding:10px 14px;background:#fff;color:#205638;font:inherit;font-weight:700;cursor:pointer;min-height:44px}.kin-upload-button:focus-visible,.kin-upload-remove:focus-visible{outline:3px solid #e39a26;outline-offset:2px}.kin-upload-status{font-size:13px;color:#53645a}.kin-upload-error{color:#a12626!important}.kin-upload-list{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}.kin-upload-item{display:flex;gap:10px;align-items:center;min-width:0;padding:8px;background:#fff;border:1px solid #e1e8e3;border-radius:8px}.kin-upload-preview{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:6px;background:#edf2ee}.kin-upload-fileicon{display:grid;place-items:center;width:54px;height:54px;flex:0 0 54px;border-radius:6px;background:#edf2ee;color:#315267;font-weight:800}.kin-upload-info{flex:1;min-width:0;font-size:13px}.kin-upload-name{overflow-wrap:anywhere;font-weight:700}.kin-upload-meta{color:#66756b;margin-top:2px}.kin-upload-remove{min-width:40px;min-height:40px;border:0;border-radius:8px;background:#f6eeee;color:#8d2929;font-size:20px;cursor:pointer}@media(max-width:520px){.kin-upload{padding:9px}.kin-upload-button{width:100%}.kin-upload-item{align-items:flex-start}.kin-upload-remove{margin-left:auto}}';
+  style.textContent='.kin-upload{margin:12px 0;padding:12px;border:1px dashed #aab9ae;border-radius:10px;background:#f8fbf9}.kin-upload-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.kin-upload-button{border:1px solid #287344;border-radius:8px;padding:10px 14px;background:#fff;color:#205638;font:inherit;font-weight:700;cursor:pointer;min-height:44px}.kin-upload-button:focus-visible,.kin-upload-remove:focus-visible{outline:3px solid #e39a26;outline-offset:2px}.kin-upload-status{font-size:13px;color:#53645a}.kin-upload-error{color:#a12626!important}.kin-upload-assets-title{margin:12px 0 0;color:#205638;font-size:13px;font-weight:800}.kin-upload-list{display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none}.kin-upload-item{display:flex;gap:10px;align-items:center;min-width:0;padding:8px;background:#fff;border:1px solid #e1e8e3;border-radius:8px}.kin-upload-preview{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:6px;background:#edf2ee}.kin-upload-fileicon{display:grid;place-items:center;width:54px;height:54px;flex:0 0 54px;border-radius:6px;background:#edf2ee;color:#315267;font-weight:800}.kin-upload-info{flex:1;min-width:0;font-size:13px}.kin-upload-name{overflow-wrap:anywhere;font-weight:700}.kin-upload-meta{color:#66756b;margin-top:2px}.kin-upload-remove{min-width:40px;min-height:40px;border:0;border-radius:8px;background:#f6eeee;color:#8d2929;font-size:20px;cursor:pointer}@media(max-width:520px){.kin-upload{padding:9px}.kin-upload-button{width:100%}.kin-upload-item{align-items:flex-start}.kin-upload-remove{margin-left:auto}}';
   document.head.append(style);
 
   const getMime=file=>file.type||extMime[file.name.split('.').pop().toLowerCase()]||'';
@@ -13,7 +13,7 @@
   function render(state){
     state.urls.forEach(url=>URL.revokeObjectURL(url));state.urls=[];
     state.list.replaceChildren();
-    state.files.forEach((file,index)=>{
+    [...state.files.map((file,index)=>({file,index,uploaded:false})),...state.assets.map(asset=>({file:asset.file,asset,uploaded:true}))].forEach(entry=>{\n      const {file,index,asset,uploaded}=entry;
       const item=document.createElement('li');item.className='kin-upload-item';
       if(getMime(file).startsWith('image/')){const img=document.createElement('img');img.className='kin-upload-preview';img.alt='Preview of '+file.name;img.src=URL.createObjectURL(file);state.urls.push(img.src);item.append(img);}
       else{const icon=document.createElement('span');icon.className='kin-upload-fileicon';icon.textContent=file.type==='application/pdf'?'PDF':'FILE';item.append(icon);}
@@ -35,7 +35,7 @@
     const message=document.createElement('span');message.className='kin-upload-status';message.setAttribute('role','status');message.setAttribute('aria-live','polite');
     const list=document.createElement('ul');list.className='kin-upload-list';
     controls.append(button,retry,input,message);box.append(controls,list);const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');if(submitButton)form.insertBefore(box,submitButton);else form.append(box);
-    const state={form,box,button,retry,input,status:message,list,files:[],ids:[],busy:false,bypass:false,urls:[],pendingTarget:null};states.set(form,state);
+    const state={form,box,button,retry,input,status:message,list,files:[],assets:[],ids:[],busy:false,bypass:false,urls:[],pendingTarget:null};states.set(form,state);
     button.addEventListener('click',()=>{if(!state.busy)input.click();});
     retry.addEventListener('click',()=>{if(state.pendingTarget){const ids=state.ids.slice();attach(form,state.pendingTarget.type,state.pendingTarget.id).then(()=>form.dispatchEvent(new CustomEvent('kin:files-uploaded',{detail:{ids}}))).catch(error=>status(state,error.message,true));}});
     input.addEventListener('change',()=>{
@@ -46,7 +46,7 @@
       for(const file of chosen){const mime=getMime(file);if(!allowed.has(mime)){status(state,file.name+': upload a PDF, JPG, PNG, WebP, GIF or DOCX file.',true);input.value='';return;}if(file.size>maxSize){status(state,file.name+': file is larger than the 5 MB limit.',true);input.value='';return;}}
       state.files=all;input.value='';render(state);status(state,state.files.length+' file(s) selected. Submit this form to upload.');
     });
-    form.addEventListener('reset',()=>{setTimeout(()=>{state.files=[];state.ids=[];state.pendingTarget=null;state.retry.hidden=true;state.busy=false;state.bypass=false;button.disabled=false;render(state);status(state,'Choose up to '+maxFiles+' files, '+(maxSize/1024/1024)+' MB each.');},0);});
+    form.addEventListener('reset',()=>{setTimeout(()=>{state.files=[];state.assets=[];state.ids=[];state.pendingTarget=null;state.retry.hidden=true;state.busy=false;state.bypass=false;button.disabled=false;render(state);status(state,'Choose up to '+maxFiles+' files, '+(maxSize/1024/1024)+' MB each.');},0);});
     form.addEventListener('submit',event=>{
       if(state.bypass){state.bypass=false;return;}if(!state.files.length)return;
       event.preventDefault();event.stopImmediatePropagation();
@@ -73,7 +73,7 @@
       try{
         const base64=await readBase64(file);
         const uploaded=await xhrUpload({title:title?(pending.length===1?title:title+' - '+file.name):file.name,file_name:file.name,mime_type:getMime(file),file_base64:base64,purpose},progress=>status(state,'Uploading '+file.name+' ('+(i+1)+'/'+pending.length+') — '+progress+'%'));
-        if(!uploaded.id)throw new Error('Server did not return a file reference.');state.ids.push(uploaded.id);
+        if(!uploaded.id)throw new Error('Server did not return a file reference.');state.ids.push(uploaded.id);state.assets.push({file,id:uploaded.id});
       }catch(error){state.files=[...pending.slice(i),...state.files];render(state);throw new Error(file.name+': '+error.message);}
     }
     const uploadedIds=state.ids.slice();render(state);status(state,state.ids.length+' file(s) uploaded securely. Saving form...');
