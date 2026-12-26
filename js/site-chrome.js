@@ -92,6 +92,20 @@
       header.append(nav);
     }
     nav.classList.add('kin-main-nav');
+    // Keep client-dashboard actions inside the same responsive menu.
+    if (document.body.classList.contains('dashboard-page')) {
+      const actions = header.querySelector('.dash-header-actions');
+      if (actions) {
+        for (const [label, href] of [['LEADS & JOBS', 'leads-jobs.html'], ['WEBSITE', 'index.html']]) {
+          const link = document.createElement('a');
+          link.href = href;
+          link.textContent = label;
+          link.dataset.dashboardAction = 'true';
+          nav.append(link);
+        }
+        actions.remove();
+      }
+    }
     // Rebuild the menu from one canonical list so legacy page links cannot duplicate it.
     nav.replaceChildren();
 
