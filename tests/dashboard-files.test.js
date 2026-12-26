@@ -13,8 +13,13 @@ const png=()=>Buffer.from([137,80,78,71,13,10,26,10,0,0,0,0]);
 function fakeDb({recordOwner=user.id,documentOwner=user.id}={}){
  const state={inserted:[],linked:[],propertyImages:0,propertyUpdates:0,connects:0};
  const DB={
-  prepare(sql){return {bind(...params){return {first:async()=>sql.includes('sessions')?user:sql.includes('FROM users')?{id:recordOwner}:sql.includes('FROM properties')?{owner_id:recordOwner}:null,all:async()=>({results:[]}),run:async()=>({success:true})};}};},
-  pool:{async query(sql,params=[]){if(sql.includes('SELECT id,user_id,file_name'))return {rows:params[0].map(id=>({id,user_id:documentOwner,file_name:id+'.png',mime_type:'image/png',file_size:12}))};state.inserted.push({sql,params});return {rows:[],rowCount:1};},async connect(){state.connects++;return {async query(sql,params=[]){if(sql.startsWith('INSERT INTO document_links'))state.linked.push(params);if(sql.startsWith('INSERT INTO property_images'))state.propertyImages++;if(sql.startsWith('UPDATE properties'))state.propertyUpdates++;return {rows:[{n:0}],rowCount:1};},release(){}};}}
+  prepare(sql){
+   const statement={sql,params:[],first:async()=>sql.includes('sessions')?user:sql.includes('FROM users')?{id:recordOwner}:sql.includes('FROM properties')?{owner_id:recordOwner}:null,
+    all:async()=>sql.includes('FROM documents WHERE id IN')?{results:statement.params.map(id=>({id,user_id:documentOwner,file_name:id+'.png',mime_type:'image/png',file_size:12,purpose:'property'}))}:{results:[]},
+    run:async()=>{if(sql.startsWith('INSERT INTO documents'))state.inserted.push({sql,params:statement.params});return {success:true};}};
+   return {bind(...params){statement.params=params;return statement;}};
+  },
+  async batch(statements){for(const statement of statements){if(statement.sql.startsWith('INSERT INTO document_links'))state.linked.push(statement.params);if(statement.sql.startsWith('INSERT INTO property_images'))state.propertyImages++;if(statement.sql.startsWith('UPDATE properties'))state.propertyUpdates++;}}
  };
  return {DB,state};
 }
@@ -26,7 +31,7 @@ test('all static dashboard forms load the shared uploader; admin dynamic edit fo
  }
  const uploader=await fs.readFile(path.join(root,'js/file-upload.js'),'utf8');
  assert.match(uploader,/input\.multiple=true/);assert.match(uploader,/MutationObserver/);assert.match(uploader,/KINUpload=\{attach,bind\}/);
- for(const [page,count] of [['client-dashboard.html',4],['agent-dashboard.html',2],['engineer-dashboard.html',2]]){
+ for(const [page,count] of [['client-dashboard.html',4],['agent-dashboard.html',2],['engineer-dashboard.html',3]]){
   const html=await fs.readFile(path.join(root,page),'utf8');
   assert.equal((html.match(/<form\b/g)||[]).length,count,page+' form count');
  }
