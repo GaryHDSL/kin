@@ -26,7 +26,7 @@ test('all static dashboard forms load the shared uploader; admin dynamic edit fo
  }
  const uploader=await fs.readFile(path.join(root,'js/file-upload.js'),'utf8');
  assert.match(uploader,/input\.multiple=true/);assert.match(uploader,/MutationObserver/);assert.match(uploader,/KINUpload=\{attach,bind\}/);
- for(const [page,count] of [['client-dashboard.html',5],['agent-dashboard.html',2],['engineer-dashboard.html',2]]){
+ for(const [page,count] of [['client-dashboard.html',4],['agent-dashboard.html',2],['engineer-dashboard.html',2]]){
   const html=await fs.readFile(path.join(root,page),'utf8');
   assert.equal((html.match(/<form\b/g)||[]).length,count,page+' form count');
  }
@@ -65,14 +65,14 @@ test('attachment references are linked to the requested property record',async()
 
 test('dashboard form handlers map uploaded files to their saved records',async()=>{
  const checks=[
-  ['js/dashboard.js',"attach(form,'service_request',saved.id)","attach(testimonialForm,'testimonial',saved.id)","attach(roleRequestForm,'user',user.id)"],
+  ['js/dashboard.js',"attach(form,'service_request',saved.id)","attach(testimonialForm,'testimonial',saved.id)","attach(jobApplicationForm,'opportunity_application',saved.id)"],
   ['js/agent-dashboard.js',"attach(form,'property',saved.id)"],
   ['js/engineer-dashboard.js',"attach(quoteForm,'quotation',result.id||id)","attach(invoiceForm,'invoice',result.id)"],
   ['js/admin-workspace.js',"attach(form,entity,saved.id||d.id)","attach(form,'engineering_job',saved.id)"]
  ];
  for(const [file,...mappings] of checks){const source=await fs.readFile(path.join(root,file),'utf8');for(const mapping of mappings)assert.ok(source.includes(mapping),file+': '+mapping);}
  const client=await fs.readFile(path.join(root,'client-dashboard.html'),'utf8');
- for(const formId of ['kinAssistantForm','documentsForm','requestForm','testimonialForm','roleRequestForm'])assert.ok(client.includes('id="'+formId+'"'));
+ for(const formId of ['kinAssistantForm','jobApplicationForm','requestForm','testimonialForm'])assert.ok(client.includes('id="'+formId+'"'));
 });
 
 test('users cannot attach another account’s documents',async()=>{
