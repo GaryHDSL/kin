@@ -9,8 +9,8 @@ export async function onRequestPost({request,env}){
   const user=await currentUser(request,env);
   if(!user)return json({error:'Please sign in to use the PLACE 2 FIND PROPERTIES assistant.'},401);
 
-  const apiKey=String(process.env.OPENAI_API_KEY||env.OPENAI_API_KEY||'').trim();
-  if(!apiKey)return json({error:'The PLACE 2 FIND PROPERTIES assistant is not activated yet. Add OPENAI_API_KEY to the KIN Railway service Variables and redeploy.'},503);
+  const apiKey=String(env.OPENAI_API_KEY||'').trim();
+  if(!apiKey)return json({error:'The assistant is not configured yet. Add OPENAI_API_KEY as an encrypted secret in Cloudflare Pages → KIN → Settings → Variables and Secrets, then redeploy.'},503);
 
   let d;
   try { d=await request.json(); } catch { return json({error:'Invalid request.'},400); }
@@ -38,7 +38,7 @@ export async function onRequestPost({request,env}){
   const response=await fetch('https://api.openai.com/v1/responses',{
    method:'POST',
    headers:{authorization:'Bearer '+apiKey,'content-type':'application/json'},
-   body:JSON.stringify({model:process.env.OPENAI_MODEL||env.OPENAI_MODEL||'gpt-4.1-mini',instructions,input:[...prior,{role:'user',content:message}],max_output_tokens:600})
+   body:JSON.stringify({model:env.OPENAI_MODEL||'gpt-4.1-mini',instructions,input:[...prior,{role:'user',content:message}],max_output_tokens:600})
   });
   const result=await response.json();
   if(!response.ok) {
