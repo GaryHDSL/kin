@@ -23,10 +23,17 @@ agentEnquiries?.addEventListener('click',async event=>{
 });
 agentAppointments?.addEventListener('click',async event=>{const button=event.target.closest('[data-agent-appointment-save]');if(!button)return;const id=button.dataset.agentAppointmentSave,status=agentAppointments.querySelector('[data-agent-appointment-status="'+id+'"]').value;button.disabled=true;try{await api('/api/agent/appointments','PATCH',{id,status});document.getElementById('agentAppointmentsMessage').textContent='Viewing updated.';await loadAgentAppointments();}catch(error){document.getElementById('agentAppointmentsMessage').textContent=error.message;button.disabled=false;}});
 agentEnquiries?.addEventListener('submit',async event=>{const form=event.target.closest('form[data-viewing-enquiry]');if(!form)return;event.preventDefault();const data=Object.fromEntries(new FormData(form));try{await api('/api/agent/appointments','POST',{enquiry_id:form.dataset.viewingEnquiry,...data});document.getElementById('agentAppointmentsMessage').textContent='Viewing scheduled.';form.reset();await loadAgentAppointments();}catch(error){document.getElementById('agentAppointmentsMessage').textContent=error.message;}});
+function renderAgentActivity(rows){
+ const host=document.getElementById('agentActivityChart');if(!host)return;
+ const values=[{label:'All listings',value:rows.length,color:'#17658c'},{label:'Under review',value:rows.filter(x=>x.status==='pending').length,color:'#c28b35'},{label:'Published',value:rows.filter(x=>x.status==='published').length,color:'#238b75'},{label:'Other status',value:rows.filter(x=>!['pending','published'].includes(x.status)).length,color:'#718096'}];
+ const max=Math.max(1,...values.map(x=>x.value));
+ host.innerHTML=values.map(x=>'<div class="portal-chart-row"><span>'+escapeHtml(x.label)+'</span><div class="portal-chart-track"><i style="width:'+Math.max(x.value?3:0,x.value/max*100)+'%;background:'+x.color+'"></i></div><strong>'+x.value+'</strong></div>').join('');
+}
 function renderListings(rows){
   document.getElementById('totalCount').textContent=rows.length;
   document.getElementById('reviewCount').textContent=rows.filter(x=>x.status==='pending').length;
   document.getElementById('publishedCount').textContent=rows.filter(x=>x.status==='published').length;
+  renderAgentActivity(rows);
   if(!rows.length){list.textContent='You have not submitted any properties yet.';return;}
   list.innerHTML=rows.map(p=>'<article class="record-item"><strong>'+escapeHtml(p.title)+'</strong><p>'+escapeHtml(p.suburb)+', '+escapeHtml(p.city)+' ? '+money(p.price)+'</p><small>Status: '+escapeHtml(p.status)+'</small><p><button type="button" data-edit-property="'+escapeHtml(p.id)+'">Edit listing</button></p></article>').join('');
 }
