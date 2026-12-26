@@ -62,13 +62,13 @@ export async function onRequestPut({request,env}) {
   if(actor.role==='agent'){
     const title=String(data.title||'').trim(),listingType=String(data.listing_type||''),description=String(data.description||'').trim(),suburb=String(data.suburb||'').trim(),city=String(data.city||'').trim(),price=Number(data.price);
     if(title.length<5||title.length>160||!['sale','rent'].includes(listingType)||!Number.isFinite(price)||price<=0||!suburb||!city||description.length<20)return json({error:'Complete the title, listing type, positive price, suburb, city and a description of at least 20 characters.'},400);
-    const row=await env.DB.prepare("UPDATE properties SET title=?,description=?,listing_type=?,property_type=?,price=?,address=?,suburb=?,city=?,bedrooms=?,bathrooms=?,features=?,status='pending',updated_at=now() WHERE id=? AND owner_id=? RETURNING id").bind(title,description,listingType,String(data.property_type||'house'),price,String(data.address||''),suburb,city,Math.max(0,Number(data.bedrooms)||0),Math.max(0,Number(data.bathrooms)||0),String(data.features||''),id,actor.id).first();
+    const row=await env.DB.prepare("UPDATE properties SET title=?,description=?,listing_type=?,property_type=?,price=?,address=?,suburb=?,city=?,bedrooms=?,bathrooms=?,features=?,status='pending',updated_at=CURRENT_TIMESTAMP WHERE id=? AND owner_id=? RETURNING id").bind(title,description,listingType,String(data.property_type||'house'),price,String(data.address||''),suburb,city,Math.max(0,Number(data.bedrooms)||0),Math.max(0,Number(data.bathrooms)||0),String(data.features||''),id,actor.id).first();
     if(!row)return json({error:'Property not found.'},404);
     await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),actor.id,'update','property',id).run();
     return json({ok:true,id,status:'pending'});
   }
   const decision=String(data.status||'');if(!['published','archived'].includes(decision))return json({error:'Choose approve or reject.'},400);
-  const row=await env.DB.prepare("UPDATE properties SET status=?,updated_at=now() WHERE id=? AND status IN ('pending','draft','archived') RETURNING owner_id,title").bind(decision,id).first();
+  const row=await env.DB.prepare("UPDATE properties SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status IN ('pending','draft','archived') RETURNING owner_id,title").bind(decision,id).first();
   if(!row)return json({error:'Pending property not found.'},404);
   await env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),actor.id,decision==='published'?'approve':'reject','property',id).run();
   return json({ok:true,status:decision});
