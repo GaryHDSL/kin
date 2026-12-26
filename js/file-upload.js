@@ -13,7 +13,8 @@
   function render(state){
     state.urls.forEach(url=>URL.revokeObjectURL(url));state.urls=[];
     state.list.replaceChildren();
-    [...state.files.map((file,index)=>({file,index,uploaded:false})),...state.assets.map(asset=>({file:asset.file,asset,uploaded:true}))].forEach(entry=>{\n      const {file,index,asset,uploaded}=entry;
+    [...state.files.map((file,index)=>({file,index,uploaded:false})),...state.assets.map(asset=>({file:asset.file,asset,uploaded:true}))].forEach(entry=>{
+      const {file,index,asset,uploaded}=entry;
       const item=document.createElement('li');item.className='kin-upload-item';
       if(getMime(file).startsWith('image/')){const img=document.createElement('img');img.className='kin-upload-preview';img.alt='Preview of '+file.name;img.src=URL.createObjectURL(file);state.urls.push(img.src);item.append(img);}
       else{const icon=document.createElement('span');icon.className='kin-upload-fileicon';icon.textContent=file.type==='application/pdf'?'PDF':'FILE';item.append(icon);}
