@@ -11,10 +11,15 @@ const user={id:'user-1',full_name:'Test User',email:'test@example.com',role:'cli
 const sessionRequest=(body,cookie='kin_session=test-token')=>new Request('http://localhost/api/test',{method:'POST',headers:{cookie,'content-type':'application/json'},body:JSON.stringify(body)});
 const png=()=>Buffer.from([137,80,78,71,13,10,26,10,0,0,0,0]);
 function fakeDb({recordOwner=user.id,documentOwner=user.id}={}){
- const state={inserted:[],linked:[],propertyImages:0,propertyUpdates:0,connects:0};
+ const state={inserted:[],linked:[],propertyUpdates:[],connects:0};
  const DB={
-  prepare(sql){return {bind(...params){return {first:async()=>sql.includes('sessions')?user:sql.includes('FROM users')?{id:recordOwner}:sql.includes('FROM properties')?{owner_id:recordOwner}:null,all:async()=>({results:[]}),run:async()=>({success:true})};}};},
-  pool:{async query(sql,params=[]){if(sql.includes('SELECT id,user_id,file_name'))return {rows:params[0].map(id=>({id,user_id:documentOwner,file_name:id+'.png',mime_type:'image/png',file_size:12}))};state.inserted.push({sql,params});return {rows:[],rowCount:1};},async connect(){state.connects++;return {async query(sql,params=[]){if(sql.startsWith('INSERT INTO document_links'))state.linked.push(params);if(sql.startsWith('INSERT INTO property_images'))state.propertyImages++;if(sql.startsWith('UPDATE properties'))state.propertyUpdates++;return {rows:[{n:0}],rowCount:1};},release(){}};}}
+  prepare(sql){
+   const statement={sql,params:[],first:async()=>sql.includes('sessions')?user:sql.includes('FROM users')?{id:recordOwner}:sql.includes('FROM properties')?{owner_id:recordOwner}:null,
+    all:async()=>sql.includes('FROM documents WHERE id IN')?{results:statement.params.map(id=>({id,user_id:documentOwner,file_name:id+'.png',mime_type:'image/png',file_size:12,purpose:'property'}))}:{results:[]},
+    run:async()=>{if(sql.startsWith('INSERT INTO documents'))state.inserted.push({sql,params:statement.params});return {success:true};}};
+   return {bind(...params){statement.params=params;return statement;}};
+  },
+  async batch(statements){for(const statement of statements){if(statement.sql.startsWith('INSERT INTO document_links'))state.linked.push({sql:statement.sql,params:statement.params});if(statement.sql.startsWith('UPDATE properties'))state.propertyUpdates.push({sql:statement.sql,params:statement.params});}}
  };
  return {DB,state};
 }
@@ -26,7 +31,7 @@ test('all static dashboard forms load the shared uploader; admin dynamic edit fo
  }
  const uploader=await fs.readFile(path.join(root,'js/file-upload.js'),'utf8');
  assert.match(uploader,/input\.multiple=true/);assert.match(uploader,/MutationObserver/);assert.match(uploader,/KINUpload=\{attach,bind\}/);
- for(const [page,count] of [['client-dashboard.html',4],['agent-dashboard.html',2],['engineer-dashboard.html',2]]){
+ for(const [page,count] of [['client-dashboard.html',4],['agent-dashboard.html',2],['engineer-dashboard.html',3]]){
   const html=await fs.readFile(path.join(root,page),'utf8');
   assert.equal((html.match(/<form\b/g)||[]).length,count,page+' form count');
  }
@@ -40,7 +45,7 @@ test('shared file upload control is inserted before each form submit button',asy
 });
 test('dashboard uploader exposes file validation, previews, remove controls, progress and attachment linking',async()=>{
  const source=await fs.readFile(path.join(root,'js/file-upload.js'),'utf8');
- for(const marker of ['maxSize=5*1024*1024','input.multiple=true','URL.createObjectURL','Remove \'','xhr.upload.onprogress','/api/attachments'])assert.ok(source.includes(marker),marker);
+ for(const marker of ['maxSize=5*1024*1024','input.multiple=true','URL.createObjectURL',"Remove '",'xhr.upload.onprogress','/api/attachments'])assert.ok(source.includes(marker),marker);
 });
 
 test('private document upload stores a supported image in the existing database table',async()=>{
@@ -61,10 +66,18 @@ test('document upload rejects files above the 5 MB limit',async()=>{
  assert.equal(response.status,413);assert.equal(state.inserted.length,0);
 });
 
-test('attachment references are linked to the requested property record',async()=>{
+test('attachment references are linked to the requested property record and populate its image fields',async()=>{
  const {DB,state}=fakeDb();
  const response=await attachDocuments({request:sessionRequest({entity_type:'property',entity_id:'property-1',document_ids:['doc-1']}),env:{DB}});
- assert.equal(response.status,200);assert.equal(state.linked.length,1);assert.equal(state.linked[0][2],'property');assert.equal(state.linked[0][3],'property-1');assert.equal(state.propertyImages,1);assert.equal(state.propertyUpdates,1);
+ assert.equal(response.status,200);
+ assert.equal(state.linked.length,1);
+ assert.equal(state.linked[0].params[2],'property');
+ assert.equal(state.linked[0].params[3],'property-1');
+ assert.equal(state.propertyUpdates.length,1);
+ assert.match(state.propertyUpdates[0].sql,/SET image_url=/);
+ assert.match(state.propertyUpdates[0].sql,/image_urls=/);
+ assert.equal(state.propertyUpdates[0].params.at(-1),'property-1');
+ assert.equal(state.propertyUpdates[0].params[0],'/api/documents?download=doc-1');
 });
 
 test('dashboard form handlers map uploaded files to their saved records',async()=>{
