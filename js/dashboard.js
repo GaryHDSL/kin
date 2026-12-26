@@ -31,6 +31,21 @@ async function loadProjects(){
   projectList.innerHTML=parts.length?parts.join(''):'You do not have any service requests, quotations or invoices yet.';
 }
 projectList?.addEventListener('click',async event=>{const button=event.target.closest('[data-quote-action],[data-print-type]');if(!button)return;try{if(button.dataset.printType){const path=button.dataset.printType==='invoice'?'/api/finance/invoices':'/api/finance/quotations',data=await api(path),rows=button.dataset.printType==='invoice'?data.invoices:data.quotations,record=(rows||[]).find(x=>x.id===button.dataset.id);if(!record)throw Error('Document not found.');window.KINFinancePrint?.open(button.dataset.printType,record);return;}button.disabled=true;const result=await api('/api/finance/quotations','PATCH',{id:button.dataset.id,action:button.dataset.quoteAction});if(!result.ok)throw Error('The quotation response was not saved.');await loadProjects();}catch(error){button.disabled=false;window.alert(error.message);}});
+async function loadClientJobApplications(){
+  const [opportunities,activity]=await Promise.all([api('/api/marketplace?kind=opportunities'),api('/api/marketplace?kind=applications')]);
+  const select=document.getElementById('clientJobOpportunity');
+  const applied=opportunities.applications||[];
+  const available=(opportunities.opportunities||[]).filter(job=>job.status==='approved'&&job.posted_by!==user.id&&!applied.some(item=>item.opportunity_id===job.id));
+  select.innerHTML='<option value="">Choose a job opportunity</option>'+available.map(job=>'<option value="'+escapeHtml(job.id)+'">'+escapeHtml(job.title)+' — '+escapeHtml(job.industry)+' · '+escapeHtml(job.location)+'</option>').join('');
+  if(!available.length)select.innerHTML='<option value="">No new approved jobs available</option>';
+  const rows=activity.applications||[];
+  const mine=rows.filter(item=>item.applicant_id===user.id);
+  const host=document.getElementById('clientJobApplications');
+  host.innerHTML=mine.length?mine.map(item=>'<article class="record-item"><strong>'+escapeHtml(item.title)+'</strong><p>'+escapeHtml(item.message||'Application submitted')+'</p><small>Status: '+escapeHtml(item.status)+' · '+escapeHtml(date(item.created_at))+'</small></article>').join(''):'<p class="muted">You have not applied for a job yet.</p>';
+  const form=document.getElementById('jobApplicationForm');
+  const submit=form.querySelector('button[type="submit"]');
+  submit.disabled=!available.length;
+}
 async function loadTestimonials(){
   const d=await api('/api/testimonials'),rows=d.testimonials||[];
   document.getElementById('statTestimonials').textContent=rows.length;
@@ -58,9 +73,10 @@ if(user){
     const notice=document.createElement('section');notice.className='dash-panel';notice.innerHTML='<span class="section-label">ADMIN APPROVAL</span><h2>Your account is awaiting approval</h2><p>Your selected dashboard is available, but KIN service functions remain locked until an administrator approves your account.</p>';
     document.querySelector('.dashboard-heading')?.before(notice);
   }
-  const results=user.status==='active'?await Promise.allSettled([loadEnquiries(),loadProjects(),loadTestimonials()]):[];
+  const results=user.status==='active'?await Promise.allSettled([loadEnquiries(),loadProjects(),loadTestimonials(),loadClientJobApplications()]):[];
   if(results[0]?.status==='rejected')enquiryList.textContent='Your enquiries could not be loaded. Please refresh this section later.';
   if(results[1]?.status==='rejected')projectList.textContent='Your quotations and projects could not be loaded. Please refresh this section later.';
+  if(results[3]?.status==='rejected'){const host=document.getElementById('clientJobApplications');if(host)host.textContent='Job opportunities could not be loaded. Please try again later.';}
   if(results[2]?.status==='rejected'){
     const note=document.getElementById('testimonialMessage');
     if(note)note.textContent='Your testimonials could not be loaded. Please try again later.';
@@ -74,6 +90,19 @@ form?.addEventListener('submit',async event=>{
   message.textContent='Submitting your request…';message.className='form-message';
   try{const saved=await api('/api/service-requests','POST',{request_type:subject,description:details||subject,location:data.get('property_location')||'',budget:data.get('budget')||''});if(window.KINUpload)await window.KINUpload.attach(form,'service_request',saved.id);message.textContent='Your request has been submitted.';message.className='form-message success';form.reset();await Promise.all([loadEnquiries(),loadProjects()]);}
   catch(error){message.textContent=error.message;message.className='form-message error';}
+});
+document.getElementById('jobApplicationForm')?.addEventListener('submit',async event=>{
+  event.preventDefault();if(!user)return;
+  const applicationForm=event.currentTarget,data=new FormData(applicationForm),note=document.getElementById('jobApplicationMessage');
+  const opportunityId=String(data.get('opportunity_id')||''),applicationMessage=String(data.get('message')||'').trim();
+  if(!opportunityId||applicationMessage.length<10){note.textContent='Choose a job and write an application message of at least 10 characters.';note.className='form-message error';return;}
+  const submit=applicationForm.querySelector('button[type="submit"]');submit.disabled=true;note.textContent='Submitting your application…';note.className='form-message';
+  try{
+    const saved=await api('/api/marketplace','POST',{action:'apply',opportunity_id:opportunityId,message:applicationMessage});
+    if(window.KINUpload)await window.KINUpload.attach(applicationForm,'opportunity_application',saved.id);
+    note.textContent='Your job application has been submitted successfully.';note.className='form-message success';applicationForm.reset();await loadClientJobApplications();
+  }catch(error){note.textContent=error.message;note.className='form-message error';}
+  finally{submit.disabled=false;}
 });
 document.getElementById('signOutBtn')?.addEventListener('click',async()=>{try{await api('/api/auth/logout','POST');}finally{location.href='client-login.html';}});
 const testimonialForm=document.getElementById('testimonialForm'),testimonialMessage=document.getElementById('testimonialMessage');
