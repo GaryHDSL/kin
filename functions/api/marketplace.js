@@ -53,7 +53,7 @@ export async function onRequestPost({request,env}){
   await notifyAdmins(env.DB,'Marketplace opportunity awaiting review',user.full_name+' posted “'+title+'”.');return json({ok:true,id,status:user.role==='admin'?'approved':'pending'},201);
  }
  if(action==='apply'){
-  if(!['engineer','agent'].includes(user.role))return json({error:'Engineer or property agent accounts can apply to opportunities.'},403);
+  if(!['client','engineer','agent'].includes(user.role))return json({error:'Client, engineer or property agent accounts can apply to opportunities.'},403);
   const opportunityId=clean(d.opportunity_id,80),row=await env.DB.prepare("SELECT id,posted_by FROM marketplace_opportunities WHERE id=? AND status='approved'").bind(opportunityId).first();if(!row)return json({error:'Opportunity not found or not open.'},404);if(row.posted_by===user.id)return json({error:'You cannot apply to your own opportunity.'},409);
   const id=crypto.randomUUID();try{await env.DB.prepare('INSERT INTO opportunity_applications(id,opportunity_id,applicant_id,message) VALUES(?,?,?,?)').bind(id,row.id,user.id,clean(d.message,2500)).run();}catch(error){if(String(error?.code)==='23505')return json({error:'You have already applied to this opportunity.'},409);throw error;}
   await env.DB.prepare("INSERT INTO notifications(id,user_id,title,message,channel,status,link_url) VALUES(?,?, 'New opportunity application', ?, 'in_app','unread','/leads-jobs.html')").bind(crypto.randomUUID(),row.posted_by,user.full_name+' applied to an opportunity you posted.').run();return json({ok:true,id,status:'submitted'},201);
