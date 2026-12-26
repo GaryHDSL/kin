@@ -201,14 +201,16 @@
   const install = () => {
     installFooter();
     const nav = installHeaderNavigation();
-    if (nav && !document.querySelector('script[data-auth-nav], script[src*="js/auth-nav.js"]')) {
+    if (nav) {
+      // Re-run account navigation only after the canonical menu exists.
+      document.querySelectorAll('script[src*="js/auth-nav.js"]').forEach(script => script.remove());
       const script = document.createElement('script');
-      script.src = 'js/auth-nav.js?v=20261223-3';
+      script.src = 'js/auth-nav.js?v=20261226-1';
       script.defer = true;
       script.dataset.authNav = 'true';
       script.addEventListener('error', () => document.documentElement.classList.remove('kin-auth-checking'), { once: true });
       document.body.append(script);
-    } else if (!nav) {
+    } else {
       document.documentElement.classList.remove('kin-auth-checking');
     }
   };
