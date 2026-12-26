@@ -6,7 +6,7 @@ const labels={pages:'Website page',navigation:'Navigation link',media:'Media ass
 async function load(){const me=await api('/api/auth/me');if(me.user?.role!=='admin'){location.replace('admin-login.html');return;}document.getElementById('adminIdentity').textContent=me.user.full_name+' · '+me.user.email;state=await api('/api/admin/workspace');render();}
 function render(){
  const title={overview:'Platform overview',pages:'Website content manager',navigation:'Website navigation manager',media:'Media library',services:'Services catalogue',products:'Farm parts & products',jobs:'Engineering jobs',inprogress:'Jobs in progress',jobreports:'Engineering job reports',marketplace:'Leads & Jobs marketplace',users:'User accounts',documents:'Private documents',applications:'Agent & Engineer applications',enquiries:'Customer enquiries',appointments:'Property viewings',requests:'Client service requests',finance:'Quotes & invoices',testimonials:'Testimonial moderation',notifications:'Notifications',properties:'Property approvals'}[tab];
- const supportedTabs=['overview','users','applications','enquiries','properties'];
+ const supportedTabs=['overview','pages','navigation','media','services','products','users','applications','enquiries','properties'];
  if(!supportedTabs.includes(tab)){
   host.innerHTML='<h2>'+esc(title||'Administration')+'</h2><div class="admin-card"><h3>This section is not connected to the current Cloudflare D1 database yet.</h3><p class="admin-muted">Your existing accounts, agent applications, property listings and customer enquiries remain available. This section will be enabled after its D1 tables and API are added. No records have been removed.</p></div>';
   return;
