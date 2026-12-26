@@ -1,4 +1,4 @@
-const api=async(path,method='GET',data)=>{const r=await fetch(path,{method,headers:data?{'content-type':'application/json'}:{},body:data?JSON.stringify(data):undefined});const d=await r.json().catch(()=>({error:'Invalid server response.'}));if(!r.ok)throw Error(d.error||'Request failed');return d;};
+const api=async(path,method='GET',data)=>{const r=await fetch(path,{method,headers:data?{'content-type':'application/json'}:{},body:data?JSON.stringify(data):undefined});const raw=await r.text();let d={};try{d=raw?JSON.parse(raw):{};}catch{const detail=r.status>=500?'The server could not complete this request. Please try again shortly.':'The server returned an unreadable response.';throw Error(detail+' (HTTP '+r.status+')');}if(!r.ok)throw Error(d.error||d.message||('Request failed (HTTP '+r.status+').'));return d;};
 const form=document.getElementById('listingForm');
 const message=document.getElementById('listingMessage');
 const list=document.getElementById('agentListings');
