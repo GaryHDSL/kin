@@ -64,3 +64,16 @@ html{font-size:16px}.dashboard{font-size:16px}.dashboard-heading p,.dashboard-no
 .auth-divider{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:#6b7280;font-size:.85rem}
 .auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:#e5e7eb}
 .record-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:14px}.record-actions button,.record-actions .btn{border:1px solid #17658c;border-radius:7px;background:#17658c;color:#fff;padding:9px 12px;font:700 12px Arial,sans-serif;cursor:pointer;text-decoration:none}.record-actions .btn-outline{background:#fff;color:#17658c}
+
+
+/* Unified client and agent dashboard insights */
+.portal-insights{margin:0 0 20px;border:1px solid #e5ebe6;border-radius:14px;box-shadow:0 12px 32px #153b4d0a}
+.portal-insights .panel-heading{margin-bottom:16px}
+.portal-chart{display:grid;gap:15px;padding:4px 0 2px}
+.portal-chart-row{display:grid;grid-template-columns:minmax(115px,170px) minmax(60px,1fr) 34px;gap:13px;align-items:center;color:#42564e;font-size:13px;font-weight:650}
+.portal-chart-row strong{text-align:right;font-size:14px;color:#173f4d;font-variant-numeric:tabular-nums}
+.portal-chart-track{height:13px;background:#edf2ef;border-radius:20px;overflow:hidden}
+.portal-chart-track i{display:block;height:100%;border-radius:20px;min-width:0;transition:width .25s ease}
+.agent-stats>div,.client-overview article{border-radius:12px;box-shadow:0 8px 24px #123d5b12}
+.dash-panel{border:1px solid #e7ece8;border-radius:14px}
+@media(max-width:520px){.portal-chart-row{grid-template-columns:100px minmax(45px,1fr) 28px;gap:8px;font-size:12px}.portal-chart-row strong{font-size:13px}}
