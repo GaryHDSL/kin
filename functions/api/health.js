@@ -8,11 +8,11 @@ export async function onRequestGet({env}) {
 
   try {
     const result = await env.DB.prepare(
-      "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('users','sessions','properties','enquiries','agent_applications','documents','document_links','property_images','engineering_jobs','service_requests','marketplace_opportunities')"
+      "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('users','sessions','properties','enquiries','agent_applications','documents','document_links','engineer_applications','property_images','engineering_jobs','service_requests','marketplace_opportunities')"
     ).all();
 
     const present = new Set((result.results || []).map(row => row.name));
-    const required = ['users','sessions','properties','enquiries','agent_applications'];
+    const required = ['users','sessions','properties','enquiries','agent_applications','documents','document_links','engineer_applications'];
     const ready = required.every(name => present.has(name));
 
     return json({
@@ -25,6 +25,7 @@ export async function onRequestGet({env}) {
         property_listings: present.has('properties'),
         enquiries: present.has('enquiries'),
         agent_applications: present.has('agent_applications'),
+        engineer_applications: present.has('engineer_applications'),
         document_uploads: present.has('documents') && present.has('document_links'),
         property_image_gallery: present.has('property_images'),
         engineering_jobs: present.has('engineering_jobs'),
