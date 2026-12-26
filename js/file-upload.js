@@ -38,7 +38,7 @@
     controls.append(button,retry,input,message);box.append(controls,list);const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');if(submitButton)form.insertBefore(box,submitButton);else form.append(box);
     const state={form,box,button,retry,input,status:message,list,files:[],assets:[],ids:[],busy:false,bypass:false,urls:[],pendingTarget:null,activation:null};states.set(form,state);
     button.addEventListener('click',()=>{if(!state.busy)input.click();});
-    retry.addEventListener('click',()=>{if(state.pendingTarget){const ids=state.ids.slice();attach(form,state.pendingTarget.type,state.pendingTarget.id).then(()=>form.dispatchEvent(new CustomEvent('kin:files-uploaded',{detail:{ids}}))).catch(error=>status(state,error.message,true));}});
+    retry.addEventListener('click',()=>{if(state.pendingTarget){const ids=state.ids.slice();attach(form,state.pendingTarget.type,state.pendingTarget.id).then(result=>form.dispatchEvent(new CustomEvent('kin:files-uploaded',{detail:{ids,activated:Boolean(result.activated),status:result.status||null,missing:result.missing||[]}}))).catch(error=>status(state,error.message,true));}});
     input.addEventListener('change',()=>{
       const chosen=[...input.files],all=[...state.files,...chosen];
       if(all.length+state.ids.length>maxFiles){status(state,'You can upload up to '+maxFiles+' files per form.',true);input.value='';return;}
