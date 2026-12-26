@@ -9,10 +9,25 @@
       return '';
     }
   };
+  const allHeaderNavs = () => [...document.querySelectorAll('header nav, .kin-main-nav, .nav-links, .inner-nav, .main-nav')];
   const removePublicAccountLinks = root => {
     root?.querySelectorAll('a[href]').forEach(link => {
       if (authPages.has(pageFor(link))) link.remove();
     });
+    root?.querySelectorAll('*').forEach(node => {
+      if (node.children.length === 0 && node.textContent.trim().toUpperCase() === 'ACCOUNT TYPE') node.remove();
+    });
+  };
+  const ensureGuestAccountLinks = root => {
+    if (!root) return;
+    for (const [label, href] of [['Join as an Agent', 'agent-register.html'], ['Sign in', 'client-login.html']]) {
+      if ([...root.querySelectorAll('a[href]')].some(link => pageFor(link) === href)) continue;
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      if (href === 'client-login.html') link.className = 'login-link';
+      root.append(link);
+    }
   };
 
   const dashboardByRole = {
@@ -46,7 +61,7 @@
       if (data.user) {
         // Remove every sign-in / registration link, including links generated
         // by page-specific markup and the shared header/footer.
-        removePublicAccountLinks(nav);
+        allHeaderNavs().forEach(removePublicAccountLinks);
         document.querySelectorAll('footer').forEach(removePublicAccountLinks);
 
         // The rental requirements form is also an account-aware action.
@@ -99,7 +114,8 @@
           nav.appendChild(account);
         }
       }
-      // If the visitor is logged out, leave the normal public links visible.
+      // Public account actions are added only for visitors without a session.
+      else allHeaderNavs().forEach(ensureGuestAccountLinks);
     } catch (error) {
       console.warn('KIN session check failed; showing public account links.', error);
     } finally {
