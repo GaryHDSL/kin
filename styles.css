@@ -32,3 +32,91 @@ img{width:80%;max-width:80%;height:auto;animation:cw-image-float 6s ease-in-out 
 /* Readability update: larger, clearer typography across platform pages */
 html{font-size:16px}body{font-size:16px;line-height:1.65}p{font-size:16px;line-height:1.75} .main-nav{font-size:14px}.eyebrow,.section-label{font-size:14px;letter-spacing:1.6px}.hero-copy,.intro-copy p,.section-heading>p,.property-copy>p,.contact-copy>p{font-size:16px;line-height:1.8}.service-body p,.service-cta p,.process-grid p,.contact-form>p,.contact-points p,.contact-points small{font-size:14px;line-height:1.7}.service-body>a,.text-link{font-size:14px}.service-no,.hero-caption{font-size:11px}.btn{font-size:13px;padding:16px 24px}.contact-form label,.contact-form input,.contact-form textarea,.contact-form select{font-size:15px}.form-feedback{font-size:12px;line-height:1.65}footer{font-size:14px}.kin-marquee-track{font-size:12px}.main-nav .login-link,.main-nav .nav-cta{font-size:11px}
 @media(max-width:520px){body{font-size:16px}.hero-copy,.intro-copy p,.section-heading>p,.property-copy>p,.contact-copy>p{font-size:16px}.service-body p,.service-cta p,.process-grid p{font-size:14px}}
+
+
+/* 2026-12-26 KIN navigation and typography refinement */
+html{font-size:16px}
+body{font-size:16px;line-height:1.65}
+p{font-size:16px;line-height:1.7}
+button,input,select,textarea{font:inherit}
+header .kin-main-nav{
+  display:flex!important;align-items:center;justify-content:flex-end;
+  flex-wrap:nowrap!important;gap:clamp(9px,1.15vw,17px)!important;
+  font-size:12px!important;line-height:1.35!important;letter-spacing:.15px!important;
+  min-width:0;
+}
+header .kin-main-nav .kin-nav-break{display:none!important}
+header .kin-main-nav>a,
+header .kin-farming-menu>summary{
+  font-size:12px!important;line-height:1.4!important;
+}
+header .kin-main-nav a.login-link{
+  padding:8px 11px!important;border-radius:5px!important;
+  font-size:11px!important;letter-spacing:.35px!important;
+}
+header .kin-main-nav .nav-account{gap:8px!important;align-items:center}
+header .kin-main-nav .nav-account-link{font-size:12px!important;line-height:1.4!important}
+header .kin-main-nav .nav-logout{padding:8px 10px!important;font-size:11px!important}
+header .kin-menu-toggle{font-size:27px!important;line-height:1!important;padding:8px!important}
+@media(max-width:1100px){
+  header .kin-main-nav{gap:10px!important}
+  header .kin-main-nav>a,header .kin-farming-menu>summary{font-size:11px!important}
+}
+@media(max-width:900px){
+  header .kin-main-nav{
+    display:none!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;
+    padding:18px 6%!important;gap:13px!important;max-height:calc(100vh - 105px)!important;
+    overflow-y:auto!important;flex-direction:column!important;align-items:stretch!important;
+    flex-wrap:nowrap!important;background:#fff!important;
+  }
+  header .kin-main-nav.kin-menu-open{display:flex!important}
+  header .kin-main-nav>a,header .kin-farming-menu>summary{
+    display:flex;align-items:center;min-height:42px;font-size:15px!important;
+    white-space:normal!important;padding:8px 4px!important;
+  }
+  header .kin-main-nav a.login-link{width:max-content;min-height:42px;padding:9px 14px!important}
+  header .kin-main-nav .nav-account{align-items:flex-start!important;flex-direction:column!important;padding:8px 0}
+  header .kin-main-nav .nav-account-link{font-size:15px!important}
+  header .kin-main-nav .nav-logout{font-size:13px!important;padding:10px 14px!important}
+  header .kin-farming-menu{width:100%}
+  header .kin-farming-dropdown{position:static!important;min-width:0!important;margin:5px 0 0 8px!important;padding:4px!important}
+  header .kin-farming-dropdown a{font-size:14px!important;min-height:40px}
+}
+@media(min-width:901px){
+  header.site-header{gap:20px}
+  header.site-header>.brand{flex:0 0 auto}
+  header.site-header>.kin-main-nav{flex:1 1 auto}
+}
+
+/* Administration section menu: clear, touch-friendly and responsive. */
+.admin-tabs{
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(155px,1fr))!important;
+  gap:9px!important;align-items:stretch!important;margin:22px 0!important;
+}
+.admin-tabs button{
+  min-height:46px!important;padding:11px 13px!important;border:1px solid #d8e3e8!important;
+  border-radius:7px!important;background:#f1f7fa!important;color:#173f4d!important;
+  font:700 13px/1.35 Arial,Helvetica,sans-serif!important;letter-spacing:.1px!important;
+  text-align:left!important;white-space:normal!important;
+}
+.admin-tabs button:hover,.admin-tabs button:focus-visible{
+  border-color:#238fc7!important;background:#e4f2f8!important;outline:2px solid #238fc744;
+}
+.admin-tabs button.active{
+  background:#17658c!important;border-color:#17658c!important;color:#fff!important;
+}
+.admin-wrap{max-width:1480px!important}
+.admin-head h1{font-size:clamp(30px,4vw,46px)!important;line-height:1.15!important}
+.admin-head p,.admin-muted{font-size:15px!important;line-height:1.7!important}
+.admin-card{font-size:15px;line-height:1.65}
+.admin-card h2{font-size:24px;line-height:1.25}
+.admin-grid label{font-size:14px!important;line-height:1.5}
+.admin-grid input,.admin-grid textarea,.admin-grid select{font-size:15px!important;min-height:44px}
+.admin-table th,.admin-table td{font-size:14px;line-height:1.55}
+@media(max-width:620px){
+  .admin-wrap{margin:22px auto!important;padding:0 14px!important}
+  .admin-head,.admin-card{padding:18px!important}
+  .admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .admin-tabs button{min-height:48px!important;padding:10px!important;font-size:12px!important}
+  .admin-head h1{font-size:30px!important}
+}
