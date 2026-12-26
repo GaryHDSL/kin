@@ -1,17 +1,39 @@
 import {json} from '../_lib/auth.js';
 
-// Public readiness probe. It reveals service state, never connection details.
+// D1 readiness probe for the Cloudflare Pages production runtime.
 export async function onRequestGet({env}) {
-  if (!env?.DB?.pool) return json({ok:false,api:'online',database:'unavailable'},503);
+  if (!env?.DB?.prepare) {
+    return json({ok:false,api:'online',database:'unavailable',schema:'unavailable'},503);
+  }
+
   try {
-    const result = await env.DB.pool.query(
-      "SELECT count(*)::int AS present FROM information_schema.tables WHERE table_schema='public' AND table_name = ANY($1::text[])",
-      [['users','sessions','properties','enquiries','agent_applications','service_requests','engineering_jobs','document_links']]
-    );
-    const ready = Number(result.rows[0]?.present || 0) === 8;
-    return json({ok:ready,api:'online',database:'connected',schema:ready?'ready':'incomplete'},ready?200:503);
+    const result = await env.DB.prepare(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('users','sessions','properties','enquiries','agent_applications','documents','document_links','property_images','engineering_jobs','service_requests','marketplace_opportunities')"
+    ).all();
+
+    const present = new Set((result.results || []).map(row => row.name));
+    const required = ['users','sessions','properties','enquiries','agent_applications'];
+    const ready = required.every(name => present.has(name));
+
+    return json({
+      ok: ready,
+      api: 'online',
+      database: 'connected',
+      schema: ready ? 'ready' : 'incomplete',
+      features: {
+        accounts: present.has('users') && present.has('sessions'),
+        property_listings: present.has('properties'),
+        enquiries: present.has('enquiries'),
+        agent_applications: present.has('agent_applications'),
+        document_uploads: present.has('documents') && present.has('document_links'),
+        property_image_gallery: present.has('property_images'),
+        engineering_jobs: present.has('engineering_jobs'),
+        service_requests: present.has('service_requests'),
+        marketplace: present.has('marketplace_opportunities')
+      }
+    }, ready ? 200 : 503);
   } catch (error) {
-    console.error('KIN API health check failed:',error?.code || error?.message || 'database error');
-    return json({ok:false,api:'online',database:'unavailable'},503);
+    console.error('KIN D1 health check failed:', error?.message || 'database error');
+    return json({ok:false,api:'online',database:'unavailable',schema:'unavailable'},503);
   }
 }
