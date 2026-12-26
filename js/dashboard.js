@@ -93,14 +93,14 @@ form?.addEventListener('submit',async event=>{
 });
 document.getElementById('jobApplicationForm')?.addEventListener('submit',async event=>{
   event.preventDefault();if(!user)return;
-  const applicationForm=event.currentTarget,data=new FormData(applicationForm),note=document.getElementById('jobApplicationMessage');
+  const jobApplicationForm=event.currentTarget,data=new FormData(jobApplicationForm),note=document.getElementById('jobApplicationMessage');
   const opportunityId=String(data.get('opportunity_id')||''),applicationMessage=String(data.get('message')||'').trim();
   if(!opportunityId||applicationMessage.length<10){note.textContent='Choose a job and write an application message of at least 10 characters.';note.className='form-message error';return;}
-  const submit=applicationForm.querySelector('button[type="submit"]');submit.disabled=true;note.textContent='Submitting your application…';note.className='form-message';
+  const submit=jobApplicationForm.querySelector('button[type="submit"]');submit.disabled=true;note.textContent='Submitting your application…';note.className='form-message';
   try{
     const saved=await api('/api/marketplace','POST',{action:'apply',opportunity_id:opportunityId,message:applicationMessage});
-    if(window.KINUpload)await window.KINUpload.attach(applicationForm,'opportunity_application',saved.id);
-    note.textContent='Your job application has been submitted successfully.';note.className='form-message success';applicationForm.reset();await loadClientJobApplications();
+    if(window.KINUpload)await window.KINUpload.attach(jobApplicationForm,'opportunity_application',saved.id);
+    note.textContent='Your job application has been submitted successfully.';note.className='form-message success';jobApplicationForm.reset();await loadClientJobApplications();
   }catch(error){note.textContent=error.message;note.className='form-message error';}
   finally{submit.disabled=false;}
 });
