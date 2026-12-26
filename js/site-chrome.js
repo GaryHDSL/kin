@@ -93,19 +93,8 @@
     }
     nav.classList.add('kin-main-nav');
     // Keep client-dashboard actions inside the same responsive menu.
-    if (document.body.classList.contains('dashboard-page')) {
-      const actions = header.querySelector('.dash-header-actions');
-      if (actions) {
-        for (const [label, href] of [['LEADS & JOBS', 'leads-jobs.html'], ['WEBSITE', 'index.html']]) {
-          const link = document.createElement('a');
-          link.href = href;
-          link.textContent = label;
-          link.dataset.dashboardAction = 'true';
-          nav.append(link);
-        }
-        actions.remove();
-      }
-    }
+    const isClientDashboard = document.body.classList.contains('dashboard-page');
+    if (isClientDashboard) header.querySelector('.dash-header-actions')?.remove();
     // Rebuild the menu from one canonical list so legacy page links cannot duplicate it.
     nav.replaceChildren();
 
@@ -145,6 +134,16 @@
       link.textContent = label;
       link.classList.toggle('login-link', href === 'client-login.html');
       if (href === 'sell.html') link.after(firstBreak);
+    }
+
+    if (isClientDashboard) {
+      for (const [label, href] of [['LEADS & JOBS', 'leads-jobs.html'], ['WEBSITE', 'index.html']]) {
+        const link = document.createElement('a');
+        link.href = href;
+        link.textContent = label;
+        link.dataset.dashboardAction = 'true';
+        nav.append(link);
+      }
     }
 
     nav.querySelectorAll('a[href="client-register.html"]').forEach(link => link.remove());
