@@ -1,7 +1,7 @@
 const list=document.getElementById('documentsList'),msg=document.getElementById('documentsMessage');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let filesUploaded=false;
-const required={['identity','proof_of_address','agency_credentials'],engineer:['identity','proof_of_address','engineering_qualification']};
+const required={agent:['identity','proof_of_address','agency_credentials'],engineer:['identity','proof_of_address','engineering_qualification']};
 const labels={identity:'Identity document',proof_of_address:'Proof of address',agency_credentials:'Agency / business credentials',engineering_qualification:'Engineering qualification'};
 async function loadDocs(){
  if(!list)return;
