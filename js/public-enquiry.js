@@ -58,6 +58,7 @@
     const nameField = fields.find(x => /^(your name|full name|name)$/i.test(x.label) || x.control.name === 'full_name');
     const emailField = fields.find(x => x.control.type === 'email');
     const phoneField = fields.find(x => x.control.type === 'tel');
+    const locationField = fields.find(x => /project location|location|country|area|suburb|town/i.test(x.label) || ['project_location','location','country'].includes(x.control.name));
     const serviceField = fields.find(x => /service|project type|enquiry type/i.test(x.label));
     const pageTitle = document.title.replace(/\s*[|–-].*$/, '');
     const subject = [pageTitle, serviceField?.value].filter(Boolean).join(' — ').slice(0,180);
@@ -92,7 +93,7 @@
           phone: phoneField?.value || '',
           subject,
           message,
-          location: locationField?.value || '',
+          location: fields.filter(x => /project location|location|country|area|suburb|town/i.test(x.label) || ['project_location','location','country'].includes(x.control.name)).map(x => x.value).join(', '),
           property_id: new URLSearchParams(location.search).get('id') || null,
           images
         })
