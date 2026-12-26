@@ -27,21 +27,21 @@ function fakeDb({recordOwner=user.id,documentOwner=user.id}={}){
 test('all static dashboard forms load the shared uploader; admin dynamic edit forms are covered by its observer',async()=>{
  for(const page of ['client-dashboard.html','agent-dashboard.html','engineer-dashboard.html','admin.html']){
   const html=await fs.readFile(path.join(root,page),'utf8');
-  assert.match(html,/js\\/file-upload\\.js/);
+  assert.match(html,/js\/file-upload\.js/);
  }
  const uploader=await fs.readFile(path.join(root,'js/file-upload.js'),'utf8');
- assert.match(uploader,/input\\.multiple=true/);assert.match(uploader,/MutationObserver/);assert.match(uploader,/KINUpload=\\{attach,bind\\}/);
+ assert.match(uploader,/input\.multiple=true/);assert.match(uploader,/MutationObserver/);assert.match(uploader,/KINUpload=\{attach,bind\}/);
  for(const [page,count] of [['client-dashboard.html',4],['agent-dashboard.html',2],['engineer-dashboard.html',3]]){
   const html=await fs.readFile(path.join(root,page),'utf8');
-  assert.equal((html.match(/<form\\b/g)||[]).length,count,page+' form count');
+  assert.equal((html.match(/<form\b/g)||[]).length,count,page+' form count');
  }
  const admin=await fs.readFile(path.join(root,'js/admin-workspace.js'),'utf8');
- assert.match(admin,/id="recordForm"/);assert.match(admin,/const editing=Boolean\\(d\\.id\\)/);assert.match(admin,/saved\\.id\\|\\|d\\.id/);
+ assert.match(admin,/id="recordForm"/);assert.match(admin,/const editing=Boolean\(d\.id\)/);assert.match(admin,/saved\.id\|\|d\.id/);
 });
 
 test('shared file upload control is inserted before each form submit button',async()=>{
  const source=await fs.readFile(path.join(root,'js/file-upload.js'),'utf8');
- assert.match(source,/form\\.insertBefore\\(box,submitButton\\)/);
+ assert.match(source,/form\.insertBefore\(box,submitButton\)/);
 });
 test('dashboard uploader exposes file validation, previews, remove controls, progress and attachment linking',async()=>{
  const source=await fs.readFile(path.join(root,'js/file-upload.js'),'utf8');
