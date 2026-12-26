@@ -92,6 +92,8 @@
       header.append(nav);
     }
     nav.classList.add('kin-main-nav');
+    // Rebuild the menu from one canonical list so legacy page links cannot duplicate it.
+    nav.replaceChildren();
 
     const required = [
       ['BUY', 'properties-sale.html'],
@@ -147,6 +149,7 @@
     ].map(([label,href])=>{const link=document.createElement('a');link.href=href;link.textContent=label;return link;}));
 
     let toggle = header.querySelector('.kin-menu-toggle, .mobile-menu, .menu-toggle');
+    header.querySelectorAll('.kin-menu-toggle, .mobile-menu, .menu-toggle').forEach(item => { if (item !== toggle) item.remove(); });
     if (!toggle) {
       toggle = document.createElement('button');
       toggle.className = 'kin-menu-toggle';
