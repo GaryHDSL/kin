@@ -35,7 +35,7 @@
     const message=document.createElement('span');message.className='kin-upload-status';message.setAttribute('role','status');message.setAttribute('aria-live','polite');
     const list=document.createElement('ul');list.className='kin-upload-list';
     controls.append(button,retry,input,message);box.append(controls,list);const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');if(submitButton)form.insertBefore(box,submitButton);else form.append(box);
-    const state={form,box,button,retry,input,status:message,list,files:[],assets:[],ids:[],busy:false,bypass:false,urls:[],pendingTarget:null};states.set(form,state);
+    const state={form,box,button,retry,input,status:message,list,files:[],assets:[],ids:[],busy:false,bypass:false,urls:[],pendingTarget:null,activation:null};states.set(form,state);
     button.addEventListener('click',()=>{if(!state.busy)input.click();});
     retry.addEventListener('click',()=>{if(state.pendingTarget){const ids=state.ids.slice();attach(form,state.pendingTarget.type,state.pendingTarget.id).then(()=>form.dispatchEvent(new CustomEvent('kin:files-uploaded',{detail:{ids}}))).catch(error=>status(state,error.message,true));}});
     input.addEventListener('change',()=>{
@@ -80,9 +80,9 @@
     if(state.form.id==='documentsForm'){
       const me=await fetch('/api/auth/me',{cache:'no-store'}).then(response=>response.json());
       if(!me.user?.id)throw new Error('Your session expired. Sign in again before saving these documents.');
-      await attach(state.form,'user',me.user.id);
+      state.activation=await attach(state.form,'user',me.user.id);
     }
-    state.form.dispatchEvent(new CustomEvent('kin:files-uploaded',{detail:{ids:uploadedIds}}));
+    state.form.dispatchEvent(new CustomEvent('kin:files-uploaded',{detail:{ids:uploadedIds,activated:Boolean(state.activation?.activated),status:state.activation?.status||null,missing:state.activation?.missing||[]}}));
   }
   async function attach(form,entityType,entityId){
     const state=states.get(form);if(!state?.ids.length)return {attached:0};
@@ -90,7 +90,7 @@
     const response=await fetch('/api/attachments',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({entity_type:entityType,entity_id:entityId,document_ids:state.ids})});
     const result=await response.json().catch(()=>({error:'Could not save file references.'}));
     if(!response.ok){state.retry.hidden=false;status(state,result.error||'Could not attach uploaded files. Retry when the connection is available.',true);throw new Error(result.error||'Could not attach uploaded files.');}
-    const attached=state.ids.length;state.ids=[];state.pendingTarget=null;state.retry.hidden=true;status(state,attached+' file(s) attached to this record.');return {attached};
+    const attached=state.ids.length;state.ids=[];state.pendingTarget=null;state.retry.hidden=true;state.activation=result;status(state,attached+' file(s) attached to this record.');return {...result,attached};
   }
   function bind(root=document){root.querySelectorAll('form').forEach(create);}
   bind();
