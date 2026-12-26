@@ -84,8 +84,16 @@ function renderFinance(){
 
 async function load(){
   const auth=await api('/api/auth/me');if(!auth.user){location.replace('client-login.html');return;}if(!['engineer','admin'].includes(auth.user.role)){location.replace('client-dashboard.html');return;}
-  currentUser=auth.user;document.getElementById('welcome').textContent='Welcome, '+currentUser.full_name;document.getElementById('accountEmail').textContent=currentUser.email;if(currentUser.status==='active'&&currentUser.role==='engineer'){const verification=document.getElementById('verificationPanel');if(verification)verification.hidden=true;}
-  const verification=document.getElementById('verificationPanel');if(verification)verification.hidden=true;document.querySelectorAll('main.eng-wrap>.eng-card').forEach(section=>{if(section.id!=='verificationPanel')section.hidden=true;});if(verification)verification.hidden=false;const notice=document.createElement('section');notice.className='eng-card';notice.innerHTML='<span class="section-label">DOCUMENT VERIFICATION</span><h2>Complete your Engineer verification</h2><p>Your account activates automatically after your identity document, proof of address and engineering qualification have all been uploaded and linked. No administrator activation is required.</p>';document.querySelector('main.eng-wrap')?.insertBefore(notice,verification||null);return;}
+  currentUser=auth.user;document.getElementById('welcome').textContent='Welcome, '+currentUser.full_name;document.getElementById('accountEmail').textContent=currentUser.email;if(currentUser.status==='pending'&&currentUser.role==='engineer'){
+    const verification=document.getElementById('verificationPanel');
+    document.querySelectorAll('main.eng-wrap>.eng-card').forEach(section=>{if(section.id!=='verificationPanel')section.hidden=true;});
+    if(verification)verification.hidden=false;
+    const notice=document.createElement('section');notice.className='eng-card';
+    notice.innerHTML='<span class="section-label">DOCUMENT VERIFICATION</span><h2>Complete your Engineer verification</h2><p>Your account activates automatically after your identity document, proof of address and engineering qualification have all been uploaded and linked. No administrator activation is required.</p>';
+    document.querySelector('main.eng-wrap')?.insertBefore(notice,verification||null);
+    return;
+  }
+  const verification=document.getElementById('verificationPanel');if(verification)verification.hidden=true;
   for(const [field,value] of [['engineer_name',currentUser.full_name],['engineer_email',currentUser.email],['engineer_phone',currentUser.phone||'']])if(!quoteForm.elements.namedItem(field).value)quoteForm.elements.namedItem(field).value=value;for(const [field,value] of [['engineer_name',currentUser.full_name],['engineer_email',currentUser.email],['engineer_phone',currentUser.phone||'']])if(invoiceForm.elements.namedItem(field)&&!invoiceForm.elements.namedItem(field).value)invoiceForm.elements.namedItem(field).value=value;
   const [jobs,quotes,invoices]=await Promise.all([api('/api/engineer/jobs'),api('/api/finance/quotations'),api('/api/finance/invoices')]);renderJobs(jobs.jobs||[],jobs.updates||[]);quotationRows=quotes.quotations||[];invoiceRows=invoices.invoices||[];renderFinance();await loadAssignedClients();
 }
