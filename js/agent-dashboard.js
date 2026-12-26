@@ -38,8 +38,10 @@ try{
     document.getElementById('accountEmail').textContent=user.email;
     if(user.status==='pending'&&user.role==='agent'){
       form.hidden=true;
-      const grid=document.querySelector('.agent-grid');
-      if(grid){if(grid.children[0])grid.children[0].hidden=true;if(grid.children[1])grid.children[1].hidden=true;}
+      const grids=document.querySelectorAll('.agent-grid');
+      if(grids[0])grids[0].hidden=true;
+      if(grids[1]){if(grids[1].children[0])grids[1].children[0].hidden=true;if(grids[1].children[1])grids[1].children[1].hidden=true;}
+      const grid=grids[1]||grids[0];
       const notice=document.createElement('section');notice.className='dash-panel';
       notice.innerHTML='<span class="section-label">DOCUMENT VERIFICATION</span><h2>Complete your Agent verification</h2><p>Upload your identity document, proof of address and agency / business credentials in the document panel below. Your account activates automatically when all three required documents are uploaded and linked.</p>';
       document.querySelector('main.dashboard')?.insertBefore(notice,grid||null);
