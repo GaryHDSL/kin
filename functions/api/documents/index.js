@@ -42,8 +42,9 @@ export async function onRequestGet({request,env}){
   return new Response(doc.file_data,{headers:{'content-type':doc.mime_type,'content-disposition':(String(doc.mime_type).startsWith('image/')?'inline':'attachment')+'; filename="'+name+'"','x-content-type-options':'nosniff','cache-control':'private, no-store'}});
  }
  if(!user)return json({error:'Please sign in.'},401);
- const rows=await env.DB.prepare(user.role==='admin'?'SELECT d.id,d.user_id,d.title,d.file_name,d.mime_type,d.file_size,d.purpose,d.created_at,EXISTS(SELECT 1 FROM document_links l WHERE l.document_id=d.id AND l.entity_type='user' AND l.entity_id=d.user_id) AS linked_to_account FROM documents d ORDER BY d.created_at DESC LIMIT 300':'SELECT d.id,d.title,d.file_name,d.mime_type,d.file_size,d.purpose,d.created_at,EXISTS(SELECT 1 FROM document_links l WHERE l.document_id=d.id AND l.entity_type='user' AND l.entity_id=d.user_id) AS linked_to_account FROM documents d WHERE d.user_id=? ORDER BY d.created_at DESC LIMIT 100')
-  .bind(...(user.role==='admin'?[]:[user.id])).all();
+ const adminSql="SELECT d.id,d.user_id,d.title,d.file_name,d.mime_type,d.file_size,d.purpose,d.created_at,EXISTS(SELECT 1 FROM document_links l WHERE l.document_id=d.id AND l.entity_type='user' AND l.entity_id=d.user_id) AS linked_to_account FROM documents d ORDER BY d.created_at DESC LIMIT 300";
+ const userSql="SELECT d.id,d.title,d.file_name,d.mime_type,d.file_size,d.purpose,d.created_at,EXISTS(SELECT 1 FROM document_links l WHERE l.document_id=d.id AND l.entity_type='user' AND l.entity_id=d.user_id) AS linked_to_account FROM documents d WHERE d.user_id=? ORDER BY d.created_at DESC LIMIT 100";
+ const rows=await env.DB.prepare(user.role==='admin'?adminSql:userSql).bind(...(user.role==='admin'?[]:[user.id])).all();
  return json({documents:rows.results||[]});
 }
 export async function onRequestPost({request,env}){
