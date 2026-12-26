@@ -17,3 +17,5 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           find . -name '*.js' -not -path './.git/*' -print0 | xargs -0 -n1 node --check
+      - name: Run application tests
+        run: npm test
