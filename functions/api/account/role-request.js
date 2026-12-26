@@ -13,7 +13,8 @@ export async function onRequestPost({request,env}) {
   if(role==='agent'&&!agency)return json({error:'Enter your agency or business name.'},400);
   if(agency.length>160)return json({error:'Agency name must be 160 characters or fewer.'},400);
   const updates=[env.DB.prepare("UPDATE users SET role=?,status='pending',updated_at=CURRENT_TIMESTAMP WHERE id=? AND role='client' AND status='active'").bind(role,user.id)];
-  if(role==='agent')updates.push(env.DB.prepare("INSERT INTO agent_applications(id,user_id,agency_name,application_status) VALUES(?,?,?,'pending') ON CONFLICT(user_id) DO UPDATE SET agency_name=excluded.agency_name").bind(crypto.randomUUID(),user.id,agency));
+  if(role==='agent')updates.push(env.DB.prepare("INSERT INTO agent_applications(id,user_id,agency_name,application_status) VALUES(?,?,?,'pending') ON CONFLICT(user_id) DO UPDATE SET agency_name=EXCLUDED.agency_name").bind(crypto.randomUUID(),user.id,agency));
+  if(role==='engineer')updates.push(env.DB.prepare("INSERT INTO engineer_applications(id,user_id,application_status) VALUES(?,?,'pending') ON CONFLICT(user_id) DO UPDATE SET application_status='pending',reviewed_at=NULL,reviewed_by=NULL").bind(crypto.randomUUID(),user.id));
   try{
     await env.DB.batch(updates);
     try{await notifyAdmins(env.DB,'Account approval requested',user.full_name+' ('+user.email+') requested '+role+' account access.');}
