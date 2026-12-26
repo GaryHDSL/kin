@@ -34,7 +34,7 @@
     const input=document.createElement('input');input.type='file';input.multiple=true;input.accept='.pdf,.jpg,.jpeg,.png,.webp,.gif,.docx,application/pdf,image/jpeg,image/png,image/webp,image/gif,application/vnd.openxmlformats-officedocument.wordprocessingml.document';input.hidden=true;input.setAttribute('aria-label','Choose files to upload');
     const message=document.createElement('span');message.className='kin-upload-status';message.setAttribute('role','status');message.setAttribute('aria-live','polite');
     const list=document.createElement('ul');list.className='kin-upload-list';
-    controls.append(button,retry,input,message);box.append(controls,list);form.append(box);
+    controls.append(button,retry,input,message);box.append(controls,list);const submitButton=form.querySelector('button[type="submit"],input[type="submit"]');if(submitButton)form.insertBefore(box,submitButton);else form.append(box);
     const state={form,box,button,retry,input,status:message,list,files:[],ids:[],busy:false,bypass:false,urls:[],pendingTarget:null};states.set(form,state);
     button.addEventListener('click',()=>{if(!state.busy)input.click();});
     retry.addEventListener('click',()=>{if(state.pendingTarget){const ids=state.ids.slice();attach(form,state.pendingTarget.type,state.pendingTarget.id).then(()=>form.dispatchEvent(new CustomEvent('kin:files-uploaded',{detail:{ids}}))).catch(error=>status(state,error.message,true));}});
