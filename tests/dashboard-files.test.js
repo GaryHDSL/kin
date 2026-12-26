@@ -34,6 +34,10 @@ test('all static dashboard forms load the shared uploader; admin dynamic edit fo
  assert.match(admin,/id="recordForm"/);assert.match(admin,/const editing=Boolean\(d\.id\)/);assert.match(admin,/saved\.id\|\|d\.id/);
 });
 
+test('shared file upload control is inserted before each form submit button',async()=>{
+ const source=await fs.readFile(path.join(root,'js/file-upload.js'),'utf8');
+ assert.match(source,/form\.insertBefore\(box,submitButton\)/);
+});
 test('dashboard uploader exposes file validation, previews, remove controls, progress and attachment linking',async()=>{
  const source=await fs.readFile(path.join(root,'js/file-upload.js'),'utf8');
  for(const marker of ['maxSize=5*1024*1024','input.multiple=true','URL.createObjectURL','Remove \'','xhr.upload.onprogress','/api/attachments'])assert.ok(source.includes(marker),marker);
