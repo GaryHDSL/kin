@@ -140,7 +140,16 @@ async function handleApi(req, res, url) {
   }
   const request = new Request(url, { method: req.method, headers: req.headers,
     body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
-  const response = await handler({ request, env: { DB } });
+  let response;
+  try {
+    response = await handler({ request, env: { DB } });
+  } catch (error) {
+    console.error('KIN API handler failed:', url.pathname, error?.code || error?.message || 'unknown server error');
+    response = new Response(JSON.stringify({ error: 'The request could not be completed. Please try again.' }), {
+      status: 500,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+    });
+  }
   const headers = [];
   for (const [k, v] of response.headers) if (k !== 'set-cookie') headers.push([k, v]);
   for (const cookie of response.headers.getSetCookie()) headers.push(['set-cookie', cookie]);
