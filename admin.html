@@ -42,8 +42,31 @@ body.dashboard-page{background:var(--admin-bg);color:var(--admin-ink)}
 #adminContent form.admin-card{padding:22px}
 #adminContent form h3{font-size:17px;margin:0 0 16px}
 .admin-grid label{display:block;font-weight:700;font-size:12px;color:#53665f}
-.admin-grid input,.admin-grid textarea,.admin-grid select,#adminContent select,#adminContent input[type=datetime-local]{display:block;width:100%;min-width:0;padding:10px 11px;margin-top:6px;border:1px solid #d8e2dd;border-radius:8px;background:#fff;color:#263f46;font:13px inherit}
+.admin-grid input,.admin-grid textarea,.admin-grid select,#adminContent select,#adminContent input[type=datetime-local]{display:block;width:100%;min-width:0;padding:10px 11px;margin-top:6px;border:1px solid #d8e2dd;border-radius:8px;background:#fff;color:#263f46;font-family:inherit;font-size:13px}
 .admin-grid textarea{resize:vertical}
+
+.admin-overview-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px}
+.admin-chart-card,.admin-quick-card{min-width:0}
+.admin-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.admin-card-heading h3{font-size:17px;color:var(--admin-ink);margin:0}
+.admin-card-heading .admin-muted{margin:5px 0 0;font-size:11px}
+.admin-chart-key{font-size:10px;font-weight:800;color:#287344;background:#e8f4eb;border-radius:30px;padding:6px 9px;white-space:nowrap}
+.admin-chart{display:grid;gap:13px;margin-top:18px}
+.admin-chart-row{display:grid;grid-template-columns:115px minmax(40px,1fr) 42px;align-items:center;gap:10px;border:0;background:transparent;padding:0;text-align:left;cursor:pointer;color:var(--admin-ink)}
+.admin-chart-label{font-size:12px;font-weight:650;color:#52645f}
+.admin-chart-track{height:13px;background:#edf2f0;border-radius:20px;overflow:hidden}
+.admin-chart-bar{display:block;height:100%;border-radius:20px;min-width:0;transition:width .25s ease}
+.admin-chart-row strong{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.admin-chart-row:hover .admin-chart-label{text-decoration:underline}
+.admin-chart-note{font-size:10px;line-height:1.6;color:#83908b;margin:17px 0 0}
+.admin-stat-card{width:100%;text-align:left;cursor:pointer;color:inherit}
+.admin-stat-link{font-size:10px;color:#287344;font-weight:750}
+.admin-stat-card:hover{border-color:#9abca6!important;transform:translateY(-1px)}
+.admin-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-quick-grid button{min-height:78px;border:1px solid #e2eae5;border-radius:10px;background:#f7faf8;color:#287344;font-size:22px;font-weight:800;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:12px;cursor:pointer;text-align:left}
+.admin-quick-grid button span{font-size:11px;color:#29434a;font-weight:700}
+.admin-quick-grid button:hover{background:#edf5ef;border-color:#b8d2c0}
+
 .admin-table-wrap{overflow:auto;background:#fff;border:1px solid var(--admin-line);border-radius:13px}
 .admin-table{width:100%;border-collapse:collapse;min-width:680px}
 .admin-table th{background:#f5f8f6;color:#63746d;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:800}
