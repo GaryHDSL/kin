@@ -83,6 +83,15 @@ body.dashboard-page{background:var(--admin-bg);color:var(--admin-ink)}
 @media(max-width:900px){.admin-layout{grid-template-columns:1fr}.admin-tabs{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.admin-tabs:before{grid-column:1/-1}.admin-tabs button{font-size:12px;padding:10px}.admin-head{padding:25px 22px}}
 @media(max-width:520px){.admin-wrap{padding:18px 12px 44px}.admin-head{border-radius:13px;padding:22px 18px}.admin-tabs{grid-template-columns:1fr 1fr;padding:8px}.admin-tabs button{font-size:11px;padding:9px 8px}.admin-header-label{display:none}.dash-header-actions .back-link{padding:8px 10px}.admin-table{min-width:620px}#adminContent .admin-card{padding:15px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+.admin-tabs{gap:13px}
+.admin-menu-group{display:grid;gap:3px}
+.admin-menu-label{display:block;padding:8px 11px 4px;color:#899690;font-size:10px;line-height:1.3;letter-spacing:1.2px;font-weight:800;text-transform:uppercase}
+.admin-tabs button{font-size:13px;line-height:1.35;padding:10px 12px;min-height:38px}
+.admin-tabs button.active{font-weight:750}
+@media(max-width:900px){.admin-menu-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.admin-menu-label{grid-column:1/-1}.admin-tabs{gap:10px}}
+@media(max-width:520px){.admin-menu-group{grid-template-columns:1fr 1fr}.admin-menu-label{font-size:10px}.admin-tabs button{font-size:12px;min-height:36px}}
+
 </style>
 </head>
 <body class="dashboard-page">
@@ -100,26 +109,10 @@ body.dashboard-page{background:var(--admin-bg);color:var(--admin-ink)}
 </section>
 <div class="admin-layout">
 <nav class="admin-tabs" aria-label="Administrator workspace sections">
-<button class="active" data-tab="overview">Overview</button>
-<button data-tab="applications">Agent approvals</button>
-<button data-tab="users">Users & access</button>
-<button data-tab="properties">Property approvals</button>
-<button data-tab="enquiries">Customer enquiries</button>
-<button data-tab="appointments">Appointments</button>
-<button data-tab="requests">Client requests</button>
-<button data-tab="jobs">Engineering jobs</button>
-<button data-tab="inprogress">Jobs in progress</button>
-<button data-tab="jobreports">Job reports</button>
-<button data-tab="marketplace">Leads & Jobs</button>
-<button data-tab="finance">Quotes & invoices</button>
-<button data-tab="documents">Documents</button>
-<button data-tab="pages">Website pages</button>
-<button data-tab="navigation">Navigation</button>
-<button data-tab="media">Media library</button>
-<button data-tab="services">Services</button>
-<button data-tab="products">Farm parts & products</button>
-<button data-tab="testimonials">Testimonials</button>
-<button data-tab="notifications">Notifications</button>
+<div class="admin-menu-group"><span class="admin-menu-label">Overview</span><button class="active" data-tab="overview">Dashboard overview</button></div>
+<div class="admin-menu-group"><span class="admin-menu-label">People & property</span><button data-tab="applications">Agent approvals</button><button data-tab="users">Users & access</button><button data-tab="properties">Property approvals</button><button data-tab="enquiries">Customer enquiries</button><button data-tab="appointments">Appointments</button><button data-tab="requests">Client requests</button></div>
+<div class="admin-menu-group"><span class="admin-menu-label">Operations</span><button data-tab="jobs">Engineering jobs</button><button data-tab="inprogress">Jobs in progress</button><button data-tab="jobreports">Job reports</button><button data-tab="marketplace">Leads & Jobs</button><button data-tab="finance">Quotes & invoices</button><button data-tab="documents">Documents</button></div>
+<div class="admin-menu-group"><span class="admin-menu-label">Website management</span><button data-tab="pages">Website pages</button><button data-tab="navigation">Navigation</button><button data-tab="media">Media library</button><button data-tab="services">Services</button><button data-tab="products">Farm parts & products</button><button data-tab="testimonials">Testimonials</button><button data-tab="notifications">Notifications</button></div>
 </nav>
 <section class="admin-card" id="adminContent" aria-live="polite"><h2>Loading administrator workspace…</h2></section>
 </div>
