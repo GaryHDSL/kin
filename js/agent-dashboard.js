@@ -38,8 +38,10 @@ try{
     document.getElementById('accountEmail').textContent=user.email;
     if(user.status==='pending'&&user.role==='agent'){
       form.hidden=true;
-      const grid=document.querySelector('.agent-grid');if(grid)grid.hidden=true;
-      const notice=document.createElement('section');notice.className='dash-panel';notice.innerHTML='<span class="section-label">ADMIN APPROVAL</span><h2>Your agent dashboard is ready</h2><p>Your account is awaiting administrator approval. Posting properties and other agent services will unlock after approval.</p>';
+      const grid=document.querySelector('.agent-grid');
+      if(grid){if(grid.children[0])grid.children[0].hidden=true;if(grid.children[1])grid.children[1].hidden=true;}
+      const notice=document.createElement('section');notice.className='dash-panel';
+      notice.innerHTML='<span class="section-label">DOCUMENT VERIFICATION</span><h2>Complete your Agent verification</h2><p>Upload your identity document, proof of address and agency / business credentials in the document panel below. Your account activates automatically when all three required documents are uploaded and linked.</p>';
       document.querySelector('main.dashboard')?.insertBefore(notice,grid||null);
     }else if(!['agent','admin'].includes(user.role)){
       form.hidden=true;
