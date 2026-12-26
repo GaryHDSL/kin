@@ -1,6 +1,5 @@
 const api=async(path,method='GET',data)=>{const r=await fetch(path,{method,headers:data?{'content-type':'application/json'}:{},body:data?JSON.stringify(data):undefined});const d=await r.json().catch(()=>({error:'Invalid server response.'}));if(!r.ok)throw Error(d.error||'Request failed');return d;};
 const form=document.getElementById('requestForm'),message=document.getElementById('requestMessage');
-const roleRequestForm=document.getElementById('roleRequestForm'),requestedRole=document.getElementById('requestedRole'),agencyField=document.getElementById('agencyField'),roleRequestMessage=document.getElementById('roleRequestMessage');
 const enquiryList=document.getElementById('enquiryList'),projectList=document.getElementById('projectList');
 let user=null;
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -67,19 +66,6 @@ if(user){
     if(note)note.textContent='Your testimonials could not be loaded. Please try again later.';
   }
 }
-requestedRole?.addEventListener('change',()=>{const role=requestedRole.value;agencyField.hidden=role!=='agent';agencyField.querySelector('input').required=role==='agent';if(role==='client'){roleRequestMessage.textContent='You are already using the Client portal.';roleRequestMessage.className='form-message';roleRequestForm.querySelector('button[type="submit"]').disabled=true;}else{roleRequestMessage.textContent='';roleRequestForm.querySelector('button[type="submit"]').disabled=false;}});
-roleRequestForm?.addEventListener('submit',async event=>{
-  event.preventDefault();
-  const data=Object.fromEntries(new FormData(roleRequestForm));
-  roleRequestMessage.textContent='Sending your approval request…';roleRequestMessage.className='form-message';
-  try{
-    await api('/api/account/role-request','POST',data);
-    if(window.KINUpload&&user?.id)await window.KINUpload.attach(roleRequestForm,'user',user.id);
-    roleRequestMessage.textContent='Request sent. Opening your '+data.role+' dashboard; service functions will unlock after admin approval.';
-    roleRequestMessage.className='form-message success';
-    window.location.replace(data.role==='agent'?'agent-dashboard.html':'engineer-dashboard.html');
-  }catch(error){roleRequestMessage.textContent=error.message;roleRequestMessage.className='form-message error';}
-});
 form?.addEventListener('submit',async event=>{
   event.preventDefault();if(!user)return;
   const data=new FormData(form);
