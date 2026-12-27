@@ -178,15 +178,8 @@
         header .kin-main-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.5vw,22px);flex-wrap:wrap;font:700 14px/1.5 Manrope,'DM Sans',Arial,Helvetica,sans-serif;letter-spacing:.25px}
         header .kin-main-nav .kin-nav-break{display:none}
         @media(max-width:900px){header .kin-main-nav .kin-nav-break{display:none}}
-        header .kin-main-nav a,header .kin-farming-menu>summary{color:#173f4d;text-decoration:none;font-weight:700;white-space:nowrap}
         header .kin-main-nav a:hover,header .kin-main-nav a:focus-visible{color:#17658c;text-decoration:underline}
         header .kin-main-nav a.login-link{color:#17658c;border:1px solid #9bcfe5;padding:7px 10px;border-radius:4px}\n        header .kin-main-nav a[href="client-register.html"]{color:#fff;background:#17658c;padding:8px 12px;border-radius:4px}
-        header .kin-farming-menu{position:relative}
-        header .kin-farming-menu>summary{cursor:pointer;list-style:none;white-space:nowrap}
-        header .kin-farming-menu>summary::-webkit-details-marker{display:none}
-        header .kin-farming-menu>summary:after{content:" ▾";font-size:10px;color:#238fc7}
-        header .kin-farming-dropdown{position:absolute;top:calc(100% + 12px);left:-12px;z-index:80;display:grid;min-width:230px;padding:8px;background:#fff;border:1px solid #e2e8e4;box-shadow:0 12px 28px rgba(10,40,55,.18)}
-        header .kin-farming-dropdown a{padding:12px;white-space:normal}
         header .kin-menu-toggle{display:none;border:0;background:transparent;color:#17658c;font-size:24px;cursor:pointer}
         @media(max-width:900px){
           header .kin-menu-toggle{display:block;margin-left:auto}
@@ -194,8 +187,6 @@
           header .kin-main-nav.kin-menu-open{display:flex}
           header.topbar,header.inner-top,header.site-header{position:sticky;top:0;flex-wrap:wrap}
           header .kin-main-nav .nav-account{align-items:flex-start;flex-direction:column}
-          header .kin-farming-menu{width:100%}
-          header .kin-farming-dropdown{position:static;min-width:0;margin-top:8px;border:0;border-left:2px solid #55b9e9;box-shadow:none}
         }
       `;
       document.head.append(headerStyle);
