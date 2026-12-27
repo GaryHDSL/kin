@@ -41,9 +41,18 @@ export async function onRequestPost({request,env}) {
   const enquiryId=crypto.randomUUID();
   await env.DB.prepare('INSERT INTO enquiries(id,user_id,property_id,full_name,email,phone,subject,message) VALUES(?,?,?,?,?,?,?,?)')
     .bind(enquiryId,user?.id||null,propertyId,name,email,String(data.phone||''),subject,message).run();
+  let imagesSaved=0;
+  let imagesWarning='';
   for(const image of validImages){
-    await env.DB.pool.query('INSERT INTO enquiry_images(id,enquiry_id,file_name,mime_type,file_size,file_data) VALUES($1,$2,$3,$4,$5,$6)',
-      [image.id,enquiryId,image.fileName,image.mime,image.bytes.length,image.bytes]);
+    try {
+      await env.DB.pool.query('INSERT INTO enquiry_images(id,enquiry_id,file_name,mime_type,file_size,file_data) VALUES($1,$2,$3,$4,$5,$6)',
+        [image.id,enquiryId,image.fileName,image.mime,image.bytes.length,image.bytes]);
+      imagesSaved++;
+    } catch(error) {
+      imagesWarning='Your enquiry was saved, but one or more images could not be attached. Please contact us if the images are essential.';
+      console.error('KIN enquiry image save failed after enquiry was saved:',error?.message||error);
+      break;
+    }
   }
   // Lead matching is an optional add-on. A missing or outdated marketplace
   // table must never turn a successfully saved public enquiry into a failed form.
@@ -69,5 +78,5 @@ export async function onRequestPost({request,env}) {
     text:'A new enquiry was submitted on PLACE 2 FIND PROPERTIES.\n\nName: '+name+'\nEmail: '+email+'\nPhone: '+String(data.phone||'')+'\nSubject: '+subject+'\nImages uploaded: '+validImages.length+(validImages.length?'\\n'+validImages.map(image=>image.fileName+': '+new URL('/api/enquiry-images?id='+encodeURIComponent(image.id),request.url).toString()).join('\\n'):'')+'\nEnquiry ID: '+enquiryId+'\n\nMessage:\n'+message,
     replyTo:email
   });
-  return json({ok:true,email_sent:notification.sent,images_saved:validImages.length},201);
+  return json({ok:true,email_sent:notification.sent,images_saved:imagesSaved,...(imagesWarning?{warning:imagesWarning}:{})},201);
 }
