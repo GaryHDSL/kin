@@ -9,6 +9,7 @@ export async function onRequestGet({request,env}) {
 }
 
 export async function onRequestPost({request,env}) {
+  if(!env?.DB) return json({error:'The enquiry service is temporarily unavailable. Please try again shortly.'},503);
   let data;
   try{data=await request.json();}catch{return json({error:'Invalid request.'},400);}
   const name=String(data.full_name||'').trim();
@@ -44,11 +45,24 @@ export async function onRequestPost({request,env}) {
     await env.DB.pool.query('INSERT INTO enquiry_images(id,enquiry_id,file_name,mime_type,file_size,file_data) VALUES($1,$2,$3,$4,$5,$6)',
       [image.id,enquiryId,image.fileName,image.mime,image.bytes.length,image.bytes]);
   }
-  const matches=await env.DB.prepare("SELECT id,requested_by,company_name,email FROM lead_requests WHERE status='approved' AND (industry ILIKE ? OR services ILIKE ? OR opportunity_types ILIKE ?) AND (location='' OR ?='' OR ? ILIKE '%'||location||'%' OR location ILIKE ?)").bind('%'+subject+'%','%'+subject+'%','%'+subject+'%',String(data.location||''),String(data.location||''),'%'+String(data.location||'')+'%').all();
-  for(const company of matches.results||[]){
-    await env.DB.prepare('INSERT INTO company_leads(id,lead_request_id,subject,details,contact_name,contact_email,contact_phone) VALUES(?,?,?,?,?,?,?)').bind(crypto.randomUUID(),company.id,subject,message,name,email,String(data.phone||'')).run();
-    await env.DB.prepare("INSERT INTO notifications(id,user_id,title,message,channel,status,link_url) VALUES(?,?, 'New company lead', ?, 'in_app','unread','/leads-jobs.html')").bind(crypto.randomUUID(),company.requested_by,'A matching enquiry may be a lead for '+company.company_name+'.').run();
-    await sendClientEmail({to:company.email,subject:'A new KIN lead may match '+company.company_name,text:'A new KIN enquiry matches your approved company lead request.\n\nSubject: '+subject+'\nContact: '+name+'\nEmail: '+email+'\nPhone: '+String(data.phone||'')+'\n\n'+message+'\n\nReview it in your Leads & Jobs dashboard.'});
+  // Lead matching is an optional add-on. A missing or outdated marketplace
+  // table must never turn a successfully saved public enquiry into a failed form.
+  try {
+    const matches=await env.DB.prepare("SELECT id,requested_by,company_name,email FROM lead_requests WHERE status='approved' AND (industry ILIKE ? OR services ILIKE ? OR opportunity_types ILIKE ?) AND (location='' OR ?='' OR ? ILIKE '%'||location||'%' OR location ILIKE ?)")
+      .bind('%'+subject+'%','%'+subject+'%','%'+subject+'%',String(data.location||''),String(data.location||''),'%'+String(data.location||'')+'%').all();
+    for(const company of matches.results||[]){
+      try {
+        await env.DB.prepare('INSERT INTO company_leads(id,lead_request_id,subject,details,contact_name,contact_email,contact_phone) VALUES(?,?,?,?,?,?,?)')
+          .bind(crypto.randomUUID(),company.id,subject,message,name,email,String(data.phone||'')).run();
+        await env.DB.prepare("INSERT INTO notifications(id,user_id,title,message,channel,status,link_url) VALUES(?,?, 'New company lead', ?, 'in_app','unread','/leads-jobs.html')")
+          .bind(crypto.randomUUID(),company.requested_by,'A matching enquiry may be a lead for '+company.company_name+'.').run();
+        await sendClientEmail({to:company.email,subject:'A new KIN lead may match '+company.company_name,text:'A new KIN enquiry matches your approved company lead request.\\n\\nSubject: '+subject+'\\nContact: '+name+'\\nEmail: '+email+'\\nPhone: '+String(data.phone||'')+'\\n\\n'+message+'\\n\\nReview it in your Leads & Jobs dashboard.'});
+      } catch(error) {
+        console.error('KIN optional lead routing failed:',error?.message||error);
+      }
+    }
+  } catch(error) {
+    console.error('KIN optional lead matching unavailable:',error?.message||error);
   }
   const notification=await sendAdminEmail({
     subject:'New KIN enquiry: '+subject,
