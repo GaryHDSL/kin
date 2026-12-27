@@ -19,7 +19,7 @@ export async function onRequestPost({request,env}) {
     await env.DB.prepare("INSERT INTO password_reset_tokens(id,user_id,token_hash,expires_at) VALUES(?,?,?,now() + interval '30 minutes')").bind(crypto.randomUUID(),user.id,tokenHash).run();
     const resetUrl=new URL('/update-password.html',request.url);
     resetUrl.searchParams.set('token',token);
-    const result=await sendPasswordResetEmail({to:user.email,name:user.full_name,resetUrl:resetUrl.toString()});
+    const result=await sendPasswordResetEmail({env,to:user.email,name:user.full_name,resetUrl:resetUrl.toString()});
     if(!result.sent) console.error('KIN password reset email was not sent:',result.reason);
     return json(generic);
   } catch(error) {
