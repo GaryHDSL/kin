@@ -1,8 +1,13 @@
 const NOTIFY_TO = 'susugorger@gmail.com';
 
-async function sendEmail({to,subject,text,html,replyTo,attachments}) {
-  const apiKey=String(process.env.RESEND_API_KEY||'').trim();
-  const from=String(process.env.KIN_EMAIL_FROM||'').trim();
+async function sendEmail({to,subject,text,html,replyTo,attachments,env={}}) {
+  // Cloudflare Pages provides secrets on the request env object; Node hosting
+  // provides process.env. Guard process so a mail configuration issue can
+  // never throw after a form has already been saved to the database.
+  const runtimeEnv = env || {};
+  const processEnv = typeof process !== 'undefined' ? process.env : {};
+  const apiKey=String(runtimeEnv.RESEND_API_KEY||processEnv.RESEND_API_KEY||'').trim();
+  const from=String(runtimeEnv.KIN_EMAIL_FROM||processEnv.KIN_EMAIL_FROM||'').trim();
   if(!apiKey||!from) {
     console.warn('KIN email skipped: RESEND_API_KEY or KIN_EMAIL_FROM is not configured.');
     return {sent:false,reason:'email_not_configured'};
@@ -25,19 +30,19 @@ async function sendEmail({to,subject,text,html,replyTo,attachments}) {
   }
 }
 
-export async function sendAdminEmail({subject,text,replyTo}) {
-  return sendEmail({to:NOTIFY_TO,subject,text,replyTo});
+export async function sendAdminEmail({subject,text,replyTo,env}) {
+  return sendEmail({to:NOTIFY_TO,subject,text,replyTo,env});
 }
 
-export async function sendClientEmail({to,subject,text,html,attachments}) {
+export async function sendClientEmail({to,subject,text,html,attachments,env}) {
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(to||'')))return {sent:false,reason:'invalid_recipient'};
-  return sendEmail({to,subject,text,html,attachments});
+  return sendEmail({to,subject,text,html,attachments,env});
 }
 
-export async function sendPasswordResetEmail({to,name,resetUrl}) {
+export async function sendPasswordResetEmail({to,name,resetUrl,env}) {
   const safeName=String(name||'there').replace(/[&<>"]/g,'');
   const subject='Reset your PLACE 2 FIND PROPERTIES password';
   const text='Hello '+safeName+',\n\nWe received a request to reset your PLACE 2 FIND PROPERTIES password. Use this link within 30 minutes:\n'+resetUrl+'\n\nIf you did not request this, you can ignore this email.';
   const html='<p>Hello '+safeName+',</p><p>We received a request to reset your PLACE 2 FIND PROPERTIES password.</p><p><a href="'+resetUrl+'">Choose a new password</a></p><p>This link expires in 30 minutes and can only be used once. If you did not request this, ignore this email.</p>';
-  return sendEmail({to,subject,text,html});
+  return sendEmail({to,subject,text,html,env});
 }
