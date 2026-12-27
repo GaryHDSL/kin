@@ -23,7 +23,7 @@ export async function onRequestPost({request,env}){
  }
  const id=crypto.randomUUID();
  await env.DB.prepare("INSERT INTO testimonials(id,user_id,display_name,project_title,testimonial,project_url,status) VALUES(?,?,?,?,?,?,'pending')").bind(id,user.id,displayName,projectTitle,testimonial,projectUrl).run();
- const notification=await sendAdminEmail({
+ const notification=await sendAdminEmail({env,
   subject:'New KIN testimonial for review',
   text:'A testimonial was submitted for review.\n\nName: '+displayName+'\nAccount: '+user.email+'\nProject: '+projectTitle+'\nProject URL: '+projectUrl+'\n\nTestimonial:\n'+testimonial,
   replyTo:user.email
