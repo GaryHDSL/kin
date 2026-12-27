@@ -56,7 +56,7 @@ export async function onRequestPost({request,env}) {
           .bind(crypto.randomUUID(),company.id,subject,message,name,email,String(data.phone||'')).run();
         await env.DB.prepare("INSERT INTO notifications(id,user_id,title,message,channel,status,link_url) VALUES(?,?, 'New company lead', ?, 'in_app','unread','/leads-jobs.html')")
           .bind(crypto.randomUUID(),company.requested_by,'A matching enquiry may be a lead for '+company.company_name+'.').run();
-        await sendClientEmail({to:company.email,subject:'A new KIN lead may match '+company.company_name,text:'A new KIN enquiry matches your approved company lead request.\\n\\nSubject: '+subject+'\\nContact: '+name+'\\nEmail: '+email+'\\nPhone: '+String(data.phone||'')+'\\n\\n'+message+'\\n\\nReview it in your Leads & Jobs dashboard.'});
+        await sendClientEmail({env,to:company.email,subject:'A new KIN lead may match '+company.company_name,text:'A new KIN enquiry matches your approved company lead request.\\n\\nSubject: '+subject+'\\nContact: '+name+'\\nEmail: '+email+'\\nPhone: '+String(data.phone||'')+'\\n\\n'+message+'\\n\\nReview it in your Leads & Jobs dashboard.'});
       } catch(error) {
         console.error('KIN optional lead routing failed:',error?.message||error);
       }
@@ -64,7 +64,7 @@ export async function onRequestPost({request,env}) {
   } catch(error) {
     console.error('KIN optional lead matching unavailable:',error?.message||error);
   }
-  const notification=await sendAdminEmail({
+  const notification=await sendAdminEmail({env,
     subject:'New KIN enquiry: '+subject,
     text:'A new enquiry was submitted on PLACE 2 FIND PROPERTIES.\n\nName: '+name+'\nEmail: '+email+'\nPhone: '+String(data.phone||'')+'\nSubject: '+subject+'\nImages uploaded: '+validImages.length+(validImages.length?'\\n'+validImages.map(image=>image.fileName+': '+new URL('/api/enquiry-images?id='+encodeURIComponent(image.id),request.url).toString()).join('\\n'):'')+'\nEnquiry ID: '+enquiryId+'\n\nMessage:\n'+message,
     replyTo:email
