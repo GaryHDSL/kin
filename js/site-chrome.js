@@ -61,6 +61,8 @@
     bottom.textContent = 'Place to Find Properties';
     inner.append(brand, summary, nav, compliance, bottom);
     footer.append(inner);
+    // Remove any legacy Chicken Houses backlink left by an older page footer.
+    footer.querySelectorAll('a[href*="chicken-nesting-houses"], a[href*="chicken"]').forEach(link => link.remove());
   };
 
   const style = document.createElement('style');
