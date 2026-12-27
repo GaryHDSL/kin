@@ -23,7 +23,7 @@ export async function onRequestPost({request,env}) {
 
     if (application.application_status === 'pending') {
       await notifyAdmins(env.DB,'New agent application',user.full_name+' submitted an agent application for '+agency+'.');
-      const notification = await sendAdminEmail({
+      const notification = await sendAdminEmail({env,
         subject:'New KIN agent application: '+agency,
         text:'An agent application was submitted.\n\nName: '+user.full_name+'\nEmail: '+user.email+'\nPhone: '+(user.phone || '')+'\nAgency / business: '+agency,
         replyTo:user.email
