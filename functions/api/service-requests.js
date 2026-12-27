@@ -35,7 +35,7 @@ export async function onRequestPost({request,env}){
  catch(error){console.error('Project enquiry admin notification failed:',error?.message||error);}
  let emailSent=false;
  try{
-  const result=await sendAdminEmail({
+  const result=await sendAdminEmail({env,
    subject:'New KIN project enquiry: '+type,
    text:'A client submitted a new project enquiry.\n\nName: '+user.full_name+'\nEmail: '+user.email+'\nPhone: '+(user.phone||'')+'\nRequest: '+type+'\nLocation: '+location+'\nBudget: '+(budget!==null?'R'+budget:'Not supplied')+'\n\nDescription:\n'+description,
    replyTo:user.email
