@@ -332,3 +332,52 @@ html{font-size:16px}body{font-size:16px;line-height:1.65}.nav-links{font-size:14
 @media(prefers-reduced-motion:reduce){
  .nav-links>a:after,.property-card,.property-photo .card-video,.search-submit,.light-button{transition:none!important}
 }
+
+
+/* KIN premium property marketplace refinement */
+:root{--green:#17658c;--green2:#238fc7;--gold:#55b9e9;--ink:#173344;--muted:#627786;--line:#dce8ef;--cream:#f3f8fb}
+body{background:#f7fafc;color:#173344}
+.topbar{min-height:86px;padding-inline:clamp(18px,5.5%,82px)}
+.topbar .site-logo{height:56px!important;max-width:220px!important}
+.nav-links{gap:clamp(10px,1.4vw,22px);font-size:13px;letter-spacing:.35px}
+.nav-links>a:not(.nav-button):not(.login-link){padding-block:12px}
+.search-hero{min-height:670px;background-position:center}
+.search-hero.video-hero:before{background:linear-gradient(90deg,rgba(8,35,55,.88),rgba(18,75,108,.58) 58%,rgba(14,51,72,.2))}
+.hero-inner{max-width:1320px;padding-top:92px;padding-bottom:82px}
+.hero-inner h1{max-width:800px;font-size:clamp(44px,5.8vw,78px);line-height:1.05}
+.hero-intro{max-width:680px;font-size:18px;line-height:1.8}
+.search-panel{border-radius:14px;overflow:hidden;box-shadow:0 24px 70px rgba(0,20,35,.32)}
+.search-tabs{background:#edf7fc}
+.search-tab{padding:18px 28px}
+.search-tab.active{color:#17658c;box-shadow:inset 0 -4px #55b9e9}
+.property-search{padding:23px 22px 16px}
+.property-search label{font-size:11px;letter-spacing:.8px}
+.property-search input,.property-search select{font-size:15px;padding:8px 0}
+.search-submit{border-radius:7px;background:linear-gradient(120deg,#17658c,#238fc7);box-shadow:0 7px 18px rgba(35,143,199,.2)}
+.content-section{max-width:1360px;padding-top:88px;padding-bottom:88px}
+.section-head h2,.account-section h2{font-size:clamp(34px,3.6vw,49px);letter-spacing:-1.2px}
+.property-grid{gap:26px}
+.property-card{border:1px solid #e2edf3;border-radius:13px;overflow:hidden;box-shadow:0 8px 28px rgba(18,61,91,.07)}
+.property-photo{height:265px;animation:none!important}
+.property-photo:after{display:none}
+.property-photo .card-video{width:100%!important;max-width:100%!important;height:100%;object-fit:cover;animation:none!important;transition:transform .5s ease}
+.property-card:hover .card-video{transform:scale(1.045)}
+.property-info{padding:22px}
+.price{color:#17658c;font-size:27px}
+.property-info h3{font-size:19px;line-height:1.35}
+.address{font-size:14px}
+.features{font-size:14px}
+.card-link{font-size:11px;letter-spacing:.6px}
+.demo-note{border-radius:8px}
+.service-strip{background:linear-gradient(115deg,#123d5b 0%,#17658c 58%,#238fc7 100%);padding-top:92px;padding-bottom:92px}
+.service-intro>p:not(.eyebrow){color:#edf7fc;font-size:16px}
+.service-list>a{padding:19px 0}
+.service-list>a:hover{padding-left:9px;background:rgba(255,255,255,.07)}
+.service-list p{color:#e2f3fb}
+.light-button{border-radius:7px;font-size:12px}
+.account-section{padding-top:90px;padding-bottom:90px}
+.contact-band{background:linear-gradient(120deg,#eaf6fb,#f7fafc);padding-top:74px;padding-bottom:74px}
+.footer{background:#123d5b;color:#fff}
+.footer .site-logo{filter:brightness(0) invert(1)}
+@media(max-width:780px){.topbar{min-height:72px}.topbar .site-logo{height:46px!important}.hero-inner{padding-top:62px;padding-bottom:82px}.search-hero{min-height:700px}.property-photo{height:235px}.service-strip{padding-top:65px;padding-bottom:65px}}
+@media(max-width:520px){.search-hero{min-height:760px}.hero-inner h1{font-size:clamp(39px,10vw,50px)}.hero-intro{font-size:16px}.property-photo{height:225px}.content-section{padding-top:58px;padding-bottom:58px}.service-strip{padding:58px 6%}}
