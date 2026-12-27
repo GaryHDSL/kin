@@ -100,9 +100,11 @@
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Your enquiry could not be sent.');
-      feedback.textContent = result.email_sent
-        ? 'Thank you. Your enquiry has been sent successfully.'
-        : 'Your message has been sent.';
+      feedback.textContent = result.warning
+        ? 'Your enquiry has been saved. ' + result.warning
+        : result.email_sent
+          ? 'Thank you. Your enquiry has been sent successfully.'
+          : 'Your message has been sent.';
       feedback.className = 'form-message success';
       buttons.forEach(button => {
         if (button.tagName === 'A') { button.textContent = 'ENQUIRY SENT'; button.removeAttribute('href'); }
