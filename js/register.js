@@ -1,6 +1,15 @@
 const form=document.getElementById('registerForm');
 const message=document.getElementById('message');
 const googleRegister=document.getElementById('googleRegister');
+const requestedRole=new URLSearchParams(location.search).get('role');
+if(['client','agent','engineer'].includes(requestedRole)){
+  const choice=form.querySelector('input[name="role"][value="'+requestedRole+'"]');
+  if(choice){choice.checked=true;choice.dispatchEvent(new Event('change'));}
+  if(requestedRole==='engineer'){
+    document.getElementById('registrationTitle').textContent='Register as an Engineer.';
+    document.getElementById('registrationIntro').textContent='Create your Engineer account to access engineering opportunities, assigned projects and professional quotations. Upload your identity document, proof of address and engineering qualification to complete verification.';
+  }
+}
 form.querySelectorAll('input[name="role"]').forEach(input=>input.addEventListener('change',()=>{
   const role=input.value;
   googleRegister.href='/api/auth/google?from='+(role==='agent'?'register-agent':role==='engineer'?'register-engineer':'register');
