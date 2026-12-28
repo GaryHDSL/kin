@@ -2,6 +2,17 @@ const api=async(path,method='GET',data)=>{const r=await fetch(path,{method,heade
 const form=document.getElementById('listingForm');
 const message=document.getElementById('listingMessage');
 const list=document.getElementById('agentListings');
+const listingToggle=document.getElementById('toggleListingForm');
+const cancelListing=document.getElementById('cancelListingForm');
+function setListingFormOpen(open){
+ if(!form||!listingToggle)return;
+ form.hidden=!open;
+ listingToggle.hidden=open;
+ listingToggle.setAttribute('aria-expanded',String(open));
+ if(open){form.scrollIntoView({behavior:'smooth',block:'start'});form.querySelector('input,select,textarea')?.focus({preventScroll:true});}
+}
+listingToggle?.addEventListener('click',()=>setListingFormOpen(true));
+cancelListing?.addEventListener('click',()=>{form?.reset();setListingFormOpen(false);if(message)message.textContent='';});
 const money=value=>'R'+Number(value||0).toLocaleString('en-ZA',{maximumFractionDigits:0});
 let user=null;
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -37,7 +48,7 @@ try{
     document.getElementById('welcome').textContent='Welcome, '+user.full_name;
     document.getElementById('accountEmail').textContent=user.email;
     if(user.status==='pending'&&user.role==='agent'){
-      form.hidden=true;
+      form.hidden=true;if(listingToggle)listingToggle.hidden=true;
       const grids=document.querySelectorAll('.agent-grid');
       if(grids[0])grids[0].hidden=true;
       if(grids[1]){if(grids[1].children[0])grids[1].children[0].hidden=true;if(grids[1].children[1])grids[1].children[1].hidden=true;}
@@ -46,7 +57,7 @@ try{
       notice.innerHTML='<span class="section-label">DOCUMENT VERIFICATION</span><h2>Complete your Agent verification</h2><p>Upload your identity document, proof of address and agency / business credentials in the document panel below. Your account activates automatically when all three required documents are uploaded and linked.</p>';
       document.querySelector('main.dashboard')?.insertBefore(notice,grid||null);
     }else if(!['agent','admin'].includes(user.role)){
-      form.hidden=true;
+      form.hidden=true;if(listingToggle)listingToggle.hidden=true;
       message.textContent='Your agent application must be approved before you can submit property listings.';
       message.className='form-message error';
       list.textContent='Your application is awaiting approval. Please contact Core Webber if you need an update.';
@@ -66,7 +77,7 @@ form?.addEventListener('submit',async event=>{
   event.preventDefault();if(!user||!['agent','admin'].includes(user.role))return;
   const data=Object.fromEntries(new FormData(form));
   message.textContent='Submitting property for review…';message.className='form-message';
-  try{const editing=Boolean(form.dataset.editId),saved=editing?await api('/api/properties','PUT',{...data,id:form.dataset.editId}):await api('/api/properties','POST',data);if(window.KINUpload)await window.KINUpload.attach(form,'property',saved.id);message.textContent='Property saved for review.';message.className='form-message success';delete form.dataset.editId;form.querySelector('[type="submit"]').textContent='Submit listing for review';form.reset();const result=await api('/api/properties?mine=1');renderListings(result.properties||[]);}
+  try{const editing=Boolean(form.dataset.editId),saved=editing?await api('/api/properties','PUT',{...data,id:form.dataset.editId}):await api('/api/properties','POST',data);if(window.KINUpload)await window.KINUpload.attach(form,'property',saved.id);message.textContent='Property saved for review.';message.className='form-message success';delete form.dataset.editId;form.querySelector('[type="submit"]').textContent='Submit listing for review';form.reset();setListingFormOpen(false);const result=await api('/api/properties?mine=1');renderListings(result.properties||[]);}
   catch(error){message.textContent=error.message;message.className='form-message error';}
 });
 document.getElementById('signOutBtn')?.addEventListener('click',async()=>{try{await api('/api/auth/logout','POST');}finally{location.href='client-login.html';}});
