@@ -62,6 +62,11 @@ export async function onRequestGet({request,env}) {
       user = {id, role, status};
     }
     if (user.status === 'disabled') return fail('account_inactive');
+    // Agent and Engineer applications must be approved before dashboard access.
+    if (user.status === 'pending') {
+      const pendingPage = user.role === 'agent' ? '/agent-register.html?pending=agent' : '/client-register.html?pending=engineer';
+      return redirect(pendingPage, [clearState]);
+    }
     const token = randomToken();
     await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,csrf_token,expires_at) VALUES(?,?,?,?,datetime('now','+7 days'))")
       .bind(crypto.randomUUID(), user.id, await sha256(token), randomToken()).run();
