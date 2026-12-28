@@ -19,14 +19,22 @@ const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 const agentEnquiries=document.getElementById('agentEnquiries'),agentAppointments=document.getElementById('agentAppointments');
 const dateInput=value=>value?new Date(value).toISOString().slice(0,16):'';
 async function loadAgentEnquiries(){
- const data=await api('/api/agent/enquiries'),rows=data.enquiries||[];
  if(!agentEnquiries)return;
- agentEnquiries.innerHTML=rows.length?rows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.subject||'Property enquiry')+'</strong><p>'+escapeHtml(x.full_name)+' · <a href="mailto:'+escapeHtml(x.email)+'">'+escapeHtml(x.email)+'</a>'+(x.phone?' · '+escapeHtml(x.phone):'')+'</p>'+(x.property_title?'<p>Property: '+escapeHtml(x.property_title)+'</p>':'')+'<p>'+escapeHtml(x.message)+'</p><label>Status <select data-agent-enquiry-status="'+escapeHtml(x.id)+'">'+['new','reviewing','responded','closed'].map(s=>'<option value="'+s+'" '+(x.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></label> <label>Follow-up <input type="datetime-local" data-agent-follow-up="'+escapeHtml(x.id)+'" value="'+escapeHtml(dateInput(x.follow_up_at))+'"></label> <button type="button" data-agent-enquiry-save="'+escapeHtml(x.id)+'">Save follow-up</button><form data-viewing-enquiry="'+escapeHtml(x.id)+'"><label>Viewing date and time<input type="datetime-local" name="scheduled_at" required></label><label>Viewing notes<input name="notes" maxlength="2000" placeholder="Meeting point or access notes"></label><button type="submit">Schedule viewing</button></form></article>').join(''):'<p>No customer enquiries are assigned to you.</p>';
+ const status=document.getElementById('agentEnquiriesMessage');
+ try{
+  const data=await api('/api/agent/enquiries'),rows=data.enquiries||[];
+  agentEnquiries.innerHTML=rows.length?rows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.subject||'Property enquiry')+'</strong><p>'+escapeHtml(x.full_name)+' · <a href="mailto:'+escapeHtml(x.email)+'">'+escapeHtml(x.email)+'</a>'+(x.phone?' · '+escapeHtml(x.phone):'')+'</p>'+(x.property_title?'<p>Property: '+escapeHtml(x.property_title)+'</p>':'')+'<p>'+escapeHtml(x.message)+'</p><label>Status <select data-agent-enquiry-status="'+escapeHtml(x.id)+'">'+['new','reviewing','responded','closed'].map(s=>'<option value="'+s+'" '+(x.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></label> <label>Follow-up <input type="datetime-local" data-agent-follow-up="'+escapeHtml(x.id)+'" value="'+escapeHtml(dateInput(x.follow_up_at))+'"></label> <button type="button" data-agent-enquiry-save="'+escapeHtml(x.id)+'">Save follow-up</button><form data-viewing-enquiry="'+escapeHtml(x.id)+'"><label>Viewing date and time<input type="datetime-local" name="scheduled_at" required></label><label>Viewing notes<input name="notes" maxlength="2000" placeholder="Meeting point or access notes"></label><button type="submit">Schedule viewing</button></form></article>').join(''):'<p>No customer enquiries are assigned to you.</p>';
+  if(status)status.textContent='';
+ }catch(error){agentEnquiries.innerHTML='<p class="muted">Enquiries could not be loaded. '+escapeHtml(error.message)+'</p>';if(status)status.textContent='Check your agent access and refresh this section.';}
 }
 async function loadAgentAppointments(){
- const data=await api('/api/agent/appointments'),rows=data.appointments||[];
  if(!agentAppointments)return;
- agentAppointments.innerHTML=rows.length?rows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.property_title||x.subject||'Property viewing')+'</strong><p>'+escapeHtml(x.client_name||'Customer')+' · '+escapeHtml(x.client_email||'')+'</p><p>'+escapeHtml(new Date(x.scheduled_at).toLocaleString('en-ZA'))+'</p><label>Status <select data-agent-appointment-status="'+escapeHtml(x.id)+'">'+['scheduled','confirmed','completed','cancelled','no_show'].map(s=>'<option value="'+s+'" '+(x.status===s?'selected':'')+'>'+s.replace('_',' ')+'</option>').join('')+'</select></label> <button type="button" data-agent-appointment-save="'+escapeHtml(x.id)+'">Update viewing</button><p>'+escapeHtml(x.notes||'')+'</p></article>').join(''):'<p>No viewings are scheduled.</p>';
+ const status=document.getElementById('agentAppointmentsMessage');
+ try{
+  const data=await api('/api/agent/appointments'),rows=data.appointments||[];
+  agentAppointments.innerHTML=rows.length?rows.map(x=>'<article class="record-item"><strong>'+escapeHtml(x.property_title||x.subject||'Property viewing')+'</strong><p>'+escapeHtml(x.client_name||'Customer')+' · '+escapeHtml(x.client_email||'')+'</p><p>'+escapeHtml(new Date(x.scheduled_at).toLocaleString('en-ZA'))+'</p><label>Status <select data-agent-appointment-status="'+escapeHtml(x.id)+'">'+['scheduled','confirmed','completed','cancelled','no_show'].map(s=>'<option value="'+s+'" '+(x.status===s?'selected':'')+'>'+s.replace('_',' ')+'</option>').join('')+'</select></label> <button type="button" data-agent-appointment-save="'+escapeHtml(x.id)+'">Update viewing</button><p>'+escapeHtml(x.notes||'')+'</p></article>').join(''):'<p>No viewings are scheduled.</p>';
+  if(status)status.textContent='';
+ }catch(error){agentAppointments.innerHTML='<p class="muted">Appointments could not be loaded. '+escapeHtml(error.message)+'</p>';if(status)status.textContent='Check your agent access and refresh this section.';}
 }
 agentEnquiries?.addEventListener('click',async event=>{
  const save=event.target.closest('[data-agent-enquiry-save]');
@@ -42,7 +50,8 @@ function renderListings(rows){
   list.innerHTML=rows.map(p=>'<article class="record-item"><strong>'+escapeHtml(p.title)+'</strong><p>'+escapeHtml(p.suburb)+', '+escapeHtml(p.city)+' · '+money(p.price)+'</p><small>Status: '+escapeHtml(p.status)+'</small><p><button type="button" data-edit-property="'+escapeHtml(p.id)+'">Edit listing</button></p></article>').join('');
 }
 try{
-  const d=await api('/api/auth/me');user=d.user;
+  const d=await api('/api/auth/me');
+  user=d.user;
   if(!user){location.replace('client-login.html');}
   else{
     document.getElementById('welcome').textContent='Welcome, '+user.full_name;
@@ -60,17 +69,28 @@ try{
       form.hidden=true;if(listingToggle)listingToggle.hidden=true;
       message.textContent='Your agent application must be approved before you can submit property listings.';
       message.className='form-message error';
-      list.textContent='Your application is awaiting approval. Please contact Core Webber if you need an update.';
+      list.textContent='Your application is awaiting approval. Please contact support if you need an update.';
     }else{
-      const result=await api('/api/properties?mine=1');
-      renderListings(result.properties||[]);
-      if(user.role==='agent')await Promise.all([loadAgentEnquiries(),loadAgentAppointments()]);
+      // Load each dashboard area independently: a failed enquiry or appointment API
+      // must never make a successfully loaded property inventory appear broken.
+      const inventory=async()=>{
+        try{
+          const result=await api('/api/properties?mine=1');
+          renderListings(result.properties||[]);
+        }catch(error){
+          list.innerHTML='<p class="muted">Your property inventory could not be loaded: '+escapeHtml(error.message)+'</p><button type="button" id="retryAgentListings">Retry loading listings</button>';
+          ['totalCount','reviewCount','publishedCount'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});
+        }
+      };
+      await inventory();
+      document.getElementById('retryAgentListings')?.addEventListener('click',inventory);
+      if(user.role==='agent')await Promise.allSettled([loadAgentEnquiries(),loadAgentAppointments()]);
     }
   }
 }catch(error){
-  // Startup/API errors belong to the dashboard status area, never the empty listing form.
-  if(list){list.textContent='Your dashboard records could not be loaded. Refresh the page or sign in again.';list.setAttribute('role','status');}
-  console.error('Agent dashboard initialisation failed:',error);
+  const text='Your session could not be verified: '+error.message+'. Please sign in again.';
+  if(list){list.innerHTML='<p class="muted">'+escapeHtml(text)+'</p>';}
+  console.error('Agent dashboard authentication failed:',error);
 }
 list?.addEventListener('click',async event=>{const button=event.target.closest('[data-edit-property]');if(!button)return;try{const result=await api('/api/properties?mine=1'),p=(result.properties||[]).find(x=>x.id===button.dataset.editProperty);if(!p)throw Error('Listing not found.');for(const [key,value] of Object.entries(p)){const input=form.elements.namedItem(key);if(input)input.value=value??'';}form.dataset.editId=p.id;form.querySelector('[type="submit"]').textContent='Save listing changes for review';form.scrollIntoView({behavior:'smooth'});}catch(error){message.textContent=error.message;message.className='form-message error';}});
 form?.addEventListener('submit',async event=>{
