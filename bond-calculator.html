@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Estimate your monthly South African home-loan repayment with the Place to Find Properties bond calculator.">
+<meta name="theme-color" content="#0b1d35"><title>Bond Calculator | Place to Find Properties</title>
+<link rel="stylesheet" href="property-portal.css"><link rel="icon" type="image/png" href="assets/logo.png">
+<style>
+:root{--navy:#0b1d35;--navy2:#142c4c;--gold:#c6a45b;--ink:#17263b;--muted:#66758a;--line:#e4e9ef}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:var(--ink);font-family:"DM Sans",Arial,sans-serif}
+.bond-wrap{max-width:1120px;margin:0 auto;padding:54px 24px 76px}.bond-head{text-align:center;max-width:760px;margin:0 auto 34px}.eyebrow{color:var(--gold);font-weight:800;letter-spacing:2px;font-size:11px}.bond-head h1{font:800 clamp(34px,5vw,52px)/1.08 Manrope,Arial,sans-serif;color:var(--navy);margin:12px 0}.bond-head p{color:var(--muted);line-height:1.7}
+.bond-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 14px 38px #142c4c0d}.panel h2{font:800 21px Manrope,Arial,sans-serif;color:var(--navy);margin:0 0 22px}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field label{display:block;font-size:12px;font-weight:800;color:#41516a;margin-bottom:8px}.field input,.field select{width:100%;border:1px solid #d7dee8;border-radius:9px;padding:13px 12px;font:600 15px inherit;color:var(--ink);background:#fff}.field small{display:block;color:#8290a2;margin-top:6px;font-size:11px}.full{grid-column:1/-1}.calculate{margin-top:22px;border:0;border-radius:9px;padding:14px 22px;background:var(--navy);color:#fff;font-weight:800;letter-spacing:.5px;cursor:pointer}.calculate:hover{background:var(--navy2)}.result-panel{background:linear-gradient(145deg,var(--navy),#18385c);color:#fff}.result-panel h2{color:#fff}.result-label{font-size:12px;color:#d5dfeb;letter-spacing:.8px;text-transform:uppercase}.monthly{font:800 clamp(34px,5vw,48px) Manrope,Arial,sans-serif;color:#e4c77f;margin:9px 0 22px}.result-row{display:flex;justify-content:space-between;gap:15px;padding:14px 0;border-top:1px solid #ffffff24;font-size:13px}.result-row strong{color:#fff;text-align:right}.result-note{font-size:11px;line-height:1.6;color:#c6d2df;margin-top:18px}.bond-actions{margin-top:28px;text-align:center}.bond-actions a{color:var(--navy);font-weight:800;text-decoration:none;border-bottom:2px solid var(--gold);padding-bottom:4px}.disclaimer{max-width:850px;margin:24px auto 0;color:#748196;font-size:12px;line-height:1.7;text-align:center}
+@media(max-width:760px){.bond-layout{grid-template-columns:1fr}.bond-wrap{padding:38px 16px 55px}.panel{padding:22px}.field-grid{gap:14px}}
+@media(max-width:420px){.field-grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html"><img class="site-logo" src="assets/logo.png" alt="Place to Find Properties logo"></a><button class="mobile-menu" aria-label="Open menu" aria-expanded="false">☰</button><nav class="nav-links" aria-label="Main navigation"><a href="properties-sale.html">BUY</a><a href="properties-rent.html">RENT</a><a href="sell.html">SELL</a><a href="bond-calculator.html" aria-current="page">BOND CALCULATOR</a><a href="renovations.html">RENOVATE</a><a href="client-login.html" class="login-link">LOGIN</a><a href="client-register.html" class="nav-button">CREATE ACCOUNT</a></nav></header>
+<main class="bond-wrap">
+<div class="bond-head"><p class="eyebrow">PLAN YOUR PROPERTY PURCHASE</p><h1>Home loan bond calculator</h1><p>Estimate your monthly bond repayment in South African rand. Adjust the deposit, interest rate and loan term to explore what may fit your budget.</p></div>
+<div class="bond-layout">
+<section class="panel" aria-labelledby="inputs-title"><h2 id="inputs-title">Your bond details</h2>
+<form id="bondForm"><div class="field-grid">
+<div class="field full"><label for="price">Property purchase price (R)</label><input id="price" type="number" min="1" step="1000" value="1500000" required></div>
+<div class="field"><label for="deposit">Deposit (R)</label><input id="deposit" type="number" min="0" step="1000" value="150000"></div>
+<div class="field"><label for="rate">Annual interest rate (%)</label><input id="rate" type="number" min="0" max="40" step="0.01" value="11.00" required><small>Illustrative rate — confirm with your bank.</small></div>
+<div class="field"><label for="term">Loan term</label><select id="term"><option value="10">10 years</option><option value="15">15 years</option><option value="20">20 years</option><option value="25">25 years</option><option value="30" selected>30 years</option></select></div>
+<div class="field"><label for="extra">Extra monthly payment (R)</label><input id="extra" type="number" min="0" step="100" value="0"></div>
+</div><button class="calculate" type="submit">CALCULATE REPAYMENT</button></form></section>
+<section class="panel result-panel" aria-live="polite" aria-labelledby="result-title"><h2 id="result-title">Your estimated repayment</h2><div class="result-label">Estimated monthly bond instalment</div><div class="monthly" id="monthly">R13 335</div><div class="result-row"><span>Loan amount</span><strong id="loanAmount">R1 350 000</strong></div><div class="result-row"><span>Interest over loan term</span><strong id="interestTotal">R3 450 000</strong></div><div class="result-row"><span>Total repaid (capital + interest)</span><strong id="totalPaid">R4 800 000</strong></div><div class="result-row"><span>With extra monthly payment</span><strong id="withExtra">R13 335</strong></div><p class="result-note" id="extraNote">An extra payment can reduce the interest paid and shorten the repayment period. Estimates assume a constant interest rate.</p></section>
+</div>
+<div class="bond-actions"><a href="properties-sale.html">EXPLORE PROPERTIES FOR SALE ↗</a></div>
+<p class="disclaimer">This calculator provides an estimate for planning purposes only, not a credit offer or financial advice. It excludes bank fees, initiation and monthly service fees, transfer duty, conveyancing costs, insurance and other purchase costs. Actual repayments depend on lender approval, your rate and loan conditions. Confirm all figures with your bank or bond originator.</p>
+</main>
+<script>
+(() => {
+ const form=document.getElementById('bondForm');
+ const money=n=>'R'+Math.max(0,n).toLocaleString('en-ZA',{maximumFractionDigits:0});
+ const calculate=()=>{
+  const price=Number(document.getElementById('price').value)||0;
+  const deposit=Number(document.getElementById('deposit').value)||0;
+  const rate=Number(document.getElementById('rate').value)||0;
+  const years=Number(document.getElementById('term').value)||20;
+  const extra=Math.max(0,Number(document.getElementById('extra').value)||0);
+  const principal=Math.max(0,price-deposit);
+  const n=years*12, monthlyRate=rate/1200;
+  const payment=principal===0?0:monthlyRate===0?principal/n:principal*monthlyRate/(1-Math.pow(1+monthlyRate,-n));
+  const total=payment*n, interest=total-principal;
+  document.getElementById('monthly').textContent=money(payment);
+  document.getElementById('loanAmount').textContent=money(principal);
+  document.getElementById('interestTotal').textContent=money(interest);
+  document.getElementById('totalPaid').textContent=money(total);
+  document.getElementById('withExtra').textContent=money(payment+extra);
+  const note=document.getElementById('extraNote');
+  if(extra>0&&principal>0){
+   let balance=principal, months=0, paidInterest=0;
+   while(balance>0.01&&months< n && months<600){
+    const interestPart=balance*monthlyRate;
+    const capital=Math.min(balance,Math.max(0,payment+extra-interestPart));
+    if(capital<=0)break;
+    paidInterest+=interestPart;balance-=capital;months++;
+   }
+   const saved=Math.max(0,interest-paidInterest);
+   note.textContent='At this illustrative rate, the extra payment could repay the loan in about '+Math.ceil(months/12)+' years and '+(months%12)+' months, saving approximately '+money(saved)+' in interest. Ask your lender how additional payments are applied.';
+  }else{note.textContent='An extra payment can reduce the interest paid and shorten the repayment period. Estimates assume a constant interest rate.';}
+ };
+ form.addEventListener('submit',e=>{e.preventDefault();calculate();});
+ form.addEventListener('input',calculate);
+ calculate();
+})();
+</script><script src="js/site-chrome.js" defer></script>
+</body></html>
