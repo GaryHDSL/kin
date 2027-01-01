@@ -124,3 +124,30 @@ html{font-size:16px}.dashboard{font-size:16px}.dashboard-heading p,.dashboard-no
 .dashboard-page .dashboard-note{color:#64748b}
 @media(max-width:850px){.dashboard-page .client-hero{min-height:230px;align-items:flex-start;flex-direction:column}.dashboard-page .client-hero-account{min-width:0;width:100%}.dashboard-page .client-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.dashboard-page .dashboard{padding:22px 14px 54px}.dashboard-page .client-hero{padding:24px 20px;border-radius:13px}.dashboard-page .client-hero h1{font-size:34px}.dashboard-page .client-hero p{font-size:14px}.dashboard-page .client-quick-actions{gap:9px}.dashboard-page .client-quick-actions>a{grid-template-columns:34px 1fr;padding:12px 10px;column-gap:8px}.dashboard-page .quick-icon{width:34px;height:34px;font-size:20px}.dashboard-page .client-quick-actions strong{font-size:12px}.dashboard-page .client-quick-actions small{font-size:10px}.dashboard-page .dash-panel{padding:18px}}
+
+
+/* PLACE 2 FIND PROPERTIES — luxury client and agent dashboard theme */
+:root{--forest:#102b4e;--forest2:#173b67;--accent:#c69a45;--sand:#f5f2eb;--ink:#14243a;--muted:#6b7788;--white:#fff}
+.dashboard-page{background:#f7f6f2;color:#14243a;font-family:"DM Sans",Arial,sans-serif}
+.dashboard-page .site-header{background:#fff;border-bottom:1px solid #e9e2d6;box-shadow:0 8px 28px #102b4e0c}
+.dashboard-page .brand,.dashboard-page .main-nav{color:#102b4e}
+.dashboard-page .dashboard{max-width:1320px}
+.dashboard-page .dashboard-heading h1,.dashboard-page .client-hero h1{font-family:Georgia,serif;font-weight:500;color:#102b4e;letter-spacing:-.7px}
+.dashboard-page .section-label{color:#a77b2e}
+.dashboard-page .dash-panel,.dashboard-page .client-stat,.dashboard-page .agent-stats>div{background:#fff;border:1px solid #e9e2d6;border-radius:7px;box-shadow:0 8px 25px #102b4e0a}
+.dashboard-page .panel-heading h2,.dashboard-page .dash-panel h2{color:#102b4e;font-family:Georgia,serif;font-weight:500}
+.dashboard-page .btn-accent,.dashboard-page .signout-btn,.dashboard-page .nav-cta{background:linear-gradient(135deg,#d8b15f,#b9872e);color:#102b4e;border:0;border-radius:4px}
+.dashboard-page .btn-outline{border:1px solid #c69a45;color:#173b67;background:#fff}
+.dashboard-page .account-pill{background:#f5efdf;color:#765923;border:1px solid #e7d8b6}
+.dashboard-page .client-hero{background:linear-gradient(120deg,#0b2342,#173b67);border:1px solid #c69a45;box-shadow:0 16px 35px #102b4e20}
+.dashboard-page .client-hero h1{color:#fff}
+.dashboard-page .client-hero p{color:#e7eaf0}
+.dashboard-page .quick-icon{background:#f5efdf;color:#a77b2e}
+.dashboard-page .client-quick-actions>a{background:#fff;border:1px solid #e9e2d6;border-radius:6px;box-shadow:0 6px 18px #102b4e09}
+.dashboard-page .client-quick-actions strong{color:#102b4e}
+.dashboard-page .record-list>*,.dashboard-page .record-item{border-color:#eee7db}
+.dashboard-page input,.dashboard-page select,.dashboard-page textarea{border-color:#e5dece;border-radius:4px}
+.dashboard-page input:focus,.dashboard-page select:focus,.dashboard-page textarea:focus{outline:2px solid #c69a4540;border-color:#c69a45}
+.dashboard-page .portal-footer{background:#091d37;color:#e7eaf0;border-color:#c69a45}
+.dashboard-page .portal-footer a{color:#e2c477}
+@media(max-width:780px){.dashboard-page .site-header{background:#fff}.dashboard-page .client-hero{border-radius:7px}}
